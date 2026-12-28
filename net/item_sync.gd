@@ -15,6 +15,7 @@ const DroppedItem := preload("res://items/dropped_item.gd")
 const DROP_BASE := 10000           # Dropped items use indices from here, clear of the map's items.
 const DROP_LIFE := 30.0            # LaunchItem removes the item after 30 s.
 const PICKUP_SLOP := 0.75          # Extra meters allowed for a replicated body that is a tick behind.
+const SCAN_RANGE := 4.0                # Meters between origins; beyond this no overlap is possible, slop included.
 
 ## Server only: player id took the map item at index idx (not dropped items). Used by tools/map_stats.gd.
 signal picked_up(id: int, idx: int)
@@ -77,7 +78,7 @@ func request_pickup(idx: int, picker: Node = null) -> void:
 		_request_pickup.rpc_id(1, idx, game.id_of(picker) if picker else 0)
 
 
-## Server bot contact from item.gd.
+## Server bot contact with ammo from item.gd.
 func bot_pickup(bot: Node, idx: int) -> void:
 	if multiplayer.is_server():
 		_try_pickup(game.id_of(bot), idx)
@@ -154,21 +155,26 @@ func update(now: float) -> void:
 
 
 ## Grant health, armor, weapons and powerups the body is touching. Ammo is not scanned.
+## Runs for every body and item in each frame, so compare distances before the exact but slower overlap test.
 func _scan_pickups() -> void:
 	if game.roster.is_empty():
 		return
-	var candidates := all_items()
+	var candidates := all_items().filter(func(item: Node) -> bool:
+			return item.def.type != "ammo" and is_available(item.index))
+	var places := PackedVector3Array(candidates.map(func(item: Node3D) -> Vector3: return item.global_position))
 	for id in game.roster:
 		if game.roster[id].dead:
 			continue
 		var picker: Node = game.player_node(id)
 		if picker == null:
 			continue
-		for item in candidates:
-			# An earlier player may have picked up this item during the same scan.
-			if item.def.type == "ammo" or not is_available(item.index):
+		var at: Vector3 = picker.global_position
+		for i in places.size():
+			if at.distance_squared_to(places[i]) > SCAN_RANGE * SCAN_RANGE:
 				continue
-			if item.overlaps(picker, PICKUP_SLOP):
+			var item: Node = candidates[i]
+			# An earlier player may have picked up this item during the same scan.
+			if is_available(item.index) and item.overlaps(picker, PICKUP_SLOP):
 				_try_pickup(id, item.index, false)
 
 

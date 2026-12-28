@@ -11,6 +11,7 @@ extends Node
 ##   path(from, to): route waypoints.
 ##   reachable(to): test connectivity from the map's main area before selecting a pickup.
 ##   random_point(): roaming destination.
+##   queue_goal_scoring(brain): share path queries for goal decisions between physics steps.
 ##   gap(a, b), pad_link(p): what kind of link a bot is on (bot_brain.gd "Air control").
 
 const AGENT_RADIUS := 0.5             # Player width is 30u = 0.94 m; align the radius to cell size.
@@ -42,7 +43,13 @@ var _space: PhysicsDirectSpaceState3D
 var _exclude: Array[RID] = []
 var _portals: Array = []               # [gate, exit], isolated from ordinary walking queries on layer 2.
 var _portal_walks := {}                # Cached walking paths from each exit to every other gate.
+var _scoring: Array = []               # Brains with goal candidates to score, served in order.
 var _portal_costs: Array = []          # Shortest static exit-to-exit costs, including subsequent portal traversals.
+
+
+## Run before the brains (priority -1), so that a decision made here already counts in this step.
+func _ready() -> void:
+	process_physics_priority = -2
 
 
 ## Await CSG geometry, bake Level navigation, and add links; baked becomes true when ready.
@@ -454,8 +461,25 @@ func _exit_tree() -> void:
 		NavigationServer3D.free_rid(map)
 
 
+## Score one goal candidate per physics step for all bots together. A path query takes up to 0.5 ms: with every bot
+## scoring all its candidates at once, a few bots deciding in the same step took more than half a 120 fps frame.
+func _physics_process(_delta: float) -> void:
+	while not _scoring.is_empty():
+		var brain = _scoring[0]              # Untyped: the bot may have been removed while waiting.
+		if is_instance_valid(brain) and brain.is_inside_tree() and brain.is_scoring():
+			brain.score_next_candidate(self)
+			return
+		_scoring.pop_front()
+
+
+func queue_goal_scoring(brain: Node) -> void:
+	if not brain in _scoring:
+		_scoring.append(brain)
+
+
 ## Compare walking and portal chains explicitly: a Euclidean A* heuristic overestimates instant travel.
 ## The portal graph is tiny; fixed exit-to-gate walking legs are cached once after navigation synchronizes.
+## No walk is shorter than the straight line, so legs that cannot beat the best route so far are not queried.
 func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var direct := _walk(from, to)
 	if _portals.is_empty():
@@ -466,7 +490,9 @@ func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var routes: Array[PackedVector3Array] = []
 	var pending := []
 	for i in _portals.size():
-		var leg := _walk(from, _portals[i][0])
+		var leg := PackedVector3Array()
+		if from.distance_to(_portals[i][0]) + 0.25 < best_cost:
+			leg = _walk(from, _portals[i][0])
 		costs.append(travel_distance(leg) + 0.25 if not leg.is_empty() else INF)
 		routes.append(_through_portal(leg, i) if not leg.is_empty() else PackedVector3Array())
 		pending.append(i)
@@ -478,7 +504,9 @@ func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 		pending.erase(next)
 		if costs[next] >= best_cost:
 			break
-		var finish := _walk(_portals[next][1], to)
+		var finish := PackedVector3Array()
+		if costs[next] + _portals[next][1].distance_to(to) < best_cost:
+			finish = _walk(_portals[next][1], to)
 		if not finish.is_empty():
 			var total: float = costs[next] + travel_distance(finish)
 			if total < best_cost:

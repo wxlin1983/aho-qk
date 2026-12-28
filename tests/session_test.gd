@@ -150,6 +150,15 @@ func _menus() -> void:
 	me.pad.fake = {}
 
 
+## Wait until these bots have finished their goal decision; return the physics steps it took.
+func _scored(brains: Array) -> int:
+	for i in 120:
+		if not brains.any(func(b: Node) -> bool: return b.is_scoring()):
+			return i
+		await physics_frame
+	return -1
+
+
 func _bot_and_death() -> void:
 	var id: int = game.bots.add_bot(3)
 	while not game.bots.nav.baked:
@@ -160,6 +169,7 @@ func _bot_and_death() -> void:
 
 	# Collect an item, pursue an enemy, then collect the same item again.
 	brain._choose_goal(game, game.bots.nav)
+	await _scored([brain])
 	var item: Node = brain._goal_item
 	bot.armor = 100.0
 	bot.get_node("Weapons").owned[WeaponDefs.index_of("rl")] = true
@@ -169,8 +179,20 @@ func _bot_and_death() -> void:
 	check("Bot pursues a visible enemy", brain._goal == me.global_position)
 	brain._enemy = null
 	brain._choose_goal(game, game.bots.nav)
+	await _scored([brain])
 	check("Bot returns to an item after a pursuit", item != null and brain._goal_item != null
 			and brain._goal == brain._goal_item.global_position, "goal=%s" % brain._goal)
+
+	# Two bots deciding in the same step share one path query per step, and both still get a goal.
+	var second: Node = game.player_node(game.bots.add_bot(3)).get_node("Brain")
+	second.set_physics_process(false)
+	for b: Node in [brain, second]:
+		b._choose_goal(game, game.bots.nav)
+	var queued: int = brain._candidates.size() + second._candidates.size()
+	var steps := await _scored([brain, second])
+	check("Bots share one goal path query per step", queued > 2 and steps >= queued and steps <= queued + 1,
+			"candidates=%d steps=%d" % [queued, steps])
+	check("Both bots get a goal", brain._goal_item != null and second._goal_item != null)
 
 	SfxLog.record = true
 	SfxLog.history.clear()

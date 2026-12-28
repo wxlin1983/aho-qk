@@ -495,15 +495,16 @@ func _physics_process(delta: float) -> void:
 
 	var vel := velocity * U
 
-	var yaw := head.global_rotation.y
-	# Mouse look updates once per render frame; below 120 fps, physics steps see uneven angular deltas.
-	# Smooth over about 25 ms to estimate turn rate independently of rendering cadence.
-	var raw_rate := wrapf(yaw - _last_yaw, -PI, PI) / delta
-	hud_yaw_rate = lerpf(hud_yaw_rate, raw_rate, 1.0 - exp(-delta / YAW_RATE_SMOOTH))
-	_last_yaw = yaw
-	hud_fmove = fmove
-	hud_smove = smove
-	hud_dt = delta
+	if not is_bot:                         # Bots have no HUD or strafe trainer.
+		var yaw := head.global_rotation.y
+		# Mouse look updates once per render frame; below 120 fps, physics steps see uneven angular deltas.
+		# Smooth over about 25 ms to estimate turn rate independently of rendering cadence.
+		var raw_rate := wrapf(yaw - _last_yaw, -PI, PI) / delta
+		hud_yaw_rate = lerpf(hud_yaw_rate, raw_rate, 1.0 - exp(-delta / YAW_RATE_SMOOTH))
+		_last_yaw = yaw
+		hud_fmove = fmove
+		hud_smove = smove
+		hud_dt = delta
 
 	# PM_GroundTrace: treat motion away from the floor as airborne,
 	# suppressing friction for ramp jumps and ramp slides.
@@ -625,10 +626,13 @@ func _air_move(vel: Vector3, wishdir: Vector3, wishspeed: float,
 			air_wishspeed = minf(wishspeed, cpm_strafe_speed)
 			accel = cpm_strafe_accel
 
-	var speed_before := Vector2(vel.x, vel.z).length()
-	_record_strafe_hud(vel, wishdir, air_wishspeed, accel * delta * air_wishspeed)
-	vel = _accelerate(vel, wishdir, air_wishspeed, accel, delta)
-	hud_gain = Vector2(vel.x, vel.z).length() - speed_before
+	if is_bot:
+		vel = _accelerate(vel, wishdir, air_wishspeed, accel, delta)
+	else:
+		var speed_before := Vector2(vel.x, vel.z).length()
+		_record_strafe_hud(vel, wishdir, air_wishspeed, accel * delta * air_wishspeed)
+		vel = _accelerate(vel, wishdir, air_wishspeed, accel, delta)
+		hud_gain = Vector2(vel.x, vel.z).length() - speed_before
 	if cpm:
 		vel = _air_control(vel, wishdir, wishspeed, fmove, smove, delta)
 	return vel
@@ -934,6 +938,8 @@ static func max_air_gain(v: float, w: float, a: float) -> float:
 
 
 func _update_hud() -> void:
+	if is_bot:
+		return
 	var ups := Vector2(velocity.x, velocity.z).length() * U
 	_top_speed = maxf(_top_speed, ups)
 	speed_label.text = "%d ups" % roundi(ups)

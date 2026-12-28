@@ -43,6 +43,9 @@ var _goal := Vector3.INF
 var _goal_item: Node
 var _intent := ""                     # Current intent; log only when it changes.
 var _avoid := {}                       # Item index -> exclusion deadline after a failed route.
+var _candidates: Array = []            # Items [rough score, item, value] whose path is still to be scored.
+var _best_item: Node                   # Best candidate scored so far.
+var _best_score := 0.0
 var _path := PackedVector3Array()
 var _path_i := 0
 var _repath := 0.0
@@ -103,6 +106,7 @@ func _physics_process(delta: float) -> void:
 	var game: Node = player.online_game()
 	if player.dead or game == null or game.bots.nav == null or not game.bots.nav.baked:
 		_path = PackedVector3Array()
+		_candidates.clear()
 		_enemy = null
 		_air_hold = false
 		_rise.clear()
@@ -114,6 +118,7 @@ func _physics_process(delta: float) -> void:
 	var pos := player.global_position
 	if _last_pos != Vector3.INF and pos.distance_to(_last_pos) > 4.0:
 		_path = PackedVector3Array()      # Respawn or teleport.
+		_candidates.clear()
 		_rethink = 0.0
 		_gap.clear()
 		_rise.clear()
@@ -122,7 +127,7 @@ func _physics_process(delta: float) -> void:
 	_update_enemy(game, delta)
 	_check_flight(nav, pos)
 	_rethink -= delta
-	if _rethink <= 0.0:
+	if _rethink <= 0.0 and (_candidates.is_empty() or forced_goal != Vector3.INF):
 		_rethink = 0.5
 		_choose_goal(game, nav)
 	_repath -= delta
@@ -162,10 +167,12 @@ func _physics_process(delta: float) -> void:
 ##   1. Pursue a visible enemy when _strength >= 1.
 ##   2. Maximize item value / (path length + 8), balancing nearby small pickups against distant major items;
 ##      the best few by straight-line distance are rescored by path; the current item keeps a bonus.
+##      The paths are queried one per physics step for all bots (bot_nav.gd), so this decision ends some steps later.
 ##   3. Approach the nearest enemy when strength >= 0.7, approximating sound awareness.
 ##   4. Roam to a random navmesh point.
 ## Exclude items marked unreachable by _stuck_check for 15 seconds.
 func _choose_goal(game: Node, nav: Node) -> void:
+	_candidates.clear()
 	if forced_goal != Vector3.INF:
 		_goal = forced_goal
 		_goal_item = null
@@ -195,19 +202,41 @@ func _choose_goal(game: Node, nav: Node) -> void:
 		if v > 0.0:
 			cands.append([v / (d + 8.0), it, v])
 	cands.sort_custom(func(a, b): return a[0] > b[0])
-	var best: Node = null
-	var best_score := 0.0
-	for c in cands.slice(0, PATH_CANDIDATES) + cands.filter(func(c): return c[1] == _goal_item):
-		var route: PackedVector3Array = nav.path(pos, c[1].global_position)
-		if route.size() < 2:
-			continue                           # Unreachable from here.
-		var length: float = nav.travel_distance(route)
-		var score: float = c[2] / (length + 8.0)
-		if c[1] == _goal_item:
-			score *= GOAL_STICKINESS           # Switch only for a clearly better item.
-		if score > best_score:
-			best_score = score
-			best = c[1]
+	_candidates = cands.slice(0, PATH_CANDIDATES) \
+			+ cands.slice(PATH_CANDIDATES).filter(func(c): return c[1] == _goal_item)
+	_best_item = null
+	_best_score = 0.0
+	if _candidates.is_empty():
+		_finish_goal(game, nav)
+	else:
+		nav.queue_goal_scoring(self)
+
+
+## Whether a goal decision still waits for path queries.
+func is_scoring() -> bool:
+	return not _candidates.is_empty()
+
+
+## Score the next candidate by its path length; the last one completes the decision.
+func score_next_candidate(nav: Node) -> void:
+	var c: Array = _candidates.pop_front()
+	if is_instance_valid(c[1]):                # A dropped item may be gone by now.
+		var route: PackedVector3Array = nav.path(player.global_position, c[1].global_position)
+		if route.size() >= 2:                  # Otherwise unreachable from here.
+			var score: float = c[2] / (nav.travel_distance(route) + 8.0)
+			if c[1] == _goal_item:
+				score *= GOAL_STICKINESS       # Switch only for a clearly better item.
+			if score > _best_score:
+				_best_score = score
+				_best_item = c[1]
+	if _candidates.is_empty():
+		_finish_goal(player.online_game(), nav)
+
+
+## Take the best scored item, or fall back to an enemy or roaming.
+func _finish_goal(game: Node, nav: Node) -> void:
+	var pos := player.global_position
+	var best: Node = _best_item if is_instance_valid(_best_item) else null
 	if best:
 		_set_intent("collect item=%s" % best.item_id)
 		if best != _goal_item or _goal != best.global_position:     # A pursuit since then moved the goal.

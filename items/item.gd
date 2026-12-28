@@ -64,7 +64,8 @@ func _physics_process(delta: float) -> void:
 			if _respawn_left <= 0.0:
 				set_available(true, true)
 		return
-	_bot_touch()
+	if def.type == "ammo":             # The server scan (net/item_sync.gd) grants bots everything else.
+		_bot_touch()
 	for p in get_tree().get_nodes_in_group("local_player"):     # Split screen can have two local players.
 		if p.dead or not touching(p) or not p.can_pick_up(def):
 			continue
@@ -80,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 
-## Server-controlled bots collect directly through the server.
+## Server-controlled bots collect ammo directly through the server.
 func _bot_touch() -> void:
 	for b in get_tree().get_nodes_in_group("bots"):
 		if not b.dead and touching(b) and b.can_pick_up(def):
