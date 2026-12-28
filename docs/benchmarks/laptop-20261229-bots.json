@@ -1,0 +1,2806 @@
+{
+ "machine": {
+  "cpu": "AMD Ryzen 7 250 w/ Radeon 780M Graphics",
+  "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "engine": "4.8-stable (official)",
+  "window": "1920x1055",
+  "driver": "595.95",
+  "power_plan": "Balanced, AC",
+  "refresh_hz": 144
+ },
+ "runs": [
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 6.798,
+    "p95_ms": 9.021,
+    "p99_ms": 10.574,
+    "max_ms": 13.21,
+    "over_8_33_ms_pct": 11.87,
+    "over_8_83_ms_pct": 6.282,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4760
+   },
+   "cap_120": {
+    "median_ms": 8.33,
+    "p95_ms": 10.428,
+    "p99_ms": 13.192,
+    "max_ms": 16.9,
+    "over_8_33_ms_pct": 47.679,
+    "over_8_83_ms_pct": 17.384,
+    "over_16_67_ms_pct": 0.084,
+    "frames": 1185
+   },
+   "mean_ms": {
+    "draw": 2.565,
+    "game": 3.553,
+    "gpu": 2.01,
+    "interval": 6.303,
+    "other": 0.186,
+    "phys": 2.386,
+    "rcpu": 1.355
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.203,
+     "p99": 7.41
+    },
+    "phys": {
+     "median": 2.918,
+     "p99": 6.063
+    },
+    "draw": {
+     "median": 2.683,
+     "p99": 4.215
+    },
+    "gpu": {
+     "median": 2.087,
+     "p99": 3.72
+    }
+   },
+   "draw_calls": 398.831
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 7.862,
+    "p95_ms": 11.477,
+    "p99_ms": 13.368,
+    "max_ms": 17.635,
+    "over_8_33_ms_pct": 35.962,
+    "over_8_83_ms_pct": 25.263,
+    "over_16_67_ms_pct": 0.053,
+    "frames": 3804
+   },
+   "cap_120": {
+    "median_ms": 8.374,
+    "p95_ms": 12.495,
+    "p99_ms": 14.048,
+    "max_ms": 15.989,
+    "over_8_33_ms_pct": 56.021,
+    "over_8_83_ms_pct": 35.861,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1121
+   },
+   "mean_ms": {
+    "draw": 3.279,
+    "game": 4.414,
+    "gpu": 2.114,
+    "interval": 7.888,
+    "other": 0.196,
+    "phys": 3.075,
+    "rcpu": 1.615
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.457,
+     "p99": 9.028
+    },
+    "phys": {
+     "median": 3.043,
+     "p99": 7.556
+    },
+    "draw": {
+     "median": 3.288,
+     "p99": 5.392
+    },
+    "gpu": {
+     "median": 2.052,
+     "p99": 4.001
+    }
+   },
+   "draw_calls": 671.158
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 6.775,
+    "p95_ms": 9.294,
+    "p99_ms": 11.022,
+    "max_ms": 14.245,
+    "over_8_33_ms_pct": 13.302,
+    "over_8_83_ms_pct": 7.816,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4721
+   },
+   "cap_120": {
+    "median_ms": 8.332,
+    "p95_ms": 9.887,
+    "p99_ms": 11.39,
+    "max_ms": 15.646,
+    "over_8_33_ms_pct": 49.082,
+    "over_8_83_ms_pct": 14.19,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1198
+   },
+   "mean_ms": {
+    "draw": 2.563,
+    "game": 3.612,
+    "gpu": 2.205,
+    "interval": 6.356,
+    "other": 0.181,
+    "phys": 2.425,
+    "rcpu": 1.358
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.22,
+     "p99": 7.61
+    },
+    "phys": {
+     "median": 2.934,
+     "p99": 6.322
+    },
+    "draw": {
+     "median": 2.638,
+     "p99": 4.194
+    },
+    "gpu": {
+     "median": 2.203,
+     "p99": 3.112
+    }
+   },
+   "draw_calls": 385.075
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 8.015,
+    "p95_ms": 11.798,
+    "p99_ms": 14.654,
+    "max_ms": 26.231,
+    "over_8_33_ms_pct": 40.871,
+    "over_8_83_ms_pct": 28.871,
+    "over_16_67_ms_pct": 0.327,
+    "frames": 3675
+   },
+   "cap_120": {
+    "median_ms": 8.341,
+    "p95_ms": 11.784,
+    "p99_ms": 15.293,
+    "max_ms": 18.208,
+    "over_8_33_ms_pct": 53.954,
+    "over_8_83_ms_pct": 31.107,
+    "over_16_67_ms_pct": 0.264,
+    "frames": 1138
+   },
+   "mean_ms": {
+    "draw": 3.332,
+    "game": 4.646,
+    "gpu": 2.214,
+    "interval": 8.164,
+    "other": 0.186,
+    "phys": 3.259,
+    "rcpu": 1.659
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.575,
+     "p99": 9.787
+    },
+    "phys": {
+     "median": 3.109,
+     "p99": 8.186
+    },
+    "draw": {
+     "median": 3.351,
+     "p99": 5.572
+    },
+    "gpu": {
+     "median": 2.214,
+     "p99": 3.135
+    }
+   },
+   "draw_calls": 668.503
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 6.75,
+    "p95_ms": 8.905,
+    "p99_ms": 9.903,
+    "max_ms": 15.075,
+    "over_8_33_ms_pct": 11.538,
+    "over_8_83_ms_pct": 5.492,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4862
+   },
+   "cap_120": {
+    "median_ms": 8.331,
+    "p95_ms": 9.356,
+    "p99_ms": 11.373,
+    "max_ms": 16.791,
+    "over_8_33_ms_pct": 48.376,
+    "over_8_83_ms_pct": 9.076,
+    "over_16_67_ms_pct": 0.083,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.506,
+    "game": 3.478,
+    "gpu": 1.968,
+    "interval": 6.17,
+    "other": 0.186,
+    "phys": 2.347,
+    "rcpu": 1.329
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.19,
+     "p99": 6.701
+    },
+    "phys": {
+     "median": 2.957,
+     "p99": 5.35
+    },
+    "draw": {
+     "median": 2.658,
+     "p99": 4.042
+    },
+    "gpu": {
+     "median": 1.973,
+     "p99": 3.935
+    }
+   },
+   "draw_calls": 383.212
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 8.061,
+    "p95_ms": 11.81,
+    "p99_ms": 14.856,
+    "max_ms": 18.963,
+    "over_8_33_ms_pct": 42.012,
+    "over_8_83_ms_pct": 28.802,
+    "over_16_67_ms_pct": 0.247,
+    "frames": 3649
+   },
+   "cap_120": {
+    "median_ms": 8.353,
+    "p95_ms": 11.34,
+    "p99_ms": 13.652,
+    "max_ms": 18.126,
+    "over_8_33_ms_pct": 57.28,
+    "over_8_83_ms_pct": 30.689,
+    "over_16_67_ms_pct": 0.087,
+    "frames": 1147
+   },
+   "mean_ms": {
+    "draw": 3.445,
+    "game": 4.571,
+    "gpu": 2.145,
+    "interval": 8.222,
+    "other": 0.206,
+    "phys": 3.212,
+    "rcpu": 1.75
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.484,
+     "p99": 9.718
+    },
+    "phys": {
+     "median": 3.053,
+     "p99": 8.271
+    },
+    "draw": {
+     "median": 3.378,
+     "p99": 5.731
+    },
+    "gpu": {
+     "median": 2.061,
+     "p99": 3.298
+    }
+   },
+   "draw_calls": 715.617
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 6.667,
+    "p95_ms": 8.947,
+    "p99_ms": 10.205,
+    "max_ms": 14.964,
+    "over_8_33_ms_pct": 9.853,
+    "over_8_83_ms_pct": 5.837,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4831
+   },
+   "cap_120": {
+    "median_ms": 8.329,
+    "p95_ms": 10.009,
+    "p99_ms": 11.756,
+    "max_ms": 15.47,
+    "over_8_33_ms_pct": 45.288,
+    "over_8_83_ms_pct": 14.846,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1199
+   },
+   "mean_ms": {
+    "draw": 2.51,
+    "game": 3.526,
+    "gpu": 2.344,
+    "interval": 6.211,
+    "other": 0.175,
+    "phys": 2.378,
+    "rcpu": 1.308
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.178,
+     "p99": 7.445
+    },
+    "phys": {
+     "median": 2.938,
+     "p99": 6.097
+    },
+    "draw": {
+     "median": 2.612,
+     "p99": 3.961
+    },
+    "gpu": {
+     "median": 2.349,
+     "p99": 2.751
+    }
+   },
+   "draw_calls": 375.367
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 7.929,
+    "p95_ms": 11.575,
+    "p99_ms": 14.508,
+    "max_ms": 22.474,
+    "over_8_33_ms_pct": 39.073,
+    "over_8_83_ms_pct": 26.777,
+    "over_16_67_ms_pct": 0.132,
+    "frames": 3798
+   },
+   "cap_120": {
+    "median_ms": 8.716,
+    "p95_ms": 13.114,
+    "p99_ms": 15.773,
+    "max_ms": 18.651,
+    "over_8_33_ms_pct": 66.047,
+    "over_8_83_ms_pct": 47.442,
+    "over_16_67_ms_pct": 0.372,
+    "frames": 1075
+   },
+   "mean_ms": {
+    "draw": 3.271,
+    "game": 4.44,
+    "gpu": 2.193,
+    "interval": 7.899,
+    "other": 0.189,
+    "phys": 3.103,
+    "rcpu": 1.63
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.429,
+     "p99": 9.69
+    },
+    "phys": {
+     "median": 3.013,
+     "p99": 8.309
+    },
+    "draw": {
+     "median": 3.325,
+     "p99": 5.41
+    },
+    "gpu": {
+     "median": 2.255,
+     "p99": 3.057
+    }
+   },
+   "draw_calls": 639.828
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.033,
+    "p95_ms": 5.345,
+    "p99_ms": 6.637,
+    "max_ms": 10.055,
+    "over_8_33_ms_pct": 0.034,
+    "over_8_83_ms_pct": 0.034,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5939
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.475,
+    "p99_ms": 8.701,
+    "max_ms": 10.932,
+    "over_8_33_ms_pct": 51.707,
+    "over_8_83_ms_pct": 0.583,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.877,
+    "game": 1.404,
+    "gpu": 2.437,
+    "interval": 3.368,
+    "other": 0.087,
+    "phys": 0.772,
+    "rcpu": 0.683
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.434,
+     "p99": 5.11
+    },
+    "phys": {
+     "median": 1.75,
+     "p99": 4.261
+    },
+    "draw": {
+     "median": 1.502,
+     "p99": 2.705
+    },
+    "gpu": {
+     "median": 2.416,
+     "p99": 3.185
+    }
+   },
+   "draw_calls": 298.721
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 4.236,
+    "p95_ms": 6.384,
+    "p99_ms": 7.486,
+    "max_ms": 11.389,
+    "over_8_33_ms_pct": 0.147,
+    "over_8_83_ms_pct": 0.105,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4750
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.524,
+    "p99_ms": 8.896,
+    "max_ms": 11.264,
+    "over_8_33_ms_pct": 51.873,
+    "over_8_83_ms_pct": 1.332,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.334,
+    "game": 1.75,
+    "gpu": 2.292,
+    "interval": 4.211,
+    "other": 0.128,
+    "phys": 0.913,
+    "rcpu": 1.116
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.547,
+     "p99": 4.764
+    },
+    "phys": {
+     "median": 1.613,
+     "p99": 3.87
+    },
+    "draw": {
+     "median": 2.457,
+     "p99": 3.777
+    },
+    "gpu": {
+     "median": 2.323,
+     "p99": 2.946
+    }
+   },
+   "draw_calls": 549.945
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "mineshaft2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.028,
+    "p95_ms": 5.618,
+    "p99_ms": 6.36,
+    "max_ms": 7.906,
+    "over_8_33_ms_pct": 0.0,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 6004
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.47,
+    "p99_ms": 8.683,
+    "max_ms": 9.612,
+    "over_8_33_ms_pct": 51.79,
+    "over_8_83_ms_pct": 0.333,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.759,
+    "game": 1.46,
+    "gpu": 2.009,
+    "interval": 3.331,
+    "other": 0.112,
+    "phys": 0.752,
+    "rcpu": 0.815
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.61,
+     "p99": 4.051
+    },
+    "phys": {
+     "median": 1.778,
+     "p99": 3.117
+    },
+    "draw": {
+     "median": 1.847,
+     "p99": 3.056
+    },
+    "gpu": {
+     "median": 2.221,
+     "p99": 3.706
+    }
+   },
+   "draw_calls": 291.534
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "mineshaft2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.964,
+    "p95_ms": 6.251,
+    "p99_ms": 7.025,
+    "max_ms": 12.057,
+    "over_8_33_ms_pct": 0.04,
+    "over_8_83_ms_pct": 0.02,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5021
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.426,
+    "p99_ms": 8.713,
+    "max_ms": 13.262,
+    "over_8_33_ms_pct": 50.208,
+    "over_8_83_ms_pct": 0.833,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.174,
+    "game": 1.685,
+    "gpu": 2.105,
+    "interval": 3.984,
+    "other": 0.125,
+    "phys": 0.841,
+    "rcpu": 1.023
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.635,
+     "p99": 4.043
+    },
+    "phys": {
+     "median": 1.661,
+     "p99": 2.948
+    },
+    "draw": {
+     "median": 2.31,
+     "p99": 3.866
+    },
+    "gpu": {
+     "median": 1.979,
+     "p99": 3.627
+    }
+   },
+   "draw_calls": 503.374
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.929,
+    "p95_ms": 5.52,
+    "p99_ms": 6.507,
+    "max_ms": 10.755,
+    "over_8_33_ms_pct": 0.034,
+    "over_8_83_ms_pct": 0.017,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5927
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.464,
+    "p99_ms": 8.676,
+    "max_ms": 13.422,
+    "over_8_33_ms_pct": 50.333,
+    "over_8_83_ms_pct": 0.499,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1202
+   },
+   "mean_ms": {
+    "draw": 1.775,
+    "game": 1.488,
+    "gpu": 2.145,
+    "interval": 3.374,
+    "other": 0.111,
+    "phys": 0.78,
+    "rcpu": 0.78
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.578,
+     "p99": 4.767
+    },
+    "phys": {
+     "median": 1.758,
+     "p99": 3.946
+    },
+    "draw": {
+     "median": 1.764,
+     "p99": 2.649
+    },
+    "gpu": {
+     "median": 2.185,
+     "p99": 3.17
+    }
+   },
+   "draw_calls": 306.79
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 4.678,
+    "p95_ms": 6.432,
+    "p99_ms": 7.26,
+    "max_ms": 9.12,
+    "over_8_33_ms_pct": 0.133,
+    "over_8_83_ms_pct": 0.022,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4526
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.492,
+    "p99_ms": 8.971,
+    "max_ms": 20.111,
+    "over_8_33_ms_pct": 50.833,
+    "over_8_83_ms_pct": 1.75,
+    "over_16_67_ms_pct": 0.083,
+    "frames": 1200
+   },
+   "mean_ms": {
+    "draw": 2.421,
+    "game": 1.868,
+    "gpu": 2.084,
+    "interval": 4.419,
+    "other": 0.13,
+    "phys": 0.959,
+    "rcpu": 1.154
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.674,
+     "p99": 4.67
+    },
+    "phys": {
+     "median": 1.635,
+     "p99": 3.518
+    },
+    "draw": {
+     "median": 2.455,
+     "p99": 3.596
+    },
+    "gpu": {
+     "median": 1.951,
+     "p99": 3.204
+    }
+   },
+   "draw_calls": 564.37
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "reactor2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.513,
+    "p95_ms": 5.634,
+    "p99_ms": 6.609,
+    "max_ms": 10.933,
+    "over_8_33_ms_pct": 0.036,
+    "over_8_83_ms_pct": 0.036,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5545
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.5,
+    "p99_ms": 8.702,
+    "max_ms": 11.646,
+    "over_8_33_ms_pct": 50.998,
+    "over_8_83_ms_pct": 0.333,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1202
+   },
+   "mean_ms": {
+    "draw": 1.998,
+    "game": 1.505,
+    "gpu": 2.699,
+    "interval": 3.607,
+    "other": 0.104,
+    "phys": 0.838,
+    "rcpu": 0.741
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.613,
+     "p99": 4.211
+    },
+    "phys": {
+     "median": 1.885,
+     "p99": 3.272
+    },
+    "draw": {
+     "median": 1.642,
+     "p99": 3.232
+    },
+    "gpu": {
+     "median": 2.804,
+     "p99": 3.949
+    }
+   },
+   "draw_calls": 283.213
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "reactor2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.675,
+    "p95_ms": 5.887,
+    "p99_ms": 6.585,
+    "max_ms": 8.661,
+    "over_8_33_ms_pct": 0.019,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5158
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.51,
+    "p99_ms": 8.629,
+    "max_ms": 10.314,
+    "over_8_33_ms_pct": 49.376,
+    "over_8_83_ms_pct": 0.083,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.149,
+    "game": 1.612,
+    "gpu": 2.386,
+    "interval": 3.878,
+    "other": 0.117,
+    "phys": 0.829,
+    "rcpu": 0.944
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.587,
+     "p99": 3.935
+    },
+    "phys": {
+     "median": 1.7,
+     "p99": 2.954
+    },
+    "draw": {
+     "median": 2.204,
+     "p99": 3.453
+    },
+    "gpu": {
+     "median": 2.342,
+     "p99": 3.576
+    }
+   },
+   "draw_calls": 452.549
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "hydro2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.368,
+    "p95_ms": 5.781,
+    "p99_ms": 6.908,
+    "max_ms": 10.933,
+    "over_8_33_ms_pct": 0.036,
+    "over_8_83_ms_pct": 0.018,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5542
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.456,
+    "p99_ms": 8.596,
+    "max_ms": 10.903,
+    "over_8_33_ms_pct": 49.042,
+    "over_8_83_ms_pct": 0.083,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.97,
+    "game": 1.525,
+    "gpu": 2.433,
+    "interval": 3.609,
+    "other": 0.114,
+    "phys": 0.822,
+    "rcpu": 0.884
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.51,
+     "p99": 4.887
+    },
+    "phys": {
+     "median": 1.722,
+     "p99": 4.065
+    },
+    "draw": {
+     "median": 1.888,
+     "p99": 2.871
+    },
+    "gpu": {
+     "median": 2.515,
+     "p99": 3.735
+    }
+   },
+   "draw_calls": 333.187
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "hydro2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 4.26,
+    "p95_ms": 6.266,
+    "p99_ms": 7.242,
+    "max_ms": 9.427,
+    "over_8_33_ms_pct": 0.104,
+    "over_8_83_ms_pct": 0.042,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4801
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.473,
+    "p99_ms": 8.619,
+    "max_ms": 11.308,
+    "over_8_33_ms_pct": 50.042,
+    "over_8_83_ms_pct": 0.333,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.325,
+    "game": 1.72,
+    "gpu": 2.585,
+    "interval": 4.166,
+    "other": 0.121,
+    "phys": 0.903,
+    "rcpu": 1.061
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.548,
+     "p99": 4.754
+    },
+    "phys": {
+     "median": 1.635,
+     "p99": 3.836
+    },
+    "draw": {
+     "median": 2.369,
+     "p99": 3.564
+    },
+    "gpu": {
+     "median": 2.449,
+     "p99": 3.801
+    }
+   },
+   "draw_calls": 549.152
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "radiator2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.564,
+    "p95_ms": 5.125,
+    "p99_ms": 5.808,
+    "max_ms": 9.75,
+    "over_8_33_ms_pct": 0.015,
+    "over_8_83_ms_pct": 0.015,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 6587
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.421,
+    "p99_ms": 8.611,
+    "max_ms": 11.066,
+    "over_8_33_ms_pct": 49.459,
+    "over_8_83_ms_pct": 0.083,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.607,
+    "game": 1.323,
+    "gpu": 1.786,
+    "interval": 3.036,
+    "other": 0.106,
+    "phys": 0.66,
+    "rcpu": 0.708
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.498,
+     "p99": 3.896
+    },
+    "phys": {
+     "median": 1.694,
+     "p99": 3.149
+    },
+    "draw": {
+     "median": 1.639,
+     "p99": 2.683
+    },
+    "gpu": {
+     "median": 1.873,
+     "p99": 2.639
+    }
+   },
+   "draw_calls": 265.484
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "radiator2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.98,
+    "p95_ms": 5.455,
+    "p99_ms": 6.087,
+    "max_ms": 8.541,
+    "over_8_33_ms_pct": 0.018,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5677
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.48,
+    "p99_ms": 8.626,
+    "max_ms": 10.692,
+    "over_8_33_ms_pct": 50.958,
+    "over_8_83_ms_pct": 0.167,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.957,
+    "game": 1.455,
+    "gpu": 1.885,
+    "interval": 3.523,
+    "other": 0.111,
+    "phys": 0.71,
+    "rcpu": 0.846
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.433,
+     "p99": 3.913
+    },
+    "phys": {
+     "median": 1.561,
+     "p99": 3.021
+    },
+    "draw": {
+     "median": 2.06,
+     "p99": 3.016
+    },
+    "gpu": {
+     "median": 1.859,
+     "p99": 2.396
+    }
+   },
+   "draw_calls": 445.06
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "tower2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.732,
+    "p95_ms": 5.406,
+    "p99_ms": 6.325,
+    "max_ms": 8.033,
+    "over_8_33_ms_pct": 0.0,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 6187
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.485,
+    "p99_ms": 8.623,
+    "max_ms": 17.021,
+    "over_8_33_ms_pct": 51.913,
+    "over_8_83_ms_pct": 0.25,
+    "over_16_67_ms_pct": 0.083,
+    "frames": 1202
+   },
+   "mean_ms": {
+    "draw": 1.71,
+    "game": 1.418,
+    "gpu": 2.068,
+    "interval": 3.233,
+    "other": 0.106,
+    "phys": 0.764,
+    "rcpu": 0.731
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.568,
+     "p99": 4.539
+    },
+    "phys": {
+     "median": 1.808,
+     "p99": 3.756
+    },
+    "draw": {
+     "median": 1.694,
+     "p99": 2.692
+    },
+    "gpu": {
+     "median": 2.001,
+     "p99": 3.199
+    }
+   },
+   "draw_calls": 262.219
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "tower2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.465,
+    "p95_ms": 6.067,
+    "p99_ms": 6.963,
+    "max_ms": 12.204,
+    "over_8_33_ms_pct": 0.152,
+    "over_8_83_ms_pct": 0.095,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5247
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.484,
+    "p99_ms": 8.628,
+    "max_ms": 11.991,
+    "over_8_33_ms_pct": 51.707,
+    "over_8_83_ms_pct": 0.749,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.072,
+    "game": 1.625,
+    "gpu": 2.056,
+    "interval": 3.813,
+    "other": 0.116,
+    "phys": 0.862,
+    "rcpu": 0.95
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.586,
+     "p99": 4.718
+    },
+    "phys": {
+     "median": 1.697,
+     "p99": 3.855
+    },
+    "draw": {
+     "median": 2.187,
+     "p99": 3.44
+    },
+    "gpu": {
+     "median": 2.082,
+     "p99": 2.981
+    }
+   },
+   "draw_calls": 474.159
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.853,
+    "p95_ms": 6.23,
+    "p99_ms": 7.792,
+    "max_ms": 10.15,
+    "over_8_33_ms_pct": 0.432,
+    "over_8_83_ms_pct": 0.19,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5793
+   },
+   "cap_120": {
+    "median_ms": 8.336,
+    "p95_ms": 8.697,
+    "p99_ms": 9.87,
+    "max_ms": 13.162,
+    "over_8_33_ms_pct": 52.623,
+    "over_8_83_ms_pct": 3.83,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.824,
+    "game": 1.544,
+    "gpu": 2.298,
+    "interval": 3.453,
+    "other": 0.085,
+    "phys": 0.884,
+    "rcpu": 0.708
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.531,
+     "p99": 6.416
+    },
+    "phys": {
+     "median": 1.821,
+     "p99": 5.624
+    },
+    "draw": {
+     "median": 1.522,
+     "p99": 3.006
+    },
+    "gpu": {
+     "median": 2.279,
+     "p99": 2.717
+    }
+   },
+   "draw_calls": 359.082
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "crusher2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 4.25,
+    "p95_ms": 6.824,
+    "p99_ms": 8.629,
+    "max_ms": 13.831,
+    "over_8_33_ms_pct": 1.622,
+    "over_8_83_ms_pct": 0.716,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4746
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.787,
+    "p99_ms": 10.162,
+    "max_ms": 18.048,
+    "over_8_33_ms_pct": 51.54,
+    "over_8_83_ms_pct": 4.663,
+    "over_16_67_ms_pct": 0.083,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.255,
+    "game": 1.843,
+    "gpu": 2.275,
+    "interval": 4.214,
+    "other": 0.116,
+    "phys": 1.021,
+    "rcpu": 1.039
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.595,
+     "p99": 6.602
+    },
+    "phys": {
+     "median": 1.653,
+     "p99": 5.639
+    },
+    "draw": {
+     "median": 2.375,
+     "p99": 3.413
+    },
+    "gpu": {
+     "median": 2.249,
+     "p99": 2.851
+    }
+   },
+   "draw_calls": 567.291
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "mooring",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 1.844,
+    "p95_ms": 3.961,
+    "p99_ms": 4.679,
+    "max_ms": 7.308,
+    "over_8_33_ms_pct": 0.0,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 9584
+   },
+   "cap_120": {
+    "median_ms": 8.332,
+    "p95_ms": 8.45,
+    "p99_ms": 8.607,
+    "max_ms": 14.772,
+    "over_8_33_ms_pct": 48.752,
+    "over_8_83_ms_pct": 0.25,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1202
+   },
+   "mean_ms": {
+    "draw": 1.131,
+    "game": 0.879,
+    "gpu": 1.156,
+    "interval": 2.087,
+    "other": 0.076,
+    "phys": 0.377,
+    "rcpu": 0.47
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.069,
+     "p99": 3.213
+    },
+    "phys": {
+     "median": 1.427,
+     "p99": 2.402
+    },
+    "draw": {
+     "median": 1.174,
+     "p99": 2.226
+    },
+    "gpu": {
+     "median": 1.42,
+     "p99": 2.852
+    }
+   },
+   "draw_calls": 144.95
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "mooring",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.924,
+    "p95_ms": 5.332,
+    "p99_ms": 5.839,
+    "max_ms": 10.076,
+    "over_8_33_ms_pct": 0.052,
+    "over_8_83_ms_pct": 0.035,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5767
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.449,
+    "p99_ms": 8.65,
+    "max_ms": 12.295,
+    "over_8_33_ms_pct": 51.54,
+    "over_8_83_ms_pct": 0.167,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.939,
+    "game": 1.41,
+    "gpu": 1.743,
+    "interval": 3.468,
+    "other": 0.119,
+    "phys": 0.648,
+    "rcpu": 0.909
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.377,
+     "p99": 3.622
+    },
+    "phys": {
+     "median": 1.473,
+     "p99": 2.627
+    },
+    "draw": {
+     "median": 2.15,
+     "p99": 2.959
+    },
+    "gpu": {
+     "median": 1.719,
+     "p99": 2.435
+    }
+   },
+   "draw_calls": 353.979
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "dock2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.091,
+    "p95_ms": 5.674,
+    "p99_ms": 6.596,
+    "max_ms": 10.406,
+    "over_8_33_ms_pct": 0.017,
+    "over_8_83_ms_pct": 0.017,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5927
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 8.449,
+    "p99_ms": 8.633,
+    "max_ms": 11.511,
+    "over_8_33_ms_pct": 52.04,
+    "over_8_83_ms_pct": 0.5,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.77,
+    "game": 1.491,
+    "gpu": 2.095,
+    "interval": 3.375,
+    "other": 0.113,
+    "phys": 0.764,
+    "rcpu": 0.82
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.566,
+     "p99": 4.488
+    },
+    "phys": {
+     "median": 1.742,
+     "p99": 3.589
+    },
+    "draw": {
+     "median": 1.857,
+     "p99": 3.119
+    },
+    "gpu": {
+     "median": 2.154,
+     "p99": 4.176
+    }
+   },
+   "draw_calls": 305.626
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 2.882,
+    "p95_ms": 6.318,
+    "p99_ms": 7.951,
+    "max_ms": 14.508,
+    "over_8_33_ms_pct": 0.741,
+    "over_8_83_ms_pct": 0.379,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5800
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.655,
+    "p99_ms": 10.903,
+    "max_ms": 13.215,
+    "over_8_33_ms_pct": 50.375,
+    "over_8_83_ms_pct": 4.08,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.842,
+    "game": 1.515,
+    "gpu": 2.221,
+    "interval": 3.449,
+    "other": 0.091,
+    "phys": 0.863,
+    "rcpu": 0.768
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.494,
+     "p99": 6.51
+    },
+    "phys": {
+     "median": 1.762,
+     "p99": 5.651
+    },
+    "draw": {
+     "median": 1.661,
+     "p99": 3.344
+    },
+    "gpu": {
+     "median": 2.262,
+     "p99": 3.009
+    }
+   },
+   "draw_calls": 366.28
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.199,
+    "p95_ms": 5.902,
+    "p99_ms": 6.949,
+    "max_ms": 8.772,
+    "over_8_33_ms_pct": 0.055,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5408
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.554,
+    "p99_ms": 8.766,
+    "max_ms": 10.534,
+    "over_8_33_ms_pct": 50.958,
+    "over_8_83_ms_pct": 0.583,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.974,
+    "game": 1.613,
+    "gpu": 2.417,
+    "interval": 3.699,
+    "other": 0.112,
+    "phys": 0.872,
+    "rcpu": 0.88
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.604,
+     "p99": 4.983
+    },
+    "phys": {
+     "median": 1.784,
+     "p99": 4.19
+    },
+    "draw": {
+     "median": 1.885,
+     "p99": 2.901
+    },
+    "gpu": {
+     "median": 2.393,
+     "p99": 3.274
+    }
+   },
+   "draw_calls": 315.048
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 3.526,
+    "p95_ms": 6.693,
+    "p99_ms": 8.157,
+    "max_ms": 11.015,
+    "over_8_33_ms_pct": 0.646,
+    "over_8_83_ms_pct": 0.313,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5107
+   },
+   "cap_120": {
+    "median_ms": 8.336,
+    "p95_ms": 8.733,
+    "p99_ms": 10.159,
+    "max_ms": 13.086,
+    "over_8_33_ms_pct": 52.373,
+    "over_8_83_ms_pct": 4.163,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.062,
+    "game": 1.744,
+    "gpu": 2.616,
+    "interval": 3.917,
+    "other": 0.111,
+    "phys": 1.015,
+    "rcpu": 0.88
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.634,
+     "p99": 6.509
+    },
+    "phys": {
+     "median": 1.844,
+     "p99": 5.744
+    },
+    "draw": {
+     "median": 1.952,
+     "p99": 3.13
+    },
+    "gpu": {
+     "median": 2.513,
+     "p99": 3.411
+    }
+   },
+   "draw_calls": 360.764
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 3.153,
+    "p95_ms": 5.771,
+    "p99_ms": 6.737,
+    "max_ms": 9.797,
+    "over_8_33_ms_pct": 0.036,
+    "over_8_83_ms_pct": 0.036,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5537
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.47,
+    "p99_ms": 8.682,
+    "max_ms": 11.279,
+    "over_8_33_ms_pct": 50.874,
+    "over_8_83_ms_pct": 0.666,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.952,
+    "game": 1.545,
+    "gpu": 2.428,
+    "interval": 3.612,
+    "other": 0.114,
+    "phys": 0.845,
+    "rcpu": 0.844
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.537,
+     "p99": 5.119
+    },
+    "phys": {
+     "median": 1.758,
+     "p99": 4.216
+    },
+    "draw": {
+     "median": 1.805,
+     "p99": 2.83
+    },
+    "gpu": {
+     "median": 2.395,
+     "p99": 3.218
+    }
+   },
+   "draw_calls": 312.744
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 303,
+   "unlimited": {
+    "median_ms": 2.977,
+    "p95_ms": 6.347,
+    "p99_ms": 8.517,
+    "max_ms": 12.106,
+    "over_8_33_ms_pct": 1.082,
+    "over_8_83_ms_pct": 0.914,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5359
+   },
+   "cap_120": {
+    "median_ms": 8.332,
+    "p95_ms": 8.721,
+    "p99_ms": 10.53,
+    "max_ms": 13.185,
+    "over_8_33_ms_pct": 48.376,
+    "over_8_83_ms_pct": 4.496,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.924,
+    "game": 1.701,
+    "gpu": 2.312,
+    "interval": 3.732,
+    "other": 0.107,
+    "phys": 0.971,
+    "rcpu": 0.87
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.591,
+     "p99": 8.076
+    },
+    "phys": {
+     "median": 1.774,
+     "p99": 7.163
+    },
+    "draw": {
+     "median": 1.927,
+     "p99": 2.859
+    },
+    "gpu": {
+     "median": 2.291,
+     "p99": 2.717
+    }
+   },
+   "draw_calls": 381.337
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-28",
+   "map": "foundry2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 303,
+   "unlimited": {
+    "median_ms": 3.062,
+    "p95_ms": 5.885,
+    "p99_ms": 7.025,
+    "max_ms": 9.625,
+    "over_8_33_ms_pct": 0.036,
+    "over_8_83_ms_pct": 0.036,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5616
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.506,
+    "p99_ms": 8.693,
+    "max_ms": 10.618,
+    "over_8_33_ms_pct": 50.291,
+    "over_8_83_ms_pct": 0.333,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.901,
+    "game": 1.548,
+    "gpu": 2.24,
+    "interval": 3.561,
+    "other": 0.113,
+    "phys": 0.822,
+    "rcpu": 0.883
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.545,
+     "p99": 5.233
+    },
+    "phys": {
+     "median": 1.717,
+     "p99": 4.348
+    },
+    "draw": {
+     "median": 1.93,
+     "p99": 3.003
+    },
+    "gpu": {
+     "median": 2.418,
+     "p99": 2.946
+    }
+   },
+   "draw_calls": 333.056
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.091,
+    "p95_ms": 5.731,
+    "p99_ms": 7.788,
+    "max_ms": 11.964,
+    "over_8_33_ms_pct": 0.739,
+    "over_8_83_ms_pct": 0.588,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5952
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.509,
+    "p99_ms": 9.919,
+    "max_ms": 13.019,
+    "over_8_33_ms_pct": 50.125,
+    "over_8_83_ms_pct": 2.998,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.805,
+    "game": 1.472,
+    "gpu": 2.344,
+    "interval": 3.361,
+    "other": 0.084,
+    "phys": 0.827,
+    "rcpu": 0.721
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.453,
+     "p99": 7.684
+    },
+    "phys": {
+     "median": 1.729,
+     "p99": 6.832
+    },
+    "draw": {
+     "median": 1.543,
+     "p99": 2.659
+    },
+    "gpu": {
+     "median": 2.448,
+     "p99": 3.214
+    }
+   },
+   "draw_calls": 366.434
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.277,
+    "p95_ms": 4.918,
+    "p99_ms": 5.677,
+    "max_ms": 8.088,
+    "over_8_33_ms_pct": 0.0,
+    "over_8_83_ms_pct": 0.0,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5699
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.4,
+    "p99_ms": 8.531,
+    "max_ms": 9.868,
+    "over_8_33_ms_pct": 47.377,
+    "over_8_83_ms_pct": 0.25,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.088,
+    "game": 1.331,
+    "gpu": 2.792,
+    "interval": 3.51,
+    "other": 0.091,
+    "phys": 0.822,
+    "rcpu": 0.689
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.421,
+     "p99": 3.93
+    },
+    "phys": {
+     "median": 1.863,
+     "p99": 3.225
+    },
+    "draw": {
+     "median": 1.482,
+     "p99": 2.526
+    },
+    "gpu": {
+     "median": 2.76,
+     "p99": 3.339
+    }
+   },
+   "draw_calls": 335.491
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.271,
+    "p95_ms": 6.611,
+    "p99_ms": 8.361,
+    "max_ms": 12.703,
+    "over_8_33_ms_pct": 1.017,
+    "over_8_83_ms_pct": 0.557,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5211
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.496,
+    "p99_ms": 9.643,
+    "max_ms": 11.144,
+    "over_8_33_ms_pct": 50.874,
+    "over_8_83_ms_pct": 2.165,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.11,
+    "game": 1.637,
+    "gpu": 2.364,
+    "interval": 3.838,
+    "other": 0.091,
+    "phys": 0.906,
+    "rcpu": 0.982
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.462,
+     "p99": 6.315
+    },
+    "phys": {
+     "median": 1.643,
+     "p99": 5.595
+    },
+    "draw": {
+     "median": 2.123,
+     "p99": 3.625
+    },
+    "gpu": {
+     "median": 2.364,
+     "p99": 2.855
+    }
+   },
+   "draw_calls": 614.344
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 3.163,
+    "p95_ms": 5.642,
+    "p99_ms": 6.524,
+    "max_ms": 9.975,
+    "over_8_33_ms_pct": 0.018,
+    "over_8_83_ms_pct": 0.018,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5596
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.396,
+    "p99_ms": 8.538,
+    "max_ms": 11.638,
+    "over_8_33_ms_pct": 47.96,
+    "over_8_83_ms_pct": 0.25,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.137,
+    "game": 1.346,
+    "gpu": 2.372,
+    "interval": 3.574,
+    "other": 0.091,
+    "phys": 0.76,
+    "rcpu": 0.933
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.349,
+     "p99": 3.779
+    },
+    "phys": {
+     "median": 1.709,
+     "p99": 3.03
+    },
+    "draw": {
+     "median": 2.11,
+     "p99": 3.611
+    },
+    "gpu": {
+     "median": 2.29,
+     "p99": 3.08
+    }
+   },
+   "draw_calls": 624.922
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 5.841,
+    "p95_ms": 8.55,
+    "p99_ms": 9.847,
+    "max_ms": 13.038,
+    "over_8_33_ms_pct": 6.58,
+    "over_8_83_ms_pct": 3.808,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5593
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.997,
+    "p99_ms": 10.114,
+    "max_ms": 16.285,
+    "over_8_33_ms_pct": 48.959,
+    "over_8_83_ms_pct": 5.995,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.222,
+    "game": 2.992,
+    "gpu": 1.96,
+    "interval": 5.364,
+    "other": 0.149,
+    "phys": 1.947,
+    "rcpu": 1.18
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 3.989,
+     "p99": 6.808
+    },
+    "phys": {
+     "median": 2.797,
+     "p99": 5.51
+    },
+    "draw": {
+     "median": 2.319,
+     "p99": 4.328
+    },
+    "gpu": {
+     "median": 1.96,
+     "p99": 3.988
+    }
+   },
+   "draw_calls": 368.552
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 5.235,
+    "p95_ms": 7.128,
+    "p99_ms": 7.949,
+    "max_ms": 11.064,
+    "over_8_33_ms_pct": 0.572,
+    "over_8_83_ms_pct": 0.216,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 6473
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.441,
+    "p99_ms": 8.989,
+    "max_ms": 13.155,
+    "over_8_33_ms_pct": 49.958,
+    "over_8_83_ms_pct": 1.249,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.215,
+    "game": 2.277,
+    "gpu": 2.125,
+    "interval": 4.635,
+    "other": 0.144,
+    "phys": 1.54,
+    "rcpu": 1.137
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 3.55,
+     "p99": 5.129
+    },
+    "phys": {
+     "median": 2.68,
+     "p99": 4.229
+    },
+    "draw": {
+     "median": 2.288,
+     "p99": 3.69
+    },
+    "gpu": {
+     "median": 2.181,
+     "p99": 2.788
+    }
+   },
+   "draw_calls": 413.394
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 7.212,
+    "p95_ms": 9.901,
+    "p99_ms": 11.675,
+    "max_ms": 16.191,
+    "over_8_33_ms_pct": 19.471,
+    "over_8_83_ms_pct": 12.727,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4345
+   },
+   "cap_120": {
+    "median_ms": 8.329,
+    "p95_ms": 10.269,
+    "p99_ms": 12.01,
+    "max_ms": 18.9,
+    "over_8_33_ms_pct": 44.528,
+    "over_8_83_ms_pct": 19.716,
+    "over_16_67_ms_pct": 0.084,
+    "frames": 1197
+   },
+   "mean_ms": {
+    "draw": 3.023,
+    "game": 3.716,
+    "gpu": 2.154,
+    "interval": 6.905,
+    "other": 0.166,
+    "phys": 2.514,
+    "rcpu": 1.52
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.143,
+     "p99": 7.51
+    },
+    "phys": {
+     "median": 2.823,
+     "p99": 5.937
+    },
+    "draw": {
+     "median": 3.182,
+     "p99": 5.155
+    },
+    "gpu": {
+     "median": 2.12,
+     "p99": 3.46
+    }
+   },
+   "draw_calls": 713.024
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 71,
+   "unlimited": {
+    "median_ms": 6.627,
+    "p95_ms": 8.706,
+    "p99_ms": 10.193,
+    "max_ms": 12.544,
+    "over_8_33_ms_pct": 7.975,
+    "over_8_83_ms_pct": 4.317,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4865
+   },
+   "cap_120": {
+    "median_ms": 8.332,
+    "p95_ms": 8.92,
+    "p99_ms": 9.976,
+    "max_ms": 12.285,
+    "over_8_33_ms_pct": 48.21,
+    "over_8_83_ms_pct": 5.579,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 3.009,
+    "game": 2.994,
+    "gpu": 2.115,
+    "interval": 6.167,
+    "other": 0.163,
+    "phys": 2.062,
+    "rcpu": 1.525
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 3.704,
+     "p99": 5.573
+    },
+    "phys": {
+     "median": 2.693,
+     "p99": 4.377
+    },
+    "draw": {
+     "median": 3.082,
+     "p99": 5.06
+    },
+    "gpu": {
+     "median": 2.129,
+     "p99": 3.393
+    }
+   },
+   "draw_calls": 750.345
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 3.148,
+    "p95_ms": 4.991,
+    "p99_ms": 5.769,
+    "max_ms": 8.894,
+    "over_8_33_ms_pct": 0.032,
+    "over_8_83_ms_pct": 0.016,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 6158
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.389,
+    "p99_ms": 8.576,
+    "max_ms": 9.253,
+    "over_8_33_ms_pct": 48.043,
+    "over_8_83_ms_pct": 0.167,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.952,
+    "game": 1.207,
+    "gpu": 2.441,
+    "interval": 3.248,
+    "other": 0.09,
+    "phys": 0.716,
+    "rcpu": 0.738
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.312,
+     "p99": 3.907
+    },
+    "phys": {
+     "median": 1.763,
+     "p99": 3.21
+    },
+    "draw": {
+     "median": 1.618,
+     "p99": 2.957
+    },
+    "gpu": {
+     "median": 2.509,
+     "p99": 3.493
+    }
+   },
+   "draw_calls": 353.427
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": false,
+   "bots": 7,
+   "bodies": 8,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 3.099,
+    "p95_ms": 5.726,
+    "p99_ms": 7.626,
+    "max_ms": 11.592,
+    "over_8_33_ms_pct": 0.32,
+    "over_8_83_ms_pct": 0.152,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5939
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.465,
+    "p99_ms": 10.085,
+    "max_ms": 12.79,
+    "over_8_33_ms_pct": 49.209,
+    "over_8_83_ms_pct": 2.248,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.824,
+    "game": 1.458,
+    "gpu": 2.395,
+    "interval": 3.368,
+    "other": 0.086,
+    "phys": 0.825,
+    "rcpu": 0.683
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.452,
+     "p99": 6.163
+    },
+    "phys": {
+     "median": 1.764,
+     "p99": 5.376
+    },
+    "draw": {
+     "median": 1.472,
+     "p99": 2.813
+    },
+    "gpu": {
+     "median": 2.423,
+     "p99": 3.233
+    }
+   },
+   "draw_calls": 322.669
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 3.108,
+    "p95_ms": 5.583,
+    "p99_ms": 6.533,
+    "max_ms": 9.227,
+    "over_8_33_ms_pct": 0.035,
+    "over_8_83_ms_pct": 0.018,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5707
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.387,
+    "p99_ms": 8.543,
+    "max_ms": 10.611,
+    "over_8_33_ms_pct": 48.793,
+    "over_8_83_ms_pct": 0.25,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.104,
+    "game": 1.31,
+    "gpu": 2.336,
+    "interval": 3.505,
+    "other": 0.09,
+    "phys": 0.738,
+    "rcpu": 0.895
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.299,
+     "p99": 4.06
+    },
+    "phys": {
+     "median": 1.657,
+     "p99": 3.281
+    },
+    "draw": {
+     "median": 2.084,
+     "p99": 3.422
+    },
+    "gpu": {
+     "median": 2.314,
+     "p99": 3.068
+    }
+   },
+   "draw_calls": 611.075
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "crusher2",
+   "split": true,
+   "bots": 6,
+   "bodies": 8,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 3.228,
+    "p95_ms": 6.585,
+    "p99_ms": 8.408,
+    "max_ms": 12.851,
+    "over_8_33_ms_pct": 1.15,
+    "over_8_83_ms_pct": 0.649,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5389
+   },
+   "cap_120": {
+    "median_ms": 8.334,
+    "p95_ms": 8.424,
+    "p99_ms": 9.055,
+    "max_ms": 14.394,
+    "over_8_33_ms_pct": 51.873,
+    "over_8_83_ms_pct": 1.082,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 1.99,
+    "game": 1.634,
+    "gpu": 2.189,
+    "interval": 3.712,
+    "other": 0.088,
+    "phys": 0.885,
+    "rcpu": 0.872
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 2.534,
+     "p99": 6.338
+    },
+    "phys": {
+     "median": 1.655,
+     "p99": 5.511
+    },
+    "draw": {
+     "median": 2.012,
+     "p99": 3.966
+    },
+    "gpu": {
+     "median": 2.23,
+     "p99": 2.956
+    }
+   },
+   "draw_calls": 559.621
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 4.869,
+    "p95_ms": 7.685,
+    "p99_ms": 8.983,
+    "max_ms": 12.77,
+    "over_8_33_ms_pct": 2.114,
+    "over_8_83_ms_pct": 1.178,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 6624
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.438,
+    "p99_ms": 8.919,
+    "max_ms": 12.73,
+    "over_8_33_ms_pct": 49.459,
+    "over_8_83_ms_pct": 1.166,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.179,
+    "game": 2.192,
+    "gpu": 1.891,
+    "interval": 4.529,
+    "other": 0.158,
+    "phys": 1.471,
+    "rcpu": 1.148
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 3.465,
+     "p99": 5.406
+    },
+    "phys": {
+     "median": 2.617,
+     "p99": 4.371
+    },
+    "draw": {
+     "median": 2.464,
+     "p99": 4.462
+    },
+    "gpu": {
+     "median": 1.967,
+     "p99": 4.219
+    }
+   },
+   "draw_calls": 362.428
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": false,
+   "bots": 16,
+   "bodies": 17,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 5.7,
+    "p95_ms": 8.406,
+    "p99_ms": 9.795,
+    "max_ms": 13.755,
+    "over_8_33_ms_pct": 5.425,
+    "over_8_83_ms_pct": 3.172,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 5770
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 8.667,
+    "p99_ms": 9.906,
+    "max_ms": 17.22,
+    "over_8_33_ms_pct": 49.625,
+    "over_8_83_ms_pct": 3.83,
+    "over_16_67_ms_pct": 0.083,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 2.151,
+    "game": 2.903,
+    "gpu": 1.896,
+    "interval": 5.199,
+    "other": 0.146,
+    "phys": 1.876,
+    "rcpu": 1.152
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 3.976,
+     "p99": 6.792
+    },
+    "phys": {
+     "median": 2.785,
+     "p99": 5.389
+    },
+    "draw": {
+     "median": 2.325,
+     "p99": 4.141
+    },
+    "gpu": {
+     "median": 1.928,
+     "p99": 3.817
+    }
+   },
+   "draw_calls": 358.37
+  },
+  {
+   "commit": "220f951",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 6.642,
+    "p95_ms": 8.83,
+    "p99_ms": 10.072,
+    "max_ms": 14.865,
+    "over_8_33_ms_pct": 9.547,
+    "over_8_83_ms_pct": 4.971,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4808
+   },
+   "cap_120": {
+    "median_ms": 8.333,
+    "p95_ms": 9.14,
+    "p99_ms": 10.282,
+    "max_ms": 15.421,
+    "over_8_33_ms_pct": 49.376,
+    "over_8_83_ms_pct": 7.327,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1201
+   },
+   "mean_ms": {
+    "draw": 3.047,
+    "game": 3.027,
+    "gpu": 2.048,
+    "interval": 6.241,
+    "other": 0.167,
+    "phys": 2.101,
+    "rcpu": 1.531
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 3.702,
+     "p99": 5.761
+    },
+    "phys": {
+     "median": 2.707,
+     "p99": 4.72
+    },
+    "draw": {
+     "median": 3.138,
+     "p99": 5.295
+    },
+    "gpu": {
+     "median": 2.012,
+     "p99": 3.032
+    }
+   },
+   "draw_calls": 737.813
+  },
+  {
+   "commit": "af53a3f",
+   "date": "2026-12-29",
+   "map": "dock2",
+   "split": true,
+   "bots": 16,
+   "bodies": 18,
+   "seed": 187,
+   "unlimited": {
+    "median_ms": 7.408,
+    "p95_ms": 10.004,
+    "p99_ms": 11.896,
+    "max_ms": 15.675,
+    "over_8_33_ms_pct": 23.827,
+    "over_8_83_ms_pct": 15.572,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 4155
+   },
+   "cap_120": {
+    "median_ms": 8.335,
+    "p95_ms": 11.112,
+    "p99_ms": 13.405,
+    "max_ms": 15.596,
+    "over_8_33_ms_pct": 52.11,
+    "over_8_83_ms_pct": 25.668,
+    "over_16_67_ms_pct": 0.0,
+    "frames": 1161
+   },
+   "mean_ms": {
+    "draw": 3.101,
+    "game": 3.951,
+    "gpu": 2.213,
+    "interval": 7.222,
+    "other": 0.17,
+    "phys": 2.718,
+    "rcpu": 1.551
+   },
+   "physics_step_frames_ms": {
+    "game": {
+     "median": 4.227,
+     "p99": 7.627
+    },
+    "phys": {
+     "median": 2.914,
+     "p99": 6.18
+    },
+    "draw": {
+     "median": 3.168,
+     "p99": 5.235
+    },
+    "gpu": {
+     "median": 2.265,
+     "p99": 2.866
+    }
+   },
+   "draw_calls": 749.372
+  }
+ ]
+}
