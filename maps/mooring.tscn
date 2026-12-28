@@ -1,0 +1,364 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/map_base.gd" id="1_base"]
+[ext_resource type="Script" path="res://maps/jump_pad.gd" id="2_pad"]
+[ext_resource type="Script" path="res://items/item.gd" id="3_item"]
+[ext_resource type="Shader" path="res://maps/space_sky.gdshader" id="4_sky"]
+[ext_resource type="SystemFont" path="res://fonts/sign_font.tres" id="5_font"]
+[ext_resource type="Script" path="res://maps/teleporter.gd" id="7_tele"]
+[ext_resource type="Script" path="res://maps/hazard.gd" id="8_hazard"]
+[ext_resource type="PackedScene" path="res://models/maps/mooring.glb" id="6_model"]
+[ext_resource type="LightmapGIData" path="res://maps/lightmaps/mooring.lmbake" id="9_light"]
+[ext_resource type="Texture2D" path="res://maps/planets/mooring.webp" id="11_planet"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("4_sky")
+shader_parameter/planet_dir = Vector3(-0.2064, 0.1219, -0.9709)
+shader_parameter/planet_radius = 0.4887
+shader_parameter/star_dir = Vector3(-0.447, 0.799, 0.403)
+shader_parameter/planet_map = ExtResource("11_planet")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.47, 0.44, 1)
+ambient_light_energy = 0.95
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.3, 0.26, 0.24, 1)
+fog_density = 0.0005
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
+
+[node name="Mooring" type="Node3D"]
+script = ExtResource("1_base")
+palette = "station"
+highlight_items = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.6696, 0.5932, -0.4469, 0, 0.6017, 0.7988, 0.7427, -0.5349, 0.4029, 0, 20, 0)
+light_color = Color(1, 0.93, 0.85, 1)
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 70.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Model" parent="Level" instance=ExtResource("6_model")]
+
+[node name="Decor" type="CSGCombiner3D" parent="."]
+
+[node name="StripeSign1" type="CSGBox3D" parent="Decor"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -0, 1.12, 45.53)
+size = Vector3(13.6, 0.35, 0.05)
+
+[node name="NavLinks" type="Node3D" parent="."]
+
+[node name="Link0" type="Marker3D" parent="NavLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 6, -20)
+
+[node name="End" type="Marker3D" parent="NavLinks/Link0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, -2, -0.5)
+
+[node name="Link1" type="Marker3D" parent="NavLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 4, -18.5)
+
+[node name="End" type="Marker3D" parent="NavLinks/Link1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, -1, 0.5)
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Sign1A" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 5, 45.5)
+pixel_size = 0.0312
+shaded = true
+alpha_cut = 1
+modulate = Color(0.85, 0.84, 0.8, 1)
+text = "09 A1"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Sign1B" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 2.52, 45.5)
+pixel_size = 0.0125
+shaded = true
+alpha_cut = 1
+modulate = Color(0.85, 0.84, 0.8, 1)
+text = "繫泊場 / MOORING YARD"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Lightmap" type="LightmapGI" parent="."]
+light_data = ExtResource("9_light")
+
+[node name="ThemeLights" type="Node3D" parent="."]
+
+[node name="JumpPads" type="Node3D" parent="."]
+
+[node name="PadCrane" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 6.5)
+script = ExtResource("2_pad")
+apex = Vector3(-16.356, 9.5, -8.746)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="PadTower" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 6.5)
+script = ExtResource("2_pad")
+apex = Vector3(16.4801, 6.5, -5.0354)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="PadTender" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 19)
+script = ExtResource("2_pad")
+apex = Vector3(-26.8051, 6.5, 15.8278)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="PadBack" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 3, 10.4)
+script = ExtResource("2_pad")
+apex = Vector3(-22.2657, 6.5, 14.2937)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="PadDeck" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -10.5)
+script = ExtResource("2_pad")
+apex = Vector3(11.1909, 6.5, -2.247)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="Teleporters" type="Node3D" parent="."]
+
+[node name="TeleHold" type="Area3D" parent="Teleporters"]
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, -25.2, 6, -15)
+script = ExtResource("7_tele")
+destination = Vector3(-11.2, -4, 9.5)
+exit_yaw = -1.5708
+draw_field = false
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="Space" type="Area3D" parent="Hazards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -26, 0)
+script = ExtResource("8_hazard")
+kind = "kill"
+size = Vector3(84, 28, 72)
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.9995, 0, -0.0317, 0, 1, 0, 0.0317, 0, 0.9995, -1, 0.1, 10.5)
+
+[node name="Spawn2" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.754, 0, 0.6569, 0, 1, 0, -0.6569, 0, 0.754, 11.5, 0.1, 23.2)
+
+[node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.2822, 0, 0.9594, 0, 1, 0, -0.9594, 0, -0.2822, 17, 0.1, 7)
+
+[node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.2779, 0, -0.9606, 0, 1, 0, 0.9606, 0, -0.2779, -15.9, 0.1, 10.4)
+
+[node name="Spawn5" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.0665, 0, -0.9978, 0, 1, 0, 0.9978, 0, 0.0665, 0, -3.9, 3)
+
+[node name="Spawn6" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.356, 0, -0.9345, 0, 1, 0, 0.9345, 0, 0.356, -8.8, -3.9, 20.4)
+
+[node name="Spawn7" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.998, 0, 0.0634, 0, 1, 0, -0.0634, 0, 0.998, 0.8, -3.9, 20.6)
+
+[node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.8702, 0, -0.4927, 0, 1, 0, 0.4927, 0, -0.8702, -15.4, 6.1, -15.2)
+
+[node name="Spawn9" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.791, 0, 0.6119, 0, 1, 0, -0.6119, 0, -0.791, 20.5, 3.1, -16.5)
+
+[node name="Spawn10" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.0404, 0, -0.9992, 0, 1, 0, 0.9992, 0, -0.0404, -34.6, 3.1, 11.6)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="health_mega_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -21)
+script = ExtResource("3_item")
+item_id = "health_mega"
+
+[node name="armor_body_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, -4, 11.6)
+script = ExtResource("3_item")
+item_id = "armor_body"
+
+[node name="armor_combat_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 6, -21)
+script = ExtResource("3_item")
+item_id = "armor_combat"
+
+[node name="haste_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 24)
+script = ExtResource("3_item")
+item_id = "haste"
+
+[node name="weapon_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, 13)
+script = ExtResource("3_item")
+item_id = "weapon_rl"
+
+[node name="weapon_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, 18)
+script = ExtResource("3_item")
+item_id = "weapon_sg"
+
+[node name="weapon_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, 2)
+script = ExtResource("3_item")
+item_id = "weapon_pg"
+
+[node name="weapon_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6, -21.5)
+script = ExtResource("3_item")
+item_id = "weapon_gl"
+
+[node name="weapon_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -17)
+script = ExtResource("3_item")
+item_id = "weapon_lg"
+
+[node name="weapon_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 3, 15.5)
+script = ExtResource("3_item")
+item_id = "weapon_rg"
+
+[node name="health_large_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 3, -10)
+script = ExtResource("3_item")
+item_id = "health_large"
+
+[node name="health_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 24)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 19.5)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, -4, 2)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_5" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -4, 16.8)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_6" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 6, -22.8)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_small_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 9)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="health_small_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 9)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="health_small_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 16)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="health_small_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 17)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="armor_shard_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -4, 2)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -4, 2)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -4, 1.4)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 3, 16.5)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_5" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 3, -18)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="ammo_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, 9.8)
+script = ExtResource("3_item")
+item_id = "ammo_rl"
+
+[node name="ammo_rl_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 6, -14)
+script = ExtResource("3_item")
+item_id = "ammo_rl"
+
+[node name="ammo_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -4, 18)
+script = ExtResource("3_item")
+item_id = "ammo_sg"
+
+[node name="ammo_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -4, 2)
+script = ExtResource("3_item")
+item_id = "ammo_pg"
+
+[node name="ammo_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6, -18.5)
+script = ExtResource("3_item")
+item_id = "ammo_gl"
+
+[node name="ammo_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -14.2)
+script = ExtResource("3_item")
+item_id = "ammo_lg"
+
+[node name="ammo_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 3, 11.5)
+script = ExtResource("3_item")
+item_id = "ammo_rg"
+
+[node name="ammo_mg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 19.5)
+script = ExtResource("3_item")
+item_id = "ammo_mg"
+
+[node name="ammo_lg_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -4, 9.2)
+script = ExtResource("3_item")
+item_id = "ammo_lg"

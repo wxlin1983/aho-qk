@@ -1,0 +1,11 @@
+# Keep text files LF on every platform: shell scripts and generated scenes must not become CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.wav binary
+*.glb binary
+*.blend binary
+*.exr binary
+*.lmbake binary
+*.unwrap_cache binary

@@ -1,0 +1,58 @@
+; Engine configuration file.
+; Godot 4.3+
+
+config_version=5
+
+[application]
+
+config/name="aho qk"
+; Preserve existing settings and logs when changing the display name.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/aho-qk"
+run/main_scene="res://menu.tscn"
+; Default cap of 120 fps targets one frame per 120 Hz physics step when timing permits.
+run/max_fps=120
+config/features=PackedStringArray("4.3", "Mobile")
+
+[autoload]
+
+; App records startup, scene changes, and frame hitches; see core/app.gd.
+App="*res://core/app.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+; Adaptive vsync targets tear-free presentation on a 120 Hz display.
+window/vsync/vsync_mode=2
+; Scale UI from 1600x900 while rendering 3D at native resolution.
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+; Use 120 Hz instead of Q3's common 125 fps to align with 60/120/240 Hz displays.
+common/physics_ticks_per_second=120
+; Physics interpolation smooths rendered motion between simulation steps.
+; Enable only for local simulated bodies and projectiles; see player/player.gd _setup_interpolation.
+common/physics_interpolation=true
+common/max_physics_steps_per_frame=16
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+; Mobile is the current renderer; historical local iGPU measurements are not a target-hardware benchmark.
+renderer/rendering_method="mobile"
+; Use a 2048 hard-shadow atlas to reduce cost relative to 4096 filtered shadows.
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+; 4x MSAA smooths the many straight steel edges; split-screen viewports copy these root settings.
+anti_aliasing/quality/msaa_3d=2
+; Dark interiors show 8-bit gradient steps without dithering.
+anti_aliasing/quality/use_debanding=true
+
+[gui]
+
+; Use a system font with Chinese coverage rather than per-glyph fallback,
+; which can stall frequently changing HUD text.
+theme/custom_font="res://fonts/ui_font.tres"

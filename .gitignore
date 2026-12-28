@@ -1,0 +1,21 @@
+# Godot 4
+.godot/
+/android/
+*.tmp
+
+# Generated screenshots
+art/weapons/shots/
+art/characters/shots/
+art/menu_shots/
+art/maps/shots/
+art/split_shots/
+art/split_bench/
+art/map_stats/
+
+# Python
+__pycache__/
+
+# CC0 source recordings downloaded by tools/mix_sounds.py.
+tools/sound_src/
+art/bake_logs/
+art/map_build/

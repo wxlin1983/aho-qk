@@ -1,0 +1,7 @@
+[
+	{"map": "crusher2", "check": "headroom", "kind": "HEAD", "at": [-31.5, 2.9, -18.7], "why": "A real player walks up past this spot at every distance from the edge"},
+	{"map": "hydro2", "check": "passage", "kind": "GAP", "at": [10.5, 0.0, 15.8], "why": "0.5 m long slot beside the stair stringer, which sits inside the treads so nobody wedges at shoulder height; open floor all around"},
+	{"map": "hydro2", "check": "passage", "kind": "SNAG", "at": [10.5, 0.0, 13.8], "why": "Pergola post beside the same stringer; the way along the stair is not a running line"},
+	{"map": "radiator2", "check": "headroom", "kind": "HEAD", "at": [-4.0, -2.5, 14.3], "why": "Slanted bracket that eases a climber inward before the slab; a real player walks through at every distance from the edge"},
+	{"map": "radiator2", "check": "headroom", "kind": "HEAD", "at": [3.5, -2.5, -14.2], "why": "Slanted bracket that eases a climber inward before the slab; a real player walks through at every distance from the edge"}
+]

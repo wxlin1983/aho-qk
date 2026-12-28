@@ -1,0 +1,163 @@
+extends SceneTree
+## Settings tests: FOV, persistence, binding/swap/reset, sensitivity, inversion, and pause UI.
+##   bash tests/run_all.sh settings
+## Back up user://settings.cfg before changes and restore at completion.
+
+var main: Node3D
+var p: CharacterBody3D
+var fails := 0
+var _backup := PackedByteArray()
+var _had_file := false
+
+func _initialize() -> void:
+	_had_file = FileAccess.file_exists(Settings.PATH)
+	if _had_file:
+		_backup = FileAccess.get_file_as_bytes(Settings.PATH)
+	main = load("res://maps/arena.tscn").instantiate()
+	root.add_child(main)
+	p = main.get_node("Player")
+	_run.call_deferred()
+
+func check(name: String, ok: bool, detail: String) -> void:
+	print("%s  %s  (%s)" % ["PASS" if ok else "FAIL", name, detail])
+	if not ok: fails += 1
+
+func key(code: int, pressed: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code as Key
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+func _run() -> void:
+	for i in 5:
+		await process_frame
+
+	# Convert Quake Live 4:3 horizontal cg_fov to vertical FOV.
+	check("cg_fov 90 -> vertical 73.7 degrees", absf(Settings.vertical_fov(90.0) - 73.74) < 0.05, "%.2f" % Settings.vertical_fov(90.0))
+	check("A maximized window stays maximized", Settings.window_mode(DisplayServer.WINDOW_MODE_MAXIMIZED, false) == DisplayServer.WINDOW_MODE_MAXIMIZED
+			and Settings.window_mode(DisplayServer.WINDOW_MODE_WINDOWED, false) == DisplayServer.WINDOW_MODE_WINDOWED, "")
+	check("Fullscreen can be entered and left", Settings.window_mode(DisplayServer.WINDOW_MODE_MAXIMIZED, true) == DisplayServer.WINDOW_MODE_FULLSCREEN
+			and Settings.window_mode(DisplayServer.WINDOW_MODE_FULLSCREEN, false) == DisplayServer.WINDOW_MODE_WINDOWED, "")
+	check("Default cg_fov 115 approximates vertical 100 degrees", absf(Settings.vertical_fov(115.0) - 100.0) < 1.0, "%.2f" % Settings.vertical_fov(115.0))
+	check("Camera FOV is vertical, so wide screens see more to the sides", p.camera.keep_aspect == Camera3D.KEEP_HEIGHT, "")
+	check("Camera applies configured FOV", absf(p.camera.fov - Settings.vertical_fov()) < 0.01, "%.2f" % p.camera.fov)
+
+	# Save and reload.
+	Settings.sensitivity = 4.5
+	Settings.fov = 105.0
+	Settings.invert_y = true
+	Settings.fps_mode = Settings.FpsMode.VSYNC
+	Settings.save_all()
+	Settings.sensitivity = 1.0
+	Settings.fov = 90.0
+	Settings.invert_y = false
+	Settings.fps_mode = Settings.FpsMode.CAP_120
+	Settings.load_all(true)
+	check("Settings persist and reload", Settings.sensitivity == 4.5 and Settings.fov == 105.0 and Settings.invert_y
+			and Settings.fps_mode == Settings.FpsMode.VSYNC, "sens %.1f fov %d invert %s fps %d" % [Settings.sensitivity, Settings.fov, Settings.invert_y, Settings.fps_mode])
+	var cfg := ConfigFile.new()
+	cfg.load(Settings.PATH)
+	cfg.set_value("net", "name", "保留測試")
+	cfg.save(Settings.PATH)
+	Settings.save_all()
+	cfg.load(Settings.PATH)
+	check("Saving settings preserves menu name", cfg.get_value("net", "name", "") == "保留測試", str(cfg.get_value("net", "name", "")))
+
+	# Sensitivity/inversion: 100 mouse counts rotate 100 * 0.022 * sensitivity degrees.
+	Settings.sensitivity = 4.5
+	Settings.invert_y = false
+	var yaw0: float = p.head.rotation.y
+	var pitch0: float = p.camera.rotation.x
+	p.look(Vector2(100, 10))
+	var turned := rad_to_deg(yaw0 - p.head.rotation.y)
+	var pitched := rad_to_deg(pitch0 - p.camera.rotation.x)
+	check("Sensitivity: 100 * 0.022 * 4.5 = 9.9 degrees", absf(turned - 9.9) < 0.01, "%.2f°" % turned)
+	Settings.invert_y = true
+	p.look(Vector2(0, 10))
+	var pitched2 := rad_to_deg(pitch0 - p.camera.rotation.x)
+	check("Invert vertical look", pitched > 0.0 and absf(pitched2) < 0.001, "normal=%.2f degrees inverted_return=%.3f degrees" % [pitched, pitched2])
+	Settings.invert_y = false
+
+	# Rebind jump to E.
+	Settings.reset_bindings()
+	Settings.apply_bindings()
+	Settings.bind("jump", 0, "k:%d" % KEY_E)
+	Settings.apply_bindings()
+	key(KEY_E, true)
+	var e_jump := Input.is_action_pressed("jump")
+	key(KEY_E, false)
+	key(KEY_SPACE, true)
+	var space_jump := Input.is_action_pressed("jump")
+	key(KEY_SPACE, false)
+	check("Rebind jump to E, removing Space", e_jump and not space_jump, "E %s Space %s" % [e_jump, space_jump])
+	check("Secondary wheel-down binding retained", Settings.binding_of("jump").has("m:%d" % MOUSE_BUTTON_WHEEL_DOWN), str(Settings.binding_of("jump")))
+
+	# Binding forward to S swaps backward to W.
+	var swapped := Settings.bind("move_forward", 0, "k:%d" % KEY_S)
+	Settings.apply_bindings()
+	check("Conflict swaps forward S and backward W", swapped == "move_back"
+			and Settings.binding_of("move_forward")[0] == "k:%d" % KEY_S
+			and Settings.binding_of("move_back")[0] == "k:%d" % KEY_W, "%s / %s" % [Settings.binding_of("move_forward"), Settings.binding_of("move_back")])
+
+	# Persist/reload bindings and restore defaults.
+	Settings.save_all()
+	Settings.bindings = {}
+	Settings.load_all(true)
+	check("Custom bindings persist and reload", Settings.binding_of("jump")[0] == "k:%d" % KEY_E, str(Settings.binding_of("jump")))
+	Settings.reset_bindings()
+	Settings.apply_bindings()
+	key(KEY_SPACE, true)
+	var back := Input.is_action_pressed("jump")
+	key(KEY_SPACE, false)
+	check("Restore defaults", back and Settings.binding_of("move_forward")[0] == "k:%d" % KEY_W, "")
+	check("Binding labels", Settings.label_of("m:%d" % MOUSE_BUTTON_LEFT) == "滑鼠左鍵" and Settings.label_of("k:%d" % KEY_SPACE) == "Space",
+			Settings.label_of("k:%d" % KEY_SPACE))
+
+	# Gamepad rebind/swap, fixed Start, persistence, actual input behavior, and reset.
+	Settings.reset_pad_bindings()
+	var sw := Settings.pad_bind("fire", 0, "j:%d" % JOY_BUTTON_X)
+	check("Gamepad fire rebound from RT to X", Settings.pad_binding_of("fire")[0] == "j:%d" % JOY_BUTTON_X and sw == "",
+			str(Settings.pad_binding_of("fire")))
+	sw = Settings.pad_bind("jump", 0, "j:%d" % JOY_BUTTON_X)
+	check("Gamepad conflicts swap bindings", sw == "fire" and Settings.pad_binding_of("fire")[0] == "t:l"
+			and Settings.pad_binding_of("jump")[0] == "j:%d" % JOY_BUTTON_X, "%s / %s" % [Settings.pad_binding_of("fire"), Settings.pad_binding_of("jump")])
+	Settings.pad_bind("crouch", 0, Settings.PAD_FIXED)
+	check("Start cannot be rebound", not Settings.pad_binding_of("crouch").has(Settings.PAD_FIXED), "")
+	var pad = load("res://core/pad_input.gd").new()
+	pad.fake = {JOY_BUTTON_X: true}
+	pad.update()
+	check("Gamepad reads new bindings", pad.held("jump") and not pad.held("fire"), "")
+	pad.fake = {"lt": 1.0}
+	pad.update()
+	check("LT rebound to fire", pad.held("fire"), "")
+	Settings.save_all()
+	Settings.pad_bindings = {}
+	Settings.load_all(true)
+	check("Gamepad bindings persist and reload", Settings.pad_binding_of("jump")[0] == "j:%d" % JOY_BUTTON_X, str(Settings.pad_binding_of("jump")))
+	check("Gamepad button labels", Settings.pad_label_of("t:r") == "RT" and Settings.pad_label_of("j:%d" % JOY_BUTTON_DPAD_UP) == "十字鍵上", "")
+	check("Help reflects current bindings", pad.help().any(func(h): return h[0].begins_with("X") and h[1] == "跳"), str(pad.help()))
+	Settings.reset_pad_bindings()
+	check("Restore gamepad defaults", Settings.pad_binding_of("fire")[0] == "t:r", "")
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = JOY_AXIS_TRIGGER_RIGHT
+	ev.axis_value = 0.9
+	check("Trigger event encodes as t:r", Settings.pad_encode(ev) == "t:r", Settings.pad_encode(ev))
+
+	# Offline pause freezes gameplay and resumes on close.
+	p.pause_menu.open()
+	await process_frame
+	check("Offline Esc menu pauses game", paused and p.is_frozen(), "paused %s frozen %s" % [paused, p.is_frozen()])
+	p.pause_menu.close()
+	await process_frame
+	check("Closing menu resumes game", not paused and not p.is_frozen(), "")
+
+	# Restore the user's original configuration.
+	if _had_file:
+		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)
+		f.store_buffer(_backup)
+		f.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
+	print("ALL PASS (0 failed)" if fails == 0 else "FAILURES (%d failed)" % fails)
+	quit(1 if fails else 0)

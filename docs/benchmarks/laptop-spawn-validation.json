@@ -1,0 +1,320 @@
+{
+  "branch_commit": "6fc6263",
+  "temporary_spawner_limit": 18,
+  "minimum_departure_m": 2.0,
+  "spawn_points_world_m_yaw_rad": {
+    "dock2": [
+      {
+        "position": [
+          -32.0,
+          3.09999990463257,
+          -0.799999952316284
+        ],
+        "yaw": -1.50835883617401
+      },
+      {
+        "position": [
+          32.0,
+          3.09999990463257,
+          -4.80000019073486
+        ],
+        "yaw": 1.63323390483856
+      },
+      {
+        "position": [
+          -17.2000007629395,
+          0.100000061094761,
+          -2.0
+        ],
+        "yaw": -1.67046499252319
+      },
+      {
+        "position": [
+          19.2000007629395,
+          0.100000061094761,
+          -11.5
+        ],
+        "yaw": 2.05251240730286
+      },
+      {
+        "position": [
+          -22.6201019287109,
+          0.100000061094761,
+          8.97989845275879
+        ],
+        "yaw": -1.29355430603027
+      },
+      {
+        "position": [
+          42.0,
+          6.09999990463257,
+          -6.80000019073486
+        ],
+        "yaw": 1.66573858261108
+      },
+      {
+        "position": [
+          -27.2000007629395,
+          3.09999990463257,
+          -21.0
+        ],
+        "yaw": -2.18157148361206
+      },
+      {
+        "position": [
+          -5.19999980926514,
+          0.100000061094761,
+          2.0
+        ],
+        "yaw": -1.32584190368652
+      },
+      {
+        "position": [
+          4.80000019073486,
+          0.100000061094761,
+          -9.0
+        ],
+        "yaw": 2.92295622825623
+      },
+      {
+        "position": [
+          -32.0,
+          3.09999990463257,
+          6.0
+        ],
+        "yaw": -1.50835883617401
+      }
+    ],
+    "foundry2": [
+      {
+        "position": [
+          -9.19999980926514,
+          0.100000061094761,
+          27.7999992370605
+        ],
+        "yaw": -0.407491743564606
+      },
+      {
+        "position": [
+          8.80000019073486,
+          0.100000061094761,
+          27.0
+        ],
+        "yaw": 0.21863642334938
+      },
+      {
+        "position": [
+          -19.2000007629395,
+          0.100000061094761,
+          -8.0
+        ],
+        "yaw": -1.91952455043793
+      },
+      {
+        "position": [
+          -11.1999998092651,
+          0.100000061094761,
+          -26.0
+        ],
+        "yaw": -1.57079637050629
+      },
+      {
+        "position": [
+          16.7999992370605,
+          0.100000061094761,
+          -26.0
+        ],
+        "yaw": 1.57079637050629
+      },
+      {
+        "position": [
+          22.0,
+          0.100000061094761,
+          10.1999998092651
+        ],
+        "yaw": 1.57079637050629
+      },
+      {
+        "position": [
+          28.7999992370605,
+          3.09999990463257,
+          2.0
+        ],
+        "yaw": 1.49402439594269
+      },
+      {
+        "position": [
+          -21.2000007629395,
+          3.09999990463257,
+          10.0
+        ],
+        "yaw": -1.57079637050629
+      },
+      {
+        "position": [
+          2.79999995231628,
+          6.09999990463257,
+          -27.0
+        ],
+        "yaw": 3.14159274101257
+      }
+    ]
+  },
+  "runs": [
+    {
+      "birth_min_m": 4.94879674911499,
+      "bots": 16,
+      "cohorts": [
+        {
+          "departed": 4,
+          "seconds": 0.982
+        },
+        {
+          "departed": 4,
+          "seconds": 0.482
+        },
+        {
+          "departed": 4,
+          "seconds": 0.615
+        },
+        {
+          "departed": 4,
+          "seconds": 1.065
+        }
+      ],
+      "deaths": 42,
+      "map": "dock2",
+      "original": 10,
+      "players": 18,
+      "seed": 187,
+      "slowest_cohort_s": 1.065,
+      "subviewports": 0,
+      "total": 20,
+      "view_mode": "headless"
+    },
+    {
+      "birth_min_m": 4.00124835968018,
+      "bots": 16,
+      "cohorts": [
+        {
+          "departed": 4,
+          "seconds": 0.501
+        },
+        {
+          "departed": 4,
+          "seconds": 0.483
+        },
+        {
+          "departed": 4,
+          "seconds": 0.405
+        },
+        {
+          "departed": 4,
+          "seconds": 0.349
+        }
+      ],
+      "deaths": 38,
+      "map": "dock2",
+      "original": 10,
+      "players": 18,
+      "seed": 71,
+      "slowest_cohort_s": 0.501,
+      "subviewports": 0,
+      "total": 20,
+      "view_mode": "headless"
+    },
+    {
+      "birth_min_m": 3.92687773704529,
+      "bots": 16,
+      "cohorts": [
+        {
+          "departed": 4,
+          "seconds": 9.536
+        },
+        {
+          "departed": 4,
+          "seconds": 2.55
+        },
+        {
+          "departed": 4,
+          "seconds": 2.597
+        },
+        {
+          "departed": 4,
+          "seconds": 2.6
+        }
+      ],
+      "deaths": 9,
+      "map": "dock2",
+      "original": 10,
+      "players": 18,
+      "seed": 71,
+      "slowest_cohort_s": 9.536,
+      "subviewports": 2,
+      "total": 20,
+      "view_mode": "X11"
+    },
+    {
+      "birth_min_m": 7.08676528930664,
+      "bots": 16,
+      "cohorts": [
+        {
+          "departed": 4,
+          "seconds": 0.407
+        },
+        {
+          "departed": 4,
+          "seconds": 0.49
+        },
+        {
+          "departed": 4,
+          "seconds": 0.924
+        },
+        {
+          "departed": 4,
+          "seconds": 0.373
+        }
+      ],
+      "deaths": 31,
+      "map": "foundry2",
+      "original": 11,
+      "players": 18,
+      "seed": 187,
+      "slowest_cohort_s": 0.924,
+      "subviewports": 0,
+      "total": 20,
+      "view_mode": "headless"
+    },
+    {
+      "birth_min_m": 5.60871648788452,
+      "bots": 16,
+      "cohorts": [
+        {
+          "departed": 4,
+          "seconds": 0.382
+        },
+        {
+          "departed": 4,
+          "seconds": 0.398
+        },
+        {
+          "departed": 4,
+          "seconds": 0.381
+        },
+        {
+          "departed": 4,
+          "seconds": 0.473
+        }
+      ],
+      "deaths": 30,
+      "map": "foundry2",
+      "original": 11,
+      "players": 18,
+      "seed": 71,
+      "slowest_cohort_s": 0.473,
+      "subviewports": 0,
+      "total": 20,
+      "view_mode": "headless"
+    }
+  ]
+}

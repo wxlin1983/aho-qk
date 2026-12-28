@@ -1,0 +1,391 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/training.gd" id="1_base"]
+[ext_resource type="Script" path="res://maps/jump_pad.gd" id="2_pad"]
+[ext_resource type="Script" path="res://items/item.gd" id="3_item"]
+[ext_resource type="Shader" path="res://maps/space_sky.gdshader" id="4_sky"]
+[ext_resource type="SystemFont" path="res://fonts/sign_font.tres" id="5_font"]
+[ext_resource type="Script" path="res://maps/teleporter.gd" id="7_tele"]
+[ext_resource type="PackedScene" path="res://models/maps/training.glb" id="6_model"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="10_player"]
+[ext_resource type="LightmapGIData" path="res://maps/lightmaps/training.lmbake" id="9_light"]
+[ext_resource type="Texture2D" path="res://maps/planets/mineshaft2.webp" id="11_planet"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("4_sky")
+shader_parameter/planet_dir = Vector3(0, 0.2924, -0.9563)
+shader_parameter/planet_radius = 0.4189
+shader_parameter/star_dir = Vector3(-0.35, 0.9, -0.25)
+shader_parameter/planet_map = ExtResource("11_planet")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.52, 0.54, 1)
+ambient_light_energy = 0.95
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.42, 0.45, 0.48, 1)
+fog_density = 0.001
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
+
+[node name="Training" type="Node3D"]
+script = ExtResource("1_base")
+palette = "station"
+highlight_items = false
+layout = {"TAKEOFF_Z": -42.0, "GAPS": [[-10, -5, 5.0, 320], [-5, 0, 8.5, 400], [0, 5, 10.5, 470], [5, 10, 12.5, 560]], "STRAFE": [-13, 13, -66, -12.4, 9.0], "TOWERS": [[17, 22, -10.5, -5.5, 4.0], [30, 35, -10.5, -5.5, 6.0], [33, 38, 5.5, 10.5, 8.0], [19, 24, 5.5, 10.5, 10.0]], "STAIR_TOP": [-30, -26, -11, -8], "STAIR_H": 3.0, "LEDGES": [[-37, -34, -5, -2, 1.0], [-32.5, -29.5, -5, -2, 1.6], [-24, -21, -5, -2, 1.0], [-19.5, -16.5, -5, -2, 2.7]], "TUNNEL": [-37, -27, 1.5, 4.0, 1.4], "SLALOM": [[-36, 6.8999999999999995], [-31, 10.299999999999999], [-26, 6.8999999999999995], [-21, 10.299999999999999], [-16, 6.8999999999999995]], "PLATES": [[-6.0, 27.0, 3.0, 4.0], [6.0, 28.0, 1.5, 7.0]], "TUBE_X": 300.0, "TUBE_HALF": 14.0, "TUBE_START": 20.0, "BAY": 40.0, "BAYS": 9, "LAP": 120.0}
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.5812, 0.7342, -0.3509, 0, 0.4312, 0.9023, 0.8137, 0.5244, -0.2506, 0, 20, 0)
+light_color = Color(1, 0.93, 0.85, 1)
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 70.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Model" parent="Level" instance=ExtResource("6_model")]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Hub" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 9.35, -11.78)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "新兵訓練區"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Gap0" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 3.5, -65.8)
+pixel_size = 0.009
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "5 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="GapUps0" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 2.4, -65.8)
+pixel_size = 0.0059
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "320 ups"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Gap1" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 3.5, -65.8)
+pixel_size = 0.009
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "8.5 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="GapUps1" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 2.4, -65.8)
+pixel_size = 0.0059
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "400 ups"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Gap2" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 3.5, -65.8)
+pixel_size = 0.009
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "10.5 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="GapUps2" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 2.4, -65.8)
+pixel_size = 0.0059
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "470 ups"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Gap3" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 3.5, -65.8)
+pixel_size = 0.009
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "12.5 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="GapUps3" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 2.4, -65.8)
+pixel_size = 0.0059
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "560 ups"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Tower0" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.5, 2.2, -5.47)
+pixel_size = 0.0102
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "4 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Tower1" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.5, 2.2, -5.47)
+pixel_size = 0.0102
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "6 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Tower2" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 35.5, 2.2, 5.47)
+pixel_size = 0.0102
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "8 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Tower3" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 21.5, 2.2, 5.47)
+pixel_size = 0.0102
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "10 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Ledge0" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -35.5, 0.5, -1.97)
+pixel_size = 0.0035
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "1 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Ledge1" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -31, 0.8, -1.97)
+pixel_size = 0.0035
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "1.6 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Ledge2" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.5, 0.5, -1.97)
+pixel_size = 0.0035
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "1 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Ledge3" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18, 1.35, -1.97)
+pixel_size = 0.0035
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "2.7 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Tunnel" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.97, 1.95, 2.75)
+pixel_size = 0.0031
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "蹲下通過"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Slalom" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.9, 3.4, 8.6)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "空中繞柱"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Plate0" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -6, 2.6, 26.5)
+pixel_size = 0.0055
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "4 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Plate1" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 6, 2.6, 27.5)
+pixel_size = 0.0055
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "7 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="DoorE" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.9, 5.4, 0)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "2 火箭跳"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="DoorW" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.7, 5.4, 0)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "3 基本動作"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="DoorS" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 5.4, 11.9)
+pixel_size = 0.0055
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "4 跳台 · 5 無限直道"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Gate" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 4.5, 39.9)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "無限直道"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Back" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 300, 4.5, 17.9)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "回大廳"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Lightmap" type="LightmapGI" parent="."]
+light_data = ExtResource("9_light")
+
+[node name="ThemeLights" type="Node3D" parent="."]
+
+[node name="JumpPads" type="Node3D" parent="."]
+
+[node name="PadBig" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 17)
+script = ExtResource("2_pad")
+apex = Vector3(-6, 7.5, 22.9413)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="PadSmall" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 17)
+script = ExtResource("2_pad")
+apex = Vector3(6, 10.5, 23.9737)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="Teleporters" type="Node3D" parent="."]
+
+[node name="Tube" type="Area3D" parent="Teleporters"]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 0, 0, 40.6)
+script = ExtResource("7_tele")
+destination = Vector3(300, 0, 10)
+exit_yaw = 0
+draw_field = false
+
+[node name="Back" type="Area3D" parent="Teleporters"]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 300, 0, 18.6)
+script = ExtResource("7_tele")
+destination = Vector3(6, 0, 4)
+exit_yaw = 0
+draw_field = false
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0.15, 8)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("10_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)

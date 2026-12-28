@@ -1,0 +1,311 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/gunrange.gd" id="1_base"]
+[ext_resource type="Script" path="res://maps/jump_pad.gd" id="2_pad"]
+[ext_resource type="Script" path="res://items/item.gd" id="3_item"]
+[ext_resource type="Shader" path="res://maps/space_sky.gdshader" id="4_sky"]
+[ext_resource type="SystemFont" path="res://fonts/sign_font.tres" id="5_font"]
+[ext_resource type="PackedScene" path="res://models/maps/gunrange.glb" id="6_model"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="10_player"]
+[ext_resource type="LightmapGIData" path="res://maps/lightmaps/gunrange.lmbake" id="9_light"]
+[ext_resource type="Texture2D" path="res://maps/planets/mineshaft2.webp" id="11_planet"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("4_sky")
+shader_parameter/planet_dir = Vector3(0, 0.2924, -0.9563)
+shader_parameter/planet_radius = 0.4189
+shader_parameter/star_dir = Vector3(-0.35, 0.9, -0.25)
+shader_parameter/planet_map = ExtResource("11_planet")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.5, 0.47, 1)
+ambient_light_energy = 0.95
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.46, 0.44, 0.4, 1)
+fog_density = 0.001
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
+
+[node name="GunRange" type="Node3D"]
+script = ExtResource("1_base")
+palette = "station"
+highlight_items = false
+layout = {"TARGETS": [[-18, 0, -5, "still"], [-13, 0, -10, "still"], [-8, 0, -20, "still"], [-15, 0, -30, "still"], [-9, 0, -45, "still"], [-17, 0, -60, "still"], [7, 0, -15, "move", 1, 13, 320], [9, 0, -28, "hop", 1, 17, 320], [11, 0, -45, "move", 3, 19, 416], [17, 0, -21, "jump"], [20, 0, -35, "jump"], [-42, 0, -14, "still"], [-34, 0, -20, "still"], [-28, 0, -28, "still"], [-40, 6, -36, "still"], [-30, 9, -36, "still"], [-36, 0, -29, "lift", 0.6, 8.0, 100], [30, 0, -20, "still"], [28.7, 0, -21.0, "still"], [31.3, 0, -21.0, "still"], [28.9, 0, -18.8, "still"], [31.1, 0, -18.8, "still"], [39, 0, -14, "still"], [37.7, 0, -15.0, "still"], [40.3, 0, -15.0, "still"], [37.9, 0, -12.8, "still"], [40.1, 0, -12.8, "still"], [42.5, 0, -1, "still"], [41.2, 0, -2.0, "still"], [43.8, 0, -2.0, "still"], [41.4, 0, 0.19999999999999996, "still"], [43.6, 0, 0.19999999999999996, "still"]], "BOARD_Z": -14.0, "BOARD_Y": [6.3, 9.7], "RESET": [-3.0, 1.0, 0.0]}
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.5812, 0.7342, -0.3509, 0, 0.4312, 0.9023, 0.8137, 0.5244, -0.2506, 0, 20, 0)
+light_color = Color(1, 0.93, 0.85, 1)
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 70.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Model" parent="Level" instance=ExtResource("6_model")]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Hall" type="Label3D" parent="Signs"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 3.9, 11.8)
+pixel_size = 0.007
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "武器靶場"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineW5" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.4, 0.75, -4.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "5 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineE5" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.75, -4.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "5 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineW10" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.4, 0.75, -9.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "10 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineE10" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.75, -9.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "10 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineW20" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.4, 0.75, -19.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "20 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineE20" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.75, -19.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "20 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineW30" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.4, 0.75, -29.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "30 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineE30" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.75, -29.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "30 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineW45" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.4, 0.75, -44.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "45 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineE45" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.75, -44.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "45 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineW60" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.4, 0.75, -59.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "60 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="LineE60" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.75, -59.5)
+pixel_size = 0.0039
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "60 m"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="DoorE" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.9, 5.4, -9)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "濺射練習"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="DoorW" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.9, 5.4, 2.5)
+pixel_size = 0.0063
+shaded = false
+alpha_cut = 1
+modulate = Color(1, 0.93, 0.8, 1)
+text = "高低差"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Lightmap" type="LightmapGI" parent="."]
+light_data = ExtResource("9_light")
+
+[node name="ThemeLights" type="Node3D" parent="."]
+
+[node name="JumpPads" type="Node3D" parent="."]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0.15, 4)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="weapon_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_sg"
+
+[node name="weapon_mg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_mg"
+
+[node name="weapon_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_gl"
+
+[node name="weapon_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_rl"
+
+[node name="weapon_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_lg"
+
+[node name="weapon_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_rg"
+
+[node name="weapon_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 10.2)
+script = ExtResource("3_item")
+item_id = "weapon_pg"
+
+[node name="quad_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 5)
+script = ExtResource("3_item")
+item_id = "quad"
+
+[node name="haste_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 5)
+script = ExtResource("3_item")
+item_id = "haste"
+
+[node name="regen_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 5)
+script = ExtResource("3_item")
+item_id = "regen"
+
+[node name="battlesuit_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 5)
+script = ExtResource("3_item")
+item_id = "battlesuit"
+
+[node name="invis_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 5)
+script = ExtResource("3_item")
+item_id = "invis"
+
+[node name="health_mega_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 6)
+script = ExtResource("3_item")
+item_id = "health_mega"
+
+[node name="armor_body_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, 6)
+script = ExtResource("3_item")
+item_id = "armor_body"
+
+[node name="Player" parent="." instance=ExtResource("10_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 4)

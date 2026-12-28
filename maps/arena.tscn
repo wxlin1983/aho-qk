@@ -1,0 +1,384 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/map_base.gd" id="1_main"]
+[ext_resource type="Script" path="res://maps/jump_pad.gd" id="4_pad"]
+[ext_resource type="Script" path="res://player/target_dummy.gd" id="6_dummy"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="9_player"]
+[ext_resource type="Script" path="res://items/item.gd" id="10_item"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 20, 0)
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 80.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(160, 1, 160)
+
+[node name="WallN" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -80)
+use_collision = true
+size = Vector3(160, 10, 1)
+
+[node name="WallS" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 80)
+use_collision = true
+size = Vector3(160, 10, 1)
+
+[node name="WallE" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 5, 0)
+use_collision = true
+size = Vector3(1, 10, 160)
+
+[node name="WallW" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 5, 0)
+use_collision = true
+size = Vector3(1, 10, 160)
+
+[node name="Ramp" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 0.9397, -0.342, 0, 0.342, 0.9397, -20, 1.9, -20)
+use_collision = true
+size = Vector3(6, 0.5, 14)
+
+[node name="Platform1" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4, -30.5)
+use_collision = true
+size = Vector3(8, 1, 8)
+
+[node name="Platform2" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4, -45.5)
+use_collision = true
+size = Vector3(8, 1, 8)
+
+[node name="Box1" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -10)
+use_collision = true
+size = Vector3(4, 1, 4)
+
+[node name="Box2" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1, -16)
+use_collision = true
+size = Vector3(4, 2, 4)
+
+[node name="Pillar1" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3, 20)
+use_collision = true
+radius = 1.0
+height = 6.0
+sides = 16
+
+[node name="Pillar2" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 3, 20)
+use_collision = true
+radius = 1.0
+height = 6.0
+sides = 16
+
+[node name="Pillar3" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 3, 20)
+use_collision = true
+radius = 1.0
+height = 6.0
+sides = 16
+
+[node name="Stair1" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0.2, 0)
+use_collision = true
+size = Vector3(0.8, 0.4, 4)
+
+[node name="Stair2" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 0.4, 0)
+use_collision = true
+size = Vector3(0.8, 0.8, 4)
+
+[node name="Stair3" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.6, 0)
+use_collision = true
+size = Vector3(0.8, 1.2, 4)
+
+[node name="Stair4" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, 0.8, 0)
+use_collision = true
+size = Vector3(0.8, 1.6, 4)
+
+[node name="Stair5" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 1.0, 0)
+use_collision = true
+size = Vector3(0.8, 2.0, 4)
+
+[node name="Stair6" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 1.2, 0)
+use_collision = true
+size = Vector3(1.2, 2.4, 4)
+
+[node name="StairTop" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 1.2, 0)
+use_collision = true
+size = Vector3(4, 2.4, 4)
+
+[node name="TooTallStep" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.35, 8)
+use_collision = true
+size = Vector3(4, 0.7, 4)
+
+[node name="TunnelRoof" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 1.9, 10)
+use_collision = true
+size = Vector3(4, 1, 10)
+
+[node name="TunnelWallL" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.25, 0.7, 10)
+use_collision = true
+size = Vector3(0.5, 1.4, 10)
+
+[node name="TunnelWallR" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.75, 0.7, 10)
+use_collision = true
+size = Vector3(0.5, 1.4, 10)
+
+[node name="Tower" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 4, -40)
+use_collision = true
+size = Vector3(10, 8, 10)
+
+[node name="JumpPad" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -20)
+script = ExtResource("4_pad")
+apex = Vector3(30, 9, -33)
+
+[node name="Dummy1" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -6, 0, -6)
+script = ExtResource("6_dummy")
+
+[node name="Dummy2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 4, 0, -12)
+script = ExtResource("6_dummy")
+
+[node name="Dummy3" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -12, 0, -16)
+script = ExtResource("6_dummy")
+
+[node name="Dummy4" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10, 0, -24)
+script = ExtResource("6_dummy")
+
+[node name="Dummy5" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, -20, 4.5, -30.5)
+script = ExtResource("6_dummy")
+
+[node name="NavLinks" type="Node3D" parent="."]
+
+[node name="Box1Up" type="Marker3D" parent="NavLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -6.6)
+metadata/bidirectional = true
+
+[node name="End" type="Marker3D" parent="NavLinks/Box1Up"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
+
+[node name="Box1ToBox2" type="Marker3D" parent="NavLinks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1, -11.6)
+
+[node name="End" type="Marker3D" parent="NavLinks/Box1ToBox2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1, -2.8)
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0, 0.1, 10)
+
+[node name="Spawn2" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -35, 0.1, 35)
+
+[node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 35, 0.1, 35)
+
+[node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.0995, 0, 0.9950, 0, 1, 0, -0.9950, 0, -0.0995, -50, 0.1, -5)
+
+[node name="Spawn5" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, 50, 0.1, 0)
+
+[node name="Spawn6" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, -1.0000, 0, 0.1, -60)
+
+[node name="Spawn7" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.9155, 0, 0.4024, 0, 1, 0, -0.4024, 0, -0.9155, -20, 4.6, -45.5)
+
+[node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 55, 0.1, -55)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="health_mega_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 8, -40)
+script = ExtResource("10_item")
+item_id = "health_mega"
+
+[node name="armor_body_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4.5, -33)
+script = ExtResource("10_item")
+item_id = "armor_body"
+
+[node name="armor_combat_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, -16)
+script = ExtResource("10_item")
+item_id = "armor_combat"
+
+[node name="weapon_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35)
+script = ExtResource("10_item")
+item_id = "weapon_rl"
+
+[node name="weapon_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 2.4, 0)
+script = ExtResource("10_item")
+item_id = "weapon_rg"
+
+[node name="weapon_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 10)
+script = ExtResource("10_item")
+item_id = "weapon_lg"
+
+[node name="weapon_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 40)
+script = ExtResource("10_item")
+item_id = "weapon_pg"
+
+[node name="weapon_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, 30)
+script = ExtResource("10_item")
+item_id = "weapon_sg"
+
+[node name="weapon_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -62)
+script = ExtResource("10_item")
+item_id = "weapon_gl"
+
+[node name="ammo_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -62)
+script = ExtResource("10_item")
+item_id = "ammo_rl"
+
+[node name="ammo_rl_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 40)
+script = ExtResource("10_item")
+item_id = "ammo_rl"
+
+[node name="ammo_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -3)
+script = ExtResource("10_item")
+item_id = "ammo_rg"
+
+[node name="ammo_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 19)
+script = ExtResource("10_item")
+item_id = "ammo_lg"
+
+[node name="ammo_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 45)
+script = ExtResource("10_item")
+item_id = "ammo_pg"
+
+[node name="ammo_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, 35)
+script = ExtResource("10_item")
+item_id = "ammo_sg"
+
+[node name="ammo_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -62)
+script = ExtResource("10_item")
+item_id = "ammo_gl"
+
+[node name="ammo_mg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+script = ExtResource("10_item")
+item_id = "ammo_mg"
+
+[node name="ammo_mg_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 0)
+script = ExtResource("10_item")
+item_id = "ammo_mg"
+
+[node name="health_large_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, -10)
+script = ExtResource("10_item")
+item_id = "health_large"
+
+[node name="health_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 42)
+script = ExtResource("10_item")
+item_id = "health"
+
+[node name="health_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 42)
+script = ExtResource("10_item")
+item_id = "health"
+
+[node name="health_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -30)
+script = ExtResource("10_item")
+item_id = "health"
+
+[node name="health_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -30)
+script = ExtResource("10_item")
+item_id = "health"
+
+[node name="health_small_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 25)
+script = ExtResource("10_item")
+item_id = "health_small"
+
+[node name="health_small_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 25)
+script = ExtResource("10_item")
+item_id = "health_small"
+
+[node name="health_small_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, 25)
+script = ExtResource("10_item")
+item_id = "health_small"
+
+[node name="armor_shard_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -9)
+script = ExtResource("10_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -9)
+script = ExtResource("10_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -9)
+script = ExtResource("10_item")
+item_id = "armor_shard"
+
+[node name="quad_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 26)
+script = ExtResource("10_item")
+item_id = "quad"
+
+[node name="Player" parent="." instance=ExtResource("9_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)

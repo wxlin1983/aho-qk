@@ -1,0 +1,91 @@
+extends PopupPanel
+## Button-driven text entry for a focused menu field. Cancel leaves the field untouched.
+
+const W := preload("res://ui/menu_widgets.gd")
+
+var _field: LineEdit
+var _entry: LineEdit
+var _first: Button
+
+func _init(field: LineEdit) -> void:
+	_field = field
+	name = "PadTextEntry"
+	title = "輸入文字"
+
+func open() -> void:
+	add_theme_stylebox_override("panel", W.panel_style(Color(0.09, 0.12, 0.17), W.C_ACCENT))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 16
+	box.offset_right = -16
+	box.offset_top = 16
+	box.offset_bottom = -16
+	_entry = LineEdit.new()
+	_entry.text = _field.text
+	_entry.max_length = _field.max_length
+	_entry.focus_mode = Control.FOCUS_NONE
+	_entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_entry.caret_blink = false
+	_entry.custom_minimum_size.y = 44
+	box.add_child(_entry)
+	var grid := GridContainer.new()
+	grid.columns = 10
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
+	box.add_child(grid)
+	for character in "1234567890abcdefghijklmnopqrstuvwxyz.:-_ ":
+		var key := Button.new()
+		key.text = "空格" if character == " " else character
+		key.custom_minimum_size = Vector2(56, 42)
+		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		key.add_theme_font_size_override("font_size", 22)
+		W.style_button(key, false)
+		grid.add_child(key)
+		key.pressed.connect(_append.bind(character))
+		if _first == null:
+			_first = key
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	box.add_child(actions)
+	for action in [
+		["刪除", func() -> void: _entry.text = _entry.text.left(maxi(0, _entry.text.length()-1))],
+		["清空", func() -> void: _entry.clear()],
+		["取消", hide],
+		["完成", _apply],
+	]:
+		var button := Button.new()
+		button.text = action[0]
+		button.custom_minimum_size.y = 46
+		W.style_button(button, false)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(action[1])
+		actions.add_child(button)
+	popup_hide.connect(_restore_focus)
+	popup_centered(Vector2i(650, 380))
+	_first.grab_focus.call_deferred()
+
+func _append(character: String) -> void:
+	if _entry.max_length == 0 or _entry.text.length() < _entry.max_length:
+		_entry.text += character
+
+func _apply() -> void:
+	if is_instance_valid(_field):
+		_field.text = _entry.text
+		var spin := _field.get_parent() as SpinBox
+		if spin and spin.get_line_edit() == _field:
+			spin.apply()
+		else:
+			_field.text_changed.emit(_field.text)
+	hide()
+
+func _restore_focus() -> void:
+	if is_instance_valid(_field):
+		_field.grab_focus.call_deferred()
+	queue_free()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		hide()

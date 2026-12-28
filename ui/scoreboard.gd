@@ -1,0 +1,143 @@
+extends VBoxContainer
+## Tab scoreboard for ui/net_hud.gd: heading (phase, map, player count, rules), the ranked table, and the personal
+## weapon and item stats below it (ui/stats_panel.gd). Split screen keeps four columns and shows the stats only at
+## intermission. Labels and cards are reused and touched only when their content changes: rebuilding the table
+## every frame cost about 7 ms, so holding the scoreboard key dropped the game below 120 fps.
+
+const NetBody := preload("res://net/net_body.gd")
+const StatsPanel := preload("res://ui/stats_panel.gd")
+
+var game: Node
+var panel: PanelContainer
+var head: Label
+var rules: Label
+var table: GridContainer
+var stats: VBoxContainer         # stats_panel.gd
+
+var _scores: Array               # The score array last drawn; NetGame replaces it on each broadcast.
+var _phase := -1
+var _cells: Array[Label] = []
+var _cell_specs := []            # What each label in _cells currently shows.
+var _cells_used := 0
+
+
+## The outer container follows the viewport. The panel can shrink again when stats disappear.
+func setup(g: Node) -> void:
+	game = g
+	if game.split:
+		set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		offset_left = 24
+		offset_right = -24
+	else:
+		set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		offset_left = -520
+		offset_right = 520
+	offset_top = 90
+	panel = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.055, 0.07, 0.9)
+	sb.set_corner_radius_all(8)
+	sb.set_content_margin_all(20 if game.split else 28)
+	sb.content_margin_left = 24 if game.split else 36
+	sb.content_margin_right = sb.content_margin_left
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.visible = false
+	add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12 if game.split else 18)
+	panel.add_child(v)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 12)
+	v.add_child(heading)
+	head = StatsPanel.label("", Color.WHITE, 24 if game.split else 28)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	heading.add_child(head)
+	rules = StatsPanel.label("", Color(0.75, 0.78, 0.83), 16)
+	heading.add_child(rules)
+	table = GridContainer.new()
+	table.columns = 4 if game.split else 7
+	table.add_theme_constant_override("h_separation", 28)
+	table.add_theme_constant_override("v_separation", 6 if game.split else 10)
+	v.add_child(table)
+	stats = StatsPanel.new()
+	stats.setup(game.split)
+	v.add_child(stats)
+
+
+## Show or hide the board; redraw only when it opens, the phase changes, or a new score array arrived.
+func show_board(shown: bool, my_id: int, me: Node) -> void:
+	if shown and (not panel.visible or _phase != game.phase or not is_same(_scores, game.scores)):
+		_update(my_id, me)
+	panel.visible = shown
+
+
+## Keep the name column flexible so that deaths, scores and ping stay aligned for long names.
+func _update(my_id: int, me: Node) -> void:
+	_phase = game.phase
+	_scores = game.scores
+	var ending: bool = game.phase == game.Phase.INTERMISSION
+	offset_top = 132 if ending else 90
+	var title := "個人死鬥"
+	if ending:
+		title = "最終成績"
+	elif game.phase in [game.Phase.WARMUP, game.Phase.COUNTDOWN]:
+		title = "熱身"
+	head.text = "%s　　%s · %d 人" % [title, MapList.name_of(game.map_id), _scores.size()]
+	rules.text = game.rules_text()
+	rules.visible = not game.split or ending
+	_cells_used = 0
+	var header := ["名次", "玩家", "擊殺", "死亡"]
+	if not game.split:
+		header.append_array(["K/D", "命中率", "ping"])
+	for h in header:
+		_cell(h, Color(0.6, 0.63, 0.68), 14, h != "玩家" and h != "名次")
+	for i in _scores.size():
+		var e: Dictionary = _scores[i]
+		var col: Color = NetBody.COLORS[int(e.color) % 8].lightened(0.3)
+		var mine: bool = e.id == my_id
+		var white := Color(1, 1, 1) if mine else Color(0.88, 0.9, 0.93)
+		_cell(str(i + 1) + ("  你" if mine else ""), Color(1, 0.84, 0.42) if mine else white, 20, false, mine)
+		_cell("● " + str(e.name) + ("（死亡）" if e.dead else ""), col, 20, false, mine)
+		_cell(str(e.frags), white, 20, true, mine)
+		_cell(str(e.deaths), white, 20, true, mine)
+		if not game.split:
+			var kd := float(e.frags) / maxf(float(e.deaths), 1.0)
+			_cell("%.2f" % kd, white, 20, true, mine)
+			_cell("–" if int(e.get("acc", -1)) < 0 else "%d%%" % int(e.acc), white, 20, true, mine)
+			_cell("BOT" if e.get("bot", false) else str(e.ping), white, 20, true, mine)
+	for i in range(_cells_used, _cells.size()):      # Rows of players who left.
+		_cells[i].visible = false
+	if (not game.split or ending) and me != null and me.has_node("Weapons"):
+		stats.refresh(me)
+	else:
+		stats.clear()
+
+
+## Next scoreboard cell, reused across redraws.
+func _cell(text: String, col: Color, size: int, right: bool, bold := false) -> void:
+	var i := _cells_used
+	_cells_used += 1
+	if i == _cells.size():
+		var added := Label.new()
+		table.add_child(added)
+		_cells.append(added)
+		_cell_specs.append([])
+	var l := _cells[i]
+	l.visible = true
+	var spec := [text, col, size, right, bold]
+	var old: Array = _cell_specs[i]
+	if spec == old:
+		return
+	_cell_specs[i] = spec
+	l.text = text
+	if not old.is_empty() and spec.slice(1) == old.slice(1):
+		return
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
+	if text.begins_with("●"):
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.add_theme_constant_override("outline_size", 2 if bold else 0)
+	l.add_theme_color_override("font_outline_color", col)

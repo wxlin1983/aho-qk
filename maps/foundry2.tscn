@@ -1,0 +1,403 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/map_base.gd" id="1_base"]
+[ext_resource type="Script" path="res://maps/jump_pad.gd" id="2_pad"]
+[ext_resource type="Script" path="res://items/item.gd" id="3_item"]
+[ext_resource type="Shader" path="res://maps/space_sky.gdshader" id="4_sky"]
+[ext_resource type="SystemFont" path="res://fonts/sign_font.tres" id="5_font"]
+[ext_resource type="Script" path="res://maps/teleporter.gd" id="7_tele"]
+[ext_resource type="Script" path="res://maps/hazard.gd" id="8_hazard"]
+[ext_resource type="PackedScene" path="res://models/maps/foundry2.glb" id="6_model"]
+[ext_resource type="LightmapGIData" path="res://maps/lightmaps/foundry2.lmbake" id="9_light"]
+[ext_resource type="Texture2D" path="res://maps/planets/foundry2.webp" id="11_planet"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("4_sky")
+shader_parameter/planet_dir = Vector3(0.3357, 0.1908, -0.9224)
+shader_parameter/planet_radius = 0.3491
+shader_parameter/star_dir = Vector3(-0.35, 0.9, -0.25)
+shader_parameter/planet_map = ExtResource("11_planet")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.5, 0.49, 1)
+ambient_light_energy = 0.95
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.55, 0.5, 0.47, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
+
+[node name="Foundry2" type="Node3D"]
+script = ExtResource("1_base")
+palette = "station"
+highlight_items = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.5812, 0.7342, -0.3509, 0, 0.4312, 0.9023, 0.8137, 0.5244, -0.2506, 0, 20, 0)
+light_color = Color(1, 0.93, 0.85, 1)
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 70.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Model" parent="Level" instance=ExtResource("6_model")]
+
+[node name="Decor" type="CSGCombiner3D" parent="."]
+
+[node name="StripeSign1" type="CSGBox3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.73, 6.69, 16.5)
+size = Vector3(10.2, 0.35, 0.05)
+
+[node name="StripeSign2" type="CSGBox3D" parent="Decor"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.73, 6.69, 9)
+size = Vector3(10.2, 0.35, 0.05)
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Sign1A" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.7, 9.6, 16.5)
+pixel_size = 0.0234
+shaded = true
+alpha_cut = 1
+modulate = Color(0.85, 0.84, 0.8, 1)
+text = "01 C3"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Sign1B" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.7, 7.74, 16.5)
+pixel_size = 0.0094
+shaded = true
+alpha_cut = 1
+modulate = Color(0.85, 0.84, 0.8, 1)
+text = "熔爐 / FOUNDRY"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Sign2A" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 9.6, 9)
+pixel_size = 0.0234
+shaded = true
+alpha_cut = 1
+modulate = Color(0.85, 0.84, 0.8, 1)
+text = "01 C3"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Sign2B" type="Label3D" parent="Signs"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 7.74, 9)
+pixel_size = 0.0094
+shaded = true
+alpha_cut = 1
+modulate = Color(0.85, 0.84, 0.8, 1)
+text = "熔爐 / FOUNDRY"
+font = ExtResource("5_font")
+font_size = 128
+outline_size = 0
+
+[node name="Lightmap" type="LightmapGI" parent="."]
+light_data = ExtResource("9_light")
+
+[node name="ThemeLights" type="Node3D" parent="."]
+
+[node name="FurnaceSW" type="OmniLight3D" parent="ThemeLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, -1.5, 8.5)
+light_color = Color(0.78, 0.31, 0.12, 1)
+light_energy = 3
+omni_range = 12
+
+[node name="FurnaceNE" type="OmniLight3D" parent="ThemeLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, -1.5, -8.5)
+light_color = Color(0.78, 0.31, 0.12, 1)
+light_energy = 3
+omni_range = 12
+
+[node name="Casting" type="OmniLight3D" parent="ThemeLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 44.5)
+light_color = Color(0.78, 0.31, 0.12, 1)
+light_energy = 5
+omni_range = 16
+
+[node name="JumpPads" type="Node3D" parent="."]
+
+[node name="PadChannel" type="Area3D" parent="JumpPads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -4, 6)
+script = ExtResource("2_pad")
+apex = Vector3(21.0718, 6.5, 3.4641)
+color = Color(1, 0.89, 0.72, 1)
+
+[node name="Teleporters" type="Node3D" parent="."]
+
+[node name="TeleCasting" type="Area3D" parent="Teleporters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, 35.8)
+script = ExtResource("7_tele")
+destination = Vector3(-22, 0, -28)
+exit_yaw = -3.1416
+draw_field = false
+
+[node name="TeleBalconyFoot" type="Area3D" parent="Teleporters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 0, -20)
+script = ExtResource("7_tele")
+destination = Vector3(-19.5, 0, 41)
+exit_yaw = -1.5708
+draw_field = false
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="Molten" type="Area3D" parent="Hazards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.9, 46)
+script = ExtResource("8_hazard")
+kind = "lava"
+size = Vector3(13.5, 1.2, 2)
+
+[node name="StatZones" type="Node3D" parent="."]
+
+[node name="ColdCasting" type="Marker3D" parent="StatZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 40.4)
+metadata/size = Vector3(22, 3, 8.8)
+
+[node name="ColdCastingRear" type="Marker3D" parent="StatZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 41.9)
+metadata/size = Vector3(22, 3, 5.8)
+
+[node name="CastingBypass" type="Marker3D" parent="StatZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 1, 39.5)
+metadata/size = Vector3(9, 3, 6)
+
+[node name="ColdBalconyFoot" type="Marker3D" parent="StatZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 1, -22)
+metadata/size = Vector3(10, 3, 14)
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.9181, 0, -0.3963, 0, 1, 0, 0.3963, 0, 0.9181, -12, 0.1, 27.8)
+
+[node name="Spawn2" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0.1, 28)
+
+[node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-0.3417, 0, -0.9398, 0, 1, 0, 0.9398, 0, -0.3417, -22, 0.1, -8)
+
+[node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0.1, -26)
+
+[node name="Spawn5" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 0.1, -26)
+
+[node name="Spawn6" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22, 0.1, 13)
+
+[node name="Spawn7" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0.0767, 0, 0.9971, 0, 1, 0, -0.9971, 0, 0.0767, 26, 3.1, 2)
+
+[node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24, 3.1, 10)
+
+[node name="Spawn9" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 0, 6.1, -27)
+
+[node name="Spawn10" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3, -3.9, 10)
+
+[node name="Spawn11" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 24, 3.1, -9)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="health_mega_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 7)
+script = ExtResource("3_item")
+item_id = "health_mega"
+
+[node name="armor_body_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -4, 26)
+script = ExtResource("3_item")
+item_id = "armor_body"
+
+[node name="armor_combat_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -26)
+script = ExtResource("3_item")
+item_id = "armor_combat"
+
+[node name="weapon_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 6, -26)
+script = ExtResource("3_item")
+item_id = "weapon_rg"
+
+[node name="weapon_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3, 4)
+script = ExtResource("3_item")
+item_id = "weapon_rl"
+
+[node name="weapon_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -4)
+script = ExtResource("3_item")
+item_id = "weapon_lg"
+
+[node name="weapon_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 40)
+script = ExtResource("3_item")
+item_id = "weapon_sg"
+
+[node name="weapon_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
+script = ExtResource("3_item")
+item_id = "weapon_pg"
+
+[node name="weapon_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -4, 10)
+script = ExtResource("3_item")
+item_id = "weapon_gl"
+
+[node name="health_large_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 26)
+script = ExtResource("3_item")
+item_id = "health_large"
+
+[node name="health_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 44)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 4)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 20)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -4, 10)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_5" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6, -26)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="health_small_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 17)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="health_small_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 17)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="health_small_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="health_small_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 17)
+script = ExtResource("3_item")
+item_id = "health_small"
+
+[node name="armor_shard_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 6, -6)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 6, -12)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 6, -18)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="ammo_rg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 6, -27)
+script = ExtResource("3_item")
+item_id = "ammo_rg"
+
+[node name="ammo_rg_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3, -12)
+script = ExtResource("3_item")
+item_id = "ammo_rg"
+
+[node name="ammo_rl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 3, 6.5)
+script = ExtResource("3_item")
+item_id = "ammo_rl"
+
+[node name="ammo_rl_2" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 3, 12)
+script = ExtResource("3_item")
+item_id = "ammo_rl"
+
+[node name="ammo_lg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -1)
+script = ExtResource("3_item")
+item_id = "ammo_lg"
+
+[node name="ammo_pg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -27)
+script = ExtResource("3_item")
+item_id = "ammo_pg"
+
+[node name="ammo_sg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 37)
+script = ExtResource("3_item")
+item_id = "ammo_sg"
+
+[node name="ammo_gl_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -4, 10)
+script = ExtResource("3_item")
+item_id = "ammo_gl"
+
+[node name="ammo_mg_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 22)
+script = ExtResource("3_item")
+item_id = "ammo_mg"
+
+[node name="health_6" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, 11)
+script = ExtResource("3_item")
+item_id = "health"
+
+[node name="ammo_rl_3" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 3, -3)
+script = ExtResource("3_item")
+item_id = "ammo_rl"
+
+[node name="armor_shard_4" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 33)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="armor_shard_5" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 33)
+script = ExtResource("3_item")
+item_id = "armor_shard"
+
+[node name="quad_1" type="Node3D" parent="Items"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -14)
+script = ExtResource("3_item")
+item_id = "quad"
