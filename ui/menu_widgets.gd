@@ -26,6 +26,15 @@ static func dim(text: String) -> Label:
 	return l
 
 
+## World-building copy stays distinct from the shorter gameplay summary below it.
+static func introduction(text: String) -> Label:
+	var label := dim(text)
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color(0.84, 0.86, 0.9))
+	label.add_theme_constant_override("line_spacing", 4)
+	return label
+
+
 static func title(text: String, selected: bool) -> Label:
 	var t := Label.new()
 	t.text = text + ("　✓" if selected else "")

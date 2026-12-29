@@ -51,6 +51,8 @@ func _locales() -> void:
 # ---------------------------------------------------------------- Catalogs
 
 func _catalogs() -> void:
+	check("Every playable level has a world introduction", (MapList.LIST + MapList.PRACTICE).all(
+			func(map: Dictionary) -> bool: return not str(map.get("intro", "")).is_empty()))
 	var source := _source_texts()
 	for id: String in Lang.LIST:
 		if id == Lang.SOURCE:
@@ -91,7 +93,7 @@ func _source_texts() -> Dictionary:
 	check("The source scan finds the calls", texts.size() > 150, str(texts.size()))
 	for list: Array in [Menu.MODES, WeaponDefs.LIST, ItemDefs.LIST, CharacterModel.LIST, MapList.LIST + MapList.PRACTICE + MapList.TEST_MAPS]:
 		for entry: Dictionary in list:
-			for key in ["name", "desc"]:
+			for key in ["name", "desc", "intro"]:
 				if entry.get(key, "") != "":
 					texts[entry[key]] = ""
 	for table: Dictionary in [Menu.STEP_NAMES, Settings.PAD_BUTTON_NAMES, MatchFlow.PHASE_NAMES, MatchFlow.ANNOUNCEMENTS, NetGame.ENV_NAMES,
@@ -164,6 +166,17 @@ func _pages() -> void:
 			await _frames()
 			while true:
 				_fits("%s menu %s/%s" % [id, mode, menu.page()], menu)
+				if menu.page() == "map":
+					var details: Node = menu.find_child("MapDetails", true, false)
+					var map: Dictionary = MapList.find(str(details.get_meta("map_id")))
+					var intro: Label = menu.find_child("MapIntro", true, false)
+					check("%s %s: story follows the preview language" % [id, mode], intro.text == Lang.t(map.intro))
+					check("%s %s: story stays below the preview image" % [id, mode], intro.get_global_rect().position.y >= menu.find_child("MapPreview", true, false).get_global_rect().end.y)
+				elif menu.page() == "practice":
+					for level: Dictionary in MapList.PRACTICE:
+						var card: Node = menu.find_child("Card_" + level.id, true, false)
+						var intro: Label = card.find_child("LevelIntro", true, false)
+						check("%s: %s practice story is translated" % [id, level.id], intro.text == Lang.t(level.intro))
 				if not menu._next_btn.visible or menu.page() == "confirm" or mode == "join":
 					break
 				menu.next()

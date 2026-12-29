@@ -1515,3 +1515,36 @@ msgstr "誤殺隊友：%s"
 
 msgid "Both teams need a player"
 msgstr "等待紅藍兩隊都有玩家"
+
+msgid "Ore once became metal inside this smelting tower, then flowed south to the casting room. The crews are gone, but the furnace still stains the hall a deep red, like a heart that has yet to go cold."
+msgstr "礦石曾在這座熔煉塔裡化成金屬，沿著流槽送往南側的澆鑄室。人員撤離後，爐火仍把廠房染成暗紅，像一座還沒冷透的心臟。"
+
+msgid "This shaft once drew ore from deep inside the asteroid and sent it toward the station's furnaces. Now the great drill hangs above a sealed opening, surrounded by bare rock and tier upon tier of silent walkways."
+msgstr "這座採掘井曾從小行星深處取出礦石，送向站內的爐火。如今巨大的鑽頭懸在封閉的井口上方，裸露的岩壁與層層環道，仍守著那個停工的深孔。"
+
+msgid "Cargo ships once came here to collect refined metal and deliver supplies. After the last ship departed, the overhead rails and freight were left behind; beyond the open bays, the planet kept drawing closer."
+msgstr "貨船曾在這裡接走冶煉後的金屬，也帶來維持採礦站運轉的物資。最後一艘船離開後，吊軌與貨箱留在原地；開放的艙口外，那顆行星卻越來越近。"
+
+msgid "Power from this reactor once reached every working part of ANVIL-7. The control rooms are empty now, and the bridges still lead toward the core, but no new shift will descend to the maintenance level."
+msgstr "這座反應爐曾把電力送往 ANVIL-7 的每一個作業區。如今控制室已經無人值守，橋梁仍通向爐心，底下的維修層卻再也等不到下一班人。"
+
+msgid "Beneath the grow lights, these terraces once supplied fresh food to the station's crews. Evacuation left the crops and irrigation channels behind, along with a curved window framing a planet that grows larger by the day."
+msgstr "生長燈下的層層梯田，曾替站上的人員種出新鮮食物。撤離的人留下了作物與灌溉水道，也留下那面弧形大窗，繼續映著日漸逼近的行星。"
+
+msgid "Waste heat once travelled through these pipes and radiator fins before escaping into space. The maintenance sheds are empty, and the planet fills half the sky; there is less and less room left for the station to cool."
+msgstr "廢熱曾沿著管線與散熱片，從這裡散入太空。如今維修棚已經空了，行星佔去半面天空，留給這座站慢慢冷卻的餘地也越來越少。"
+
+msgid "Across four floors, this tower once brought the station's machinery, communications, power and command together. The consoles still face the windows, but nobody remains here to correct ANVIL-7's course."
+msgstr "這座塔曾把採礦站的機械、通訊、配電與指揮，串在同一個四層中庭裡。如今控制台仍朝向窗外，卻已沒有人留在這裡，替 ANVIL-7 修正航向。"
+
+msgid "Raw ore once rode these conveyors to be crushed into pieces small enough for the furnaces. Evacuation stopped the line halfway through its work; the rust-red and steel-blue buildings still face each other, waiting for a shift bell that will never sound."
+msgstr "原礦曾在這裡被送上輸送帶，碎成適合熔煉的尺寸。撤離讓生產線停在半途，鏽紅與鋼藍的廠房仍隔著中庭相望，像在等待一聲不會再響的開工鈴。"
+
+msgid "Barges and workboats once moored beside these decks, with supplies stored in the cargo holds below. Now the platforms hang over the void, a few crates remain beneath the cranes, and the evacuation ships are long gone."
+msgstr "駁船與作業艇曾在這裡停靠，物資暫存於甲板下的貨艙。如今繫泊平台仍懸在虛空裡，吊臂下只剩散落的貨箱，而撤離的船隊早已遠去。"
+
+msgid "New arrivals once learned to handle powered armor here, repeating jumps, turns and landings until they became instinct. The station's crews have left, but the training hall is still lit, as though another class might arrive at any moment."
+msgstr "新進人員曾在這裡學會駕馭動力裝甲，反覆練習跳躍、轉向與落地。站上的人已經撤走，訓練區卻還亮著燈，像是下一批學員隨時會來。"
+
+msgid "This range once gave the station's personnel a place to test their weapons before a shift. Targets and firing lines remain in place, while the boards wait for the next shot, indifferent to the evacuation beyond these walls."
+msgstr "這座靶場曾讓站上的人員在出勤前，熟悉手中的武器。靶架與射擊線仍留在原位，看板也還等著記下下一發子彈，彷彿牆外的撤離從未發生。"

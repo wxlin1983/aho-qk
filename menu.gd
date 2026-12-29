@@ -538,6 +538,10 @@ func _page_practice() -> void:
 	for p in MapList.PRACTICE:
 		var button := W.big_button(Lang.t(p.name), Lang.t(p.desc), _practice.bind(p.scene))
 		button.name = "Card_" + p.id
+		var introduction := W.introduction(Lang.t(p.intro))
+		introduction.name = "LevelIntro"
+		button.get_child(0).add_child(introduction)
+		W.ignore_mouse(introduction)
 		list.add_child(button)
 
 
@@ -571,13 +575,18 @@ func _page_map() -> void:
 	preview.add_child(shot)
 	var title := W.title("", false)
 	preview.add_child(title)
+	var introduction := W.introduction("")
+	introduction.name = "MapIntro"
+	preview.add_child(introduction)
 	var description := W.dim("")
+	description.name = "MapSummary"
 	preview.add_child(description)
 	var players := W.section("")
 	preview.add_child(players)
 	var show_map := func(m: Dictionary) -> void:
 		shot.texture = load(W.THUMB % m.id) if ResourceLoader.exists(W.THUMB % m.id) else null
 		title.text = Lang.t(m.name)
+		introduction.text = Lang.t(m.intro)
 		description.text = Lang.t(m.desc)
 		players.text = Lang.t("Suggested players: %s") % m.get("players", "")
 		panel.set_meta("map_id", m.id)

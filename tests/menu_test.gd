@@ -149,6 +149,16 @@ func _map_list() -> void:
 	var last_name := "Card_" + last_id
 	var last := _find(last_name) as Button
 	var saved: String = menu._v.map
+	for map: Dictionary in MapList.LIST:
+		var card: Button = _find("Card_" + map.id)
+		card.grab_focus()
+		await _frames(2)
+		check("Focused map shows its own story and gameplay summary", _find("MapIntro").text == Lang.t(map.intro)
+				and _find("MapSummary").text == Lang.t(map.desc) and menu._v.map == saved, map.id)
+	var hovered: Dictionary = MapList.LIST[1]
+	_find("Card_" + hovered.id).mouse_entered.emit()
+	check("Mouse browsing updates the story without changing the selected map", _find("MapIntro").text == Lang.t(hovered.intro)
+			and menu._v.map == saved)
 	first.grab_focus()
 	await _frames(2)
 	var seen := []
