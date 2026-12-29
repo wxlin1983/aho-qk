@@ -44,6 +44,8 @@ func _ready() -> void:
 	_panel.add_child(v)
 	_build(v)
 	Input.joy_connection_changed.connect(_on_pad_changed)
+	get_tree().root.get_node("App").interface_changed.connect(_update_prompt)
+	get_tree().get_first_node_in_group("pad_navigation").device_changed.connect(_update_prompt)
 
 
 ## Preserve the confirmation state while rebuilding translated controls.
@@ -71,7 +73,7 @@ func _rebuild() -> void:
 	elif helping:
 		_show_help()
 	elif visible:
-		(box.find_child("Language", true, false) as Control).grab_focus()
+		(box.find_child("SettingsCategory", true, false) as Control).grab_focus()
 
 
 func _build(v: VBoxContainer) -> void:
@@ -103,7 +105,7 @@ func _build(v: VBoxContainer) -> void:
 	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(resume)
 	_resume = resume
-	_pad_hint = W.dim(Lang.t("D-pad: Select    Left/Right: Change    A: OK    B: Resume"))
+	_pad_hint = W.dim(Settings.pad_hint(Lang.t("D-pad: Select    Left/Right: Change    {accept}: OK    {cancel}: Resume")))
 	_pad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_pad_hint)
 	_confirmation = VBoxContainer.new()
@@ -252,7 +254,7 @@ func _show_help() -> void:
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
-	for entry in preload("res://core/pad_input.gd").help():
+	for entry in preload("res://core/pad_input.gd").help(_opener.pad.device if _opener and _opener.pad else -1):
 		var row := Label.new()
 		row.text = "%s  ·  %s" % [entry[0], entry[1]]
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -284,3 +286,7 @@ func _close_help() -> void:
 	_help_panel = null
 	_settings.show()
 	(_settings.find_child("ControlsHelp", true, false) as Control).grab_focus()
+
+
+func _update_prompt() -> void:
+	_pad_hint.text = Settings.pad_hint(Lang.t("D-pad: Select    Left/Right: Change    {accept}: OK    {cancel}: Resume"))

@@ -6,6 +6,8 @@ extends CanvasLayer
 ##   LB / RB: PAGE rows up or down in a scrolled list, such as the key bindings.
 ##   A bright frame shows the focused control, or its whole row, until the mouse or keyboard is used.
 
+signal device_changed
+
 const W := preload("res://ui/menu_widgets.gd")
 const Stepper := preload("res://ui/stepper.gd")
 const NumberField := preload("res://ui/number_field.gd")
@@ -83,7 +85,9 @@ func start_consumed(device: int) -> bool:
 
 func claim(device: int) -> void:
 	reset_navigation()
-	menu_device = device
+	if menu_device != device:
+		menu_device = device
+		device_changed.emit()
 
 
 func _connection_changed(device: int, connected: bool) -> void:
@@ -93,6 +97,7 @@ func _connection_changed(device: int, connected: bool) -> void:
 		_neutral.erase(device)
 	if menu_device == device:
 		menu_device = -1
+		device_changed.emit()
 	if _start_latch == device:
 		_start_latch = -1
 
@@ -143,7 +148,9 @@ func _init() -> void:
 func _input(event: InputEvent) -> void:
 	_sync_context()
 	if _context == null:
-		menu_device = -1
+		if menu_device != -1:
+			menu_device = -1
+			device_changed.emit()
 		if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and not event.pressed:
 			_start_latch = -1
 		return
@@ -227,7 +234,7 @@ func _stick_side(event: InputEventJoypadMotion) -> int:
 func _process(delta: float) -> void:
 	_sync_context()
 	_owner_hint.visible = _context != null and menu_device >= 0
-	_owner_hint.text = Lang.t("Controller %d in control · Other controller: Start to take over") % (menu_device + 1)
+	_owner_hint.text = Lang.t("Controller %d in control · Other controller: %s to take over") % [menu_device + 1, Settings.pad_label_of(Settings.PAD_FIXED, menu_device)]
 	_owner_hint.position = Vector2(16, 8)
 	_owner_hint.size.x = maxf(0, get_viewport().get_visible_rect().size.x - 32)
 	var focus := _target()

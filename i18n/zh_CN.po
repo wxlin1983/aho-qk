@@ -119,10 +119,6 @@ msgid "How to adjust"
 msgstr "调整方式"
 
 #: menu.gd
-msgid "Up and down choose a setting, left and right change it. A flips a switch or edits text."
-msgstr "上下选择设置，左右更改。按 A 切换开关或输入文字。"
-
-#: menu.gd
 msgid "Suggested players: %s"
 msgstr "建议玩家数  %s 人"
 
@@ -225,14 +221,6 @@ msgstr "本机双人"
 #: menu.gd
 msgid "D-pad: Select"
 msgstr "方向键 选择"
-
-#: menu.gd
-msgid "A: OK"
-msgstr "A 确定"
-
-#: menu.gd
-msgid "B: Back"
-msgstr "B 返回"
 
 #: menu.gd
 msgid "Connect at least one controller to start. 1P can use keyboard and mouse, 2P uses the controller."
@@ -595,10 +583,6 @@ msgid "Done"
 msgstr "完成"
 
 #: ui/keybind_panel.gd
-msgid "A: Change   ·   X: Clear   ·   B: Close   ·   Start cancels while waiting for a button"
-msgstr "A 选择绑定　·　X 清除所选绑定　·　B 关闭　·　重新绑定时按 Start 取消"
-
-#: ui/keybind_panel.gd
 msgid "Click a slot, then press the new key or mouse button   ·   Esc: Cancel   ·   Backspace: Clear"
 msgstr "点一格再按新的键或鼠标键　·　Esc 取消　·　Backspace 清除"
 
@@ -617,14 +601,6 @@ msgstr "按下新的键…"
 #: ui/keybind_panel.gd
 msgid "Cleared the selected binding of \"%s\""
 msgstr "已清除“%s”的所选绑定"
-
-#: ui/keybind_panel.gd
-msgid "The key of \"%s\" now belongs to \"%s\""
-msgstr "“%s”原来用的键改给“%s”"
-
-#: ui/keybind_panel.gd
-msgid "The button of \"%s\" now belongs to \"%s\""
-msgstr "“%s”原来用的按钮改给“%s”"
 
 #: ui/keybind_panel.gd
 msgid "Cancelled"
@@ -665,10 +641,6 @@ msgstr "回主菜单"
 #: ui/pause_menu.gd
 msgid "Resume"
 msgstr "继续游戏"
-
-#: ui/pause_menu.gd
-msgid "D-pad: Select    Left/Right: Change    A: OK    B: Resume"
-msgstr "方向键 选择    左右 调整    A 确定    B 继续"
 
 #: ui/scoreboard.gd
 msgid "Deathmatch"
@@ -1568,17 +1540,104 @@ msgstr "新进人员曾在这里学会驾驭动力装甲，反复练习跳跃、
 msgid "This range once gave the station's personnel a place to test their weapons before a shift. Targets and firing lines remain in place, while the boards wait for the next shot, indifferent to the evacuation beyond these walls."
 msgstr "这座靶场曾让站上的人员在出勤前，熟悉手中的武器。靶架与射击线仍留在原位，看板也还等着记下下一发子弹，仿佛墙外的撤离从未发生。"
 
-msgid "Controller %d in control · Other controller: Start to take over"
-msgstr "手柄 %d 操作中 · 其他手柄按 Start 接管"
-
-msgid "[Start] Menu / Controls help"
-msgstr "[Start] 菜单／操作说明"
-
 msgid "Settings apply to both local players."
 msgstr "设置会应用到这台电脑的两位玩家。"
 
 msgid "Settings apply to this player."
 msgstr "设置会应用到当前玩家。"
 
-msgid "X: Delete    Y: Clear    Start: Done    B: Cancel"
-msgstr "X：删除　Y：清空　Start：完成　B：取消"
+msgid "Video and audio"
+msgstr "画面与声音"
+
+msgid "Interface"
+msgstr "界面"
+
+msgid "Category"
+msgstr "分类"
+
+msgid "Standard (100%)"
+msgstr "标准（100%）"
+
+msgid "Large (125%)"
+msgstr "大字（125%）"
+
+msgid "Interface size"
+msgstr "界面大小"
+
+msgid "Enlarges menus and HUDs without lowering the 3D resolution."
+msgstr "放大菜单与 HUD，不降低 3D 画面的分辨率。"
+
+msgid "Automatic"
+msgstr "自动识别"
+
+msgid "Button labels"
+msgstr "按键标示"
+
+msgid "Labels only. The physical buttons and your bindings stay the same."
+msgstr "只改标示，实际按钮与自定义绑定不变。"
+
+msgid "Cross"
+msgstr "叉键"
+
+msgid "Circle"
+msgstr "圆键"
+
+msgid "Square"
+msgstr "方键"
+
+msgid "Triangle"
+msgstr "三角键"
+
+msgid "Action"
+msgstr "动作"
+
+msgid "Primary"
+msgstr "主要按键"
+
+msgid "Secondary"
+msgstr "次要按键"
+
+msgid "Undo last change"
+msgstr "撤销上次更改"
+
+msgid "Updated \"%s\" and \"%s\". Undo restores both bindings."
+msgstr "已更新“%s”与“%s”；撤销会还原两者的按键。"
+
+msgid "Restored the bindings before the last change."
+msgstr "已还原上次更改前的按键。"
+
+msgid "Restore controller bindings?"
+msgstr "恢复手柄按键默认值？"
+
+msgid "Restore keyboard and mouse bindings?"
+msgstr "恢复键盘鼠标按键默认值？"
+
+msgid "Only this binding page will be reset. Other settings stay the same. You can undo this change."
+msgstr "只会重置当前页面的按键，其他设置不变。之后可以撤销。"
+
+msgid "{accept}: OK"
+msgstr "{accept}：确定"
+
+msgid "{cancel}: Back"
+msgstr "{cancel}：返回"
+
+msgid "Up and down choose a setting, left and right change it. {accept} flips a switch or edits text."
+msgstr "上下选择设置，左右更改。按 {accept} 切换开关或输入文字。"
+
+msgid "[%s] Menu / Controls help"
+msgstr "[%s] 菜单／操作说明"
+
+msgid "Controller %d in control · Other controller: %s to take over"
+msgstr "手柄 %d 操作中 · 其他手柄按 %s 接管"
+
+msgid "D-pad: Select    Left/Right: Change    {accept}: OK    {cancel}: Resume"
+msgstr "十字键：选择　左右：调整　{accept}：确定　{cancel}：继续"
+
+msgid "{delete}: Delete    {clear}: Clear    {menu}: Done    {cancel}: Cancel"
+msgstr "{delete}：删除　{clear}：清空　{menu}：完成　{cancel}：取消"
+
+msgid "{accept}: Change · {delete}: Clear · {cancel}: Close · {menu}: Cancel capture · {previous}/{next}: Page"
+msgstr "{accept}：更改 · {delete}：清除 · {cancel}：关闭 · {menu}：取消绑定 · {previous}/{next}：翻页"
+
+msgid "Left stick or movement keys: scroll results"
+msgstr "左摇杆或移动键：滚动结算"

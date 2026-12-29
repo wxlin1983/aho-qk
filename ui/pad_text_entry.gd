@@ -65,7 +65,7 @@ func open() -> void:
 		button.pressed.connect(action[1])
 		actions.add_child(button)
 	popup_hide.connect(_restore_focus)
-	var hint := W.dim(Lang.t("X: Delete    Y: Clear    Start: Done    B: Cancel"))
+	var hint := W.dim(Settings.pad_hint(Lang.t("{delete}: Delete    {clear}: Clear    {menu}: Done    {cancel}: Cancel")))
 	hint.custom_minimum_size.x = 330 if _numeric else 610
 	box.add_child(hint)
 	popup_centered(Vector2i(390, 440) if _numeric else Vector2i(650, 420))

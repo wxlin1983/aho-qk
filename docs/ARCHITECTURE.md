@@ -38,11 +38,12 @@ ui/
   game_hud.gd             血量、護甲、彈藥、武器列、速度、按鍵說明
   weapon_icons.png        武器剪影圖集，由 tools/make_weapon_icons.py 從模型產生
   net_hud.gd              擊殺訊息、比分、比賽時間、公告、死亡畫面
-  scoreboard.gd           Tab 計分板：標題、排名表 (標籤重複使用)；團隊死鬥按隊伍分組
+  scoreboard.gd           Tab 計分板：標題、排名表 (標籤重複使用)；團隊死鬥按隊伍分組，長結算可各席捲動
   stats_panel.gd          計分板下方的個人統計：最常用的四把武器、撿到的物品
   strafe_hud.gd           strafe jump 訓練器，即時提示最佳角度；只有訓練場預設打開，其他地圖按 F3
-  settings_ui.gd          選單和暫停選單共用的設定介面
-  keybind_panel.gd        鍵盤與手把按鍵設定
+  settings_ui.gd          選單和暫停選單共用的分類設定頁，記住分類與焦點
+  keybind_panel.gd        鍵盤與手把按鍵設定，分頁保留一次復原，重設前確認
+  guarded_confirmation.gd 內嵌確認視窗，先套用目前手把操作權再處理按鈕
   pause_menu.gd           暫停選單
   split_view.gd           左右分割畫面：兩個 SubViewport 共用世界，各有跟隨鏡頭和 HUD
   thumbs/<id>.png         選關卡片和確認頁共用的截圖，由 tools/map_thumbs.gd 產生
@@ -240,6 +241,9 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 
 **手把** (`core/pad_input.gd`)：真人的 player/player.gd 都有一個 `pad`，`input_move()` 等函式同時讀鍵盤滑鼠和手把 (bot 照舊讀 `bot_cmd`)。
 - 一個人玩：任何一支手把都能和鍵盤滑鼠一起用 (`device = ANY`)。
+- 設定分為手把、鍵盤滑鼠、畫面與聲音、介面；`SettingsUI` 同時是可建立的 VBoxContainer 與共用列工具。分類以左右箭頭切換，保留上次分類及各分類的焦點。暫停頁也會顯示焦點設定的說明。
+- 按鍵標示由 `Settings.pad_label_of(code, device)` 統一產生，支援自動辨識或指定 Xbox、PlayStation、Nintendo。HUD 使用各座位最後操作的裝置，選單使用取得操作權的裝置；這個設定不更動綁定。PlayStation 使用文字名稱，避免缺字型符號造成字型備援查找。
+- 按鍵頁的更改、清除和恢復預設可復原一次，鍵盤滑鼠與手把各保留一份快照；衝突交換的兩個動作一起還原。恢復預設先開確認視窗，預設焦點是取消，只重設目前頁面。
 - 按鍵：預設在 `Settings.PAD_ACTIONS`，改過的存在 `Settings.pad_bindings` (設定檔的 `[pad_keys]`)，在「按鍵設定 → 手把」改。
   寫法 `"j:<JoyButton>"`、扳機 `"t:l"` / `"t:r"`；搖桿 (移動、視角) 和 Start (選單) 固定。按鈕的「剛按下」在每個物理步驟 `_pad_tick()` 判斷，視角在 `_process` 每張畫面轉 (`Settings.pad_speed` 度/秒，推到底一陣子加速)。
 - 類比移動：推一半就是半速 (PM_CmdScale)；很小的左右 / 前後分量當作 0，CPM 的「只按 A/D」空中加速才用得到。
@@ -307,6 +311,13 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 - 沒有設定檔時，選單先開「歡迎」頁選語言、解析度和全螢幕，按「開始」才存檔，之後不再出現。中途關掉遊戲，下次會再問。這一頁出現前就有設定檔的玩家不會被問 (`setup_done`)。
 - **全螢幕永遠是螢幕的原生解析度** (決策)：選較低的解析度只降低 3D 的解析度 (`scaling_3d_scale`)，介面和文字維持清晰。視窗模式的解析度就是視窗大小，比桌面大時改為最大化；玩家自己拉過的視窗大小不會被改回去。
 - 自動測試用 `AHOQK_SETUP=skip` 跳過這一頁 (`tests/with_test_data.sh` 會設)；要看這一頁就設成 `ask`。
+
+## 介面尺寸
+
+- `Settings.ui_large` 存在設定檔 `[ui] large`，預設關閉；標準為 100%，大字為 125%。`Settings.pad_scheme` 存在同節的 `pad_scheme`，0 為自動，1／2／3 分別是 Xbox／PlayStation／Nintendo。
+- `Settings.apply_interface()` 使用現有 `canvas_items` 的 `Window.content_scale_factor` 放大選單與 HUD，不改 `scaling_3d_scale`。`Settings.notify_interface()` 同時送出 App 的 `interface_changed`，讓按鍵提示即時更新。
+- 結算表依各座位視窗限制高度。內容超出時顯示捲動提示，用既有 `input_move()` 讀取該席的移動操作，只有結算時捲動自己的表，暫停選單開啟時停止捲動。
+- 大字時邏輯畫布縮小：首頁、練習與角色清單可捲動，設定頁收起側欄並在設定下方顯示說明，重綁頁依剩餘高度配置捲動清單。雙人視窗繼續按實際像素繪製 3D，只縮小 `size_2d_override`；分隔線也換算，讓兩個渲染目標的實際尺寸保持不變。
 
 ## 紀錄 (core/log.gd)
 

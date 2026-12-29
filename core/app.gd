@@ -5,6 +5,8 @@ extends Node
 ##   Include the previous event to help correlate hitches with gameplay.
 ##   Summarize every minute; headless servers and tests do not monitor rendering.
 
+signal interface_changed
+
 const HITCH_MS := 25.0
 const HITCH_RATIO := 2.5
 const SETTLE_TIME := 3.0          # Allow scene loading to settle before measuring.
@@ -31,6 +33,7 @@ func _ready() -> void:
 	if Log.file_path() != "":
 		Log.info("app", "Log file: path=%s" % Log.file_path())
 	Settings.load_all()
+	Settings.apply_interface()
 	Lang.apply(Settings.language)
 	add_child(preload("res://ui/pad_nav.gd").new())
 	if DisplayServer.get_name() == "headless":

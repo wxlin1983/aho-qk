@@ -4,11 +4,18 @@ extends CanvasLayer
 ##   Gamepad: press a button/trigger; fixed Start cancels; X clears the focused slot outside capture.
 ##   Conflicting bindings swap; D-pad selects, A edits, B closes.
 
+var initial_pad: Variant = null
 var _pad := false                       # Whether the gamepad binding page is shown.
 var _tab_keys: Button
 var _tab_pad: Button
 var _hint: Label
 var _grid: GridContainer
+var _scroll: ScrollContainer
+var _panel: PanelContainer
+var _reset: ConfirmationDialog
+var _undo: Button
+var _snapshots := {}
+var _return_focus: Control
 var _msg: Label
 var _listen_action := ""
 var _listen_slot := -1
@@ -16,6 +23,7 @@ var _buttons := {}                      # "action:slot" -> Button
 
 
 func _ready() -> void:
+	_return_focus = get_viewport().gui_get_focus_owner()
 	layer = 50
 	add_to_group("keybind_panel")          # player.gd leaves Start to this panel while it is open.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,6 +39,7 @@ func _ready() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
+	_panel = panel
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.1, 0.11, 0.14, 0.98)
 	sb.set_content_margin_all(24)
@@ -60,6 +69,7 @@ func _ready() -> void:
 	v.add_child(_hint)
 
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.custom_minimum_size = Vector2(620, 520)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
@@ -73,21 +83,22 @@ func _ready() -> void:
 
 	_msg = Label.new()
 	_msg.add_theme_color_override("font_color", Color(1, 0.84, 0.42))
-	_msg.custom_minimum_size = Vector2(0, 22)
+	_msg.custom_minimum_size = Vector2(620, 40)
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_msg)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
 	v.add_child(bottom)
 	var reset := Button.new()
 	reset.text = Lang.t("Restore all defaults")
-	reset.pressed.connect(func() -> void:
-		if _pad:
-			Settings.reset_pad_bindings()
-		else:
-			Settings.reset_bindings()
-		_commit()
-		_msg.text = Lang.t("Controller bindings restored to defaults") if _pad else Lang.t("Key bindings restored to defaults"))
+	reset.pressed.connect(_request_reset)
 	bottom.add_child(reset)
+	_undo = Button.new()
+	_undo.text = Lang.t("Undo last change")
+	_undo.name = "UndoBinding"
+	_undo.disabled = true
+	_undo.pressed.connect(_undo_change)
+	bottom.add_child(_undo)
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(fill)
@@ -96,7 +107,16 @@ func _ready() -> void:
 	done.custom_minimum_size = Vector2(120, 36)
 	done.pressed.connect(queue_free)
 	bottom.add_child(done)
-	_show_page(not Input.get_connected_joypads().is_empty())
+	_reset = preload("res://ui/guarded_confirmation.gd").new()
+	_reset.name = "ResetBindings"
+	_reset.add_theme_stylebox_override("panel", preload("res://ui/menu_widgets.gd").panel_style(Color(0.1, 0.11, 0.14, 0.98), Color(0.6, 0.75, 1.0)))
+	_reset.confirmed.connect(_confirm_reset)
+	add_child(_reset)
+	get_tree().root.size_changed.connect(_fit_height)
+	get_tree().root.get_node("App").interface_changed.connect(_interface_changed)
+	get_tree().get_first_node_in_group("pad_navigation").device_changed.connect(_interface_changed)
+	_show_page(bool(initial_pad) if initial_pad != null else not Input.get_connected_joypads().is_empty())
+	_fit_height()
 
 
 func _tab_button(text: String, pad: bool) -> Button:
@@ -117,12 +137,16 @@ func _show_page(pad: bool) -> void:
 	_stop("")
 	_tab_keys.button_pressed = not pad
 	_tab_pad.button_pressed = pad
-	_hint.text = (Lang.t("A: Change   ·   X: Clear   ·   B: Close   ·   Start cancels while waiting for a button")
-			if pad else Lang.t("Click a slot, then press the new key or mouse button   ·   Esc: Cancel   ·   Backspace: Clear")) + "　·　" + Lang.t("A key already in use swaps with the other action")
+	_refresh_prompt()
+	_undo.disabled = not _snapshots.has(_pad)
 	for c in _grid.get_children():
 		_grid.remove_child(c)
 		c.queue_free()
 	_buttons.clear()
+	for text in [Lang.t("Action"), Lang.t("Primary"), Lang.t("Secondary")]:
+		var heading := Label.new()
+		heading.text = text
+		_grid.add_child(heading)
 	for a in _actions():
 		var l := Label.new()
 		l.text = Lang.t(a[1])
@@ -154,6 +178,8 @@ func _listen(action: String, slot: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _reset.visible:
+		return                    # The confirmation owns B/Esc; do not close the binding panel behind it.
 	if not preload("res://ui/pad_nav.gd").accepts(self, event):
 		get_viewport().set_input_as_handled()
 		return
@@ -163,6 +189,7 @@ func _input(event: InputEvent) -> void:
 			if focused and _grid.is_ancestor_of(focused) and focused.has_meta("binding_action"):
 				get_viewport().set_input_as_handled()
 				var focused_action: String = focused.get_meta("binding_action")
+				_remember()
 				Settings.pad_unbind(focused_action, int(focused.get_meta("binding_slot")))
 				_commit()
 				_msg.text = Lang.t("Cleared the selected binding of \"%s\"") % Settings.pad_action_label(focused_action)
@@ -183,6 +210,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			KEY_BACKSPACE, KEY_DELETE:
+				_remember()
 				Settings.unbind(_listen_action, _listen_slot)
 				_stop("")
 				_commit()
@@ -195,11 +223,12 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var action := _listen_action
+	_remember()
 	var swapped := Settings.bind(action, _listen_slot, code)
 	_stop(action)
 	_commit()
 	if swapped != "":
-		_msg.text = Lang.t("The key of \"%s\" now belongs to \"%s\"") % [_label_of(swapped), _label_of(action)]
+		_msg.text = Lang.t("Updated \"%s\" and \"%s\". Undo restores both bindings.") % [_label_of(swapped), _label_of(action)]
 	else:
 		_msg.text = "%s → %s" % [_label_of(action), Settings.label_of(code)]
 
@@ -209,6 +238,7 @@ func _input_pad(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
 		if event.physical_keycode in [KEY_BACKSPACE, KEY_DELETE]:
+			_remember()
 			Settings.pad_unbind(_listen_action, _listen_slot)
 			_stop("")
 			_commit()
@@ -231,10 +261,11 @@ func _input_pad(event: InputEvent) -> void:
 		_msg.text = Lang.t("Cancelled")
 		return
 	var action := _listen_action
+	_remember()
 	var swapped := Settings.pad_bind(action, _listen_slot, code)
 	_stop(action)
 	_commit()
-	_msg.text = (Lang.t("The button of \"%s\" now belongs to \"%s\"") % [Settings.pad_action_label(swapped), Settings.pad_action_label(action)]
+	_msg.text = (Lang.t("Updated \"%s\" and \"%s\". Undo restores both bindings.") % [Settings.pad_action_label(swapped), Settings.pad_action_label(action)]
 			if swapped != "" else "%s → %s" % [Settings.pad_action_label(action), Settings.pad_label_of(code)])
 
 
@@ -265,3 +296,68 @@ func _label_of(action: String) -> String:
 		if a[0] == action:
 			return Lang.t(a[1])
 	return action
+
+
+## Account for the smaller logical canvas in large-interface mode; the list alone scrolls.
+func _fit_height() -> void:
+	_scroll.custom_minimum_size.y = 0
+	var overhead := _panel.get_combined_minimum_size().y
+	_scroll.custom_minimum_size.y = clampf(get_viewport().get_visible_rect().size.y - 48.0 - overhead, 120.0, 480.0)
+
+
+func _refresh_prompt() -> void:
+	if not is_instance_valid(_hint):
+		return
+	_hint.text = (Settings.pad_hint(Lang.t("{accept}: Change · {delete}: Clear · {cancel}: Close · {menu}: Cancel capture · {previous}/{next}: Page"))
+			if _pad else Lang.t("Click a slot, then press the new key or mouse button   ·   Esc: Cancel   ·   Backspace: Clear")) + " · " + Lang.t("A key already in use swaps with the other action")
+
+
+## Keep one atomic snapshot per device page, including both sides of any automatic swap.
+func _remember() -> void:
+	_snapshots[_pad] = (Settings.pad_bindings if _pad else Settings.bindings).duplicate(true)
+	_undo.disabled = false
+
+
+func _undo_change() -> void:
+	if not _snapshots.has(_pad):
+		return
+	if _pad:
+		Settings.pad_bindings = _snapshots[_pad]
+	else:
+		Settings.bindings = _snapshots[_pad]
+	_snapshots.erase(_pad)
+	_undo.disabled = true
+	_commit()
+	_msg.text = Lang.t("Restored the bindings before the last change.")
+
+
+func _request_reset() -> void:
+	_reset.title = Lang.t("Restore controller bindings?") if _pad else Lang.t("Restore keyboard and mouse bindings?")
+	_reset.dialog_text = Lang.t("Only this binding page will be reset. Other settings stay the same. You can undo this change.")
+	_reset.ok_button_text = Lang.t("Restore all defaults")
+	_reset.cancel_button_text = Lang.t("Cancel")
+	_reset.popup_centered(Vector2i(540, 180))
+	_reset.get_cancel_button().grab_focus.call_deferred()
+
+
+func _confirm_reset() -> void:
+	_remember()
+	if _pad:
+		Settings.reset_pad_bindings()
+	else:
+		Settings.reset_bindings()
+	_commit()
+	_msg.text = Lang.t("Controller bindings restored to defaults") if _pad else Lang.t("Key bindings restored to defaults")
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_return_focus) and _return_focus.is_visible_in_tree():
+		_return_focus.grab_focus.call_deferred()
+
+
+func _interface_changed() -> void:
+	_refresh_prompt()
+	_refresh()
+	_fit_height()
+	if _listen_action != "" and _buttons.has("%s:%d" % [_listen_action, _listen_slot]):
+		_buttons["%s:%d" % [_listen_action, _listen_slot]].text = Lang.t("Press a controller button…") if _pad else Lang.t("Press a new key…")

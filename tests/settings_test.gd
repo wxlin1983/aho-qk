@@ -171,6 +171,8 @@ func _run() -> void:
 	check("Weapon HUD follows gamepad bindings", p.game_hud.weapon_binding_hint(4) == Settings.pad_label_of(Settings.pad_binding_of("weapon_5")[0]), "")
 	check("Unbound gamepad weapon does not show a keyboard number", p.game_hud.weapon_binding_hint(0) == "—", "")
 
+	await _interface_and_binding_safety()
+
 	# Restore the user's original configuration.
 	if _had_file:
 		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)
@@ -203,3 +205,82 @@ func _first_start() -> void:
 	Settings.load_all(true)
 	check("Older settings files are not asked", not Settings.needs_setup() and Settings.resolution == Vector2i.ZERO, "")
 	OS.set_environment("AHOQK_SETUP", "skip")
+
+
+## Presentation preferences persist without changing bindings, and binding edits can be safely cancelled or undone.
+func _interface_and_binding_safety() -> void:
+	const Pages := preload("res://ui/settings_ui.gd")
+	var old_keys: Dictionary = Settings.bindings.duplicate(true)
+	var old_pad: Dictionary = Settings.pad_bindings.duplicate(true)
+	Settings.pad_scheme = 0
+	check("Auto labels recognize controller families", Settings.prompt_scheme("Sony DualSense Wireless Controller") == 2
+			and Settings.prompt_scheme("Nintendo Switch Pro Controller") == 3 and Settings.prompt_scheme("Xbox Controller") == 1, "")
+	Settings.pad_scheme = 2
+	check("PlayStation labels use accessible names", Settings.pad_label_of("j:0") == Lang.t("Cross")
+			and Settings.pad_label_of("t:r") == "R2" and Settings.pad_label_of(Settings.PAD_FIXED) == "Options", "")
+	Settings.pad_scheme = 3
+	check("Nintendo labels describe the same physical inputs", Settings.pad_label_of("j:0") == "B"
+			and Settings.pad_label_of("j:1") == "A" and Settings.pad_label_of("t:r") == "ZR", "")
+	check("Changing prompt families never changes bindings", Settings.pad_bindings == old_pad, "")
+	Settings.ui_large = true
+	Settings.pad_scheme = 2
+	Settings.save_all()
+	Settings.ui_large = false
+	Settings.pad_scheme = 0
+	Settings.load_all(true)
+	check("Interface size and button family persist", Settings.ui_large and Settings.pad_scheme == 2, "")
+	var scale_before: float = root.scaling_3d_scale
+	Settings.apply_interface()
+	for i in 3:
+		await process_frame
+	check("Large interface applies 125 percent canvas scale", is_equal_approx(root.content_scale_factor, 1.25), str(root.content_scale_factor))
+	check("Large interface preserves the configured 3D scale", is_equal_approx(root.scaling_3d_scale, scale_before), "")
+	var pages: Node = p.pause_menu.find_child("SettingsPages", true, false)
+	pages._category.selected = 3
+	pages._category.item_selected.emit(3)
+	check("Only the chosen settings category is visible", pages._sections[3].visible and not pages._sections[0].visible, "")
+	var size: Button = pages.find_child("InterfaceSize", true, false)
+	size.selected = 1
+	size.step(-1)
+	check("The size choice applies immediately", not Settings.ui_large and root.content_scale_factor == 1.0, "")
+	var panel := preload("res://ui/keybind_panel.gd").new()
+	panel.initial_pad = true
+	root.add_child(panel)
+	for i in 3:
+		await process_frame
+	check("Bindings show primary and secondary column headings", panel._grid.get_child(1).text == Lang.t("Primary")
+			and panel._grid.get_child(2).text == Lang.t("Secondary"), "")
+	Settings.reset_pad_bindings()
+	panel._listen("jump", 0)
+	var button := InputEventJoypadButton.new()
+	button.pressed = true
+	button.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	panel._input(button)
+	check("Conflicting controller binding swaps both actions", Settings.pad_binding_of("jump")[0] == "j:%d" % JOY_BUTTON_RIGHT_SHOULDER
+			and Settings.pad_binding_of("weapon_next")[0] == "t:l", "")
+	panel._undo_change()
+	check("Undo restores both sides of a binding swap", Settings.pad_binding_of("jump")[0] == "t:l"
+			and Settings.pad_binding_of("weapon_next")[0] == "j:%d" % JOY_BUTTON_RIGHT_SHOULDER, "")
+	Settings.pad_bind("fire", 0, "j:%d" % JOY_BUTTON_X)
+	var custom: Dictionary = Settings.pad_bindings.duplicate(true)
+	panel._request_reset()
+	for i in 3:
+		await process_frame
+	check("Reset requires confirmation and defaults to Cancel", panel._reset.visible and panel._reset.get_cancel_button().has_focus()
+			and Settings.pad_bindings == custom, "")
+	panel._reset.get_cancel_button().pressed.emit()
+	check("Cancelling reset preserves customized bindings", Settings.pad_bindings == custom, "")
+	panel._request_reset()
+	panel._reset.get_ok_button().pressed.emit()
+	check("Confirmed reset affects only the current binding page", Settings.pad_bindings.is_empty() and Settings.bindings == old_keys, "")
+	panel._undo_change()
+	check("Undo can recover bindings after restoring defaults", Settings.pad_bindings == custom, "")
+	panel.free()
+	Settings.bindings = old_keys
+	Settings.pad_bindings = old_pad
+	Settings.pad_scheme = 0
+	Settings.ui_large = false
+	Pages.last_category = 0
+	Settings.save_all()
+	Settings.apply_bindings()
+	Settings.notify_interface()

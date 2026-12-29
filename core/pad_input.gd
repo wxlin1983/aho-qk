@@ -20,13 +20,13 @@ const LOOK_CURVE := 1.8            # Apply a response curve for fine aim near ce
 const TRIGGER := 0.35              # Trigger activation threshold.
 
 ## Help-panel entries [binding, action] reflect current bindings.
-static func help() -> Array:
+static func help(device := -1) -> Array:
 	var out := [[Lang.t("Left stick"), Lang.t("Move")], [Lang.t("Right stick"), Lang.t("Look")]]
 	for a in Settings.PAD_ACTIONS:
 		var list := Settings.pad_binding_of(a[0])
 		if not list.is_empty():
-			out.append([" / ".join(Array(list).map(func(c): return Settings.pad_label_of(c))), Lang.t(a[1])])
-	out.append(["Start", Lang.t("Menu")])
+			out.append([" / ".join(Array(list).map(func(c): return Settings.pad_label_of(c, device))), Lang.t(a[1])])
+	out.append([Settings.pad_label_of(Settings.PAD_FIXED, device), Lang.t("Menu")])
 	return out
 
 const ANY := -1

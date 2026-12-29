@@ -260,7 +260,7 @@ func _pad_binding_scroll() -> void:
 	root.add_child(panel)
 	panel._show_page(true)
 	await _frames(2)
-	var first: Button = panel._grid.get_child(1)
+	var first: Button = panel._buttons.values()[0]
 	var last: Button = panel._buttons["scoreboard:0"]
 	first.grab_focus()
 	for i in Settings.PAD_ACTIONS.size() - 1:

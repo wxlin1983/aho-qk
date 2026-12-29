@@ -37,6 +37,7 @@ func _run() -> void:
 	_catalogs()
 	_switching()
 	await _pages()
+	await _large_pages()
 	print("ALL PASS" if failed == 0 else "%d FAILURES" % failed)
 	quit(failed)
 
@@ -121,7 +122,7 @@ func _scripts(dir: String) -> Array[String]:
 
 
 func _placeholders(text: String) -> Array:
-	var re := RegEx.create_from_string("%[-+0]*\\d*(?:\\.\\d+)?[dfsx%]")
+	var re := RegEx.create_from_string("%[-+0]*\\d*(?:\\.\\d+)?[dfsx%]|\\{[a-z_]+\\}")
 	return re.search_all(text).map(func(m: RegExMatch) -> String: return m.get_string())
 
 
@@ -296,3 +297,52 @@ func _fits(what: String, top: Node) -> void:
 				and r.end.y > c.get_parent().get_parent().get_global_rect().end.y + 1.0:
 			bad.append("outside its button: %s" % c.text)
 	check(what + " fits", bad.is_empty(), "; ".join(bad.slice(0, 3)))
+
+
+## Large-interface mode must remain navigable in every language, including dialogs and every settings category.
+func _large_pages() -> void:
+	const Pages := preload("res://ui/settings_ui.gd")
+	Settings.ui_large = true
+	Settings.apply_interface()
+	await _frames()
+	var menu: Control = load("res://menu.tscn").instantiate()
+	root.add_child(menu)
+	for id: String in Lang.LIST:
+		Lang.apply(id)
+		await _frames()
+		for mode in ["", "settings", "practice", "bot", "host", "join"]:
+			menu.choose_mode(mode)
+			await _frames()
+			if mode == "settings":
+				var pages: Node = menu.find_child("SettingsPages", true, false)
+				for index in 4:
+					pages._category.selected = index
+					pages._category.item_selected.emit(index)
+					await _frames()
+					_fits("%s large settings %d" % [id, index], menu)
+			else:
+				while true:
+					_fits("%s large menu %s/%s" % [id, mode, menu.page()], menu)
+					if not menu._next_btn.visible or menu.page() == "confirm" or mode == "join":
+						break
+					menu.next()
+					await _frames()
+		var panel := KeybindPanel.new()
+		root.add_child(panel)
+		await _frames()
+		for pad in [true, false]:
+			panel._show_page(pad)
+			await _frames()
+			_fits("%s large bindings %s" % [id, pad], panel)
+		panel._request_reset()
+		await _frames()
+		check("%s reset dialog fits the logical canvas" % id, panel._reset.size.x <= root.get_visible_rect().size.x
+				and panel._reset.size.y <= root.get_visible_rect().size.y)
+		panel.free()
+	menu.free()
+	Settings.ui_large = false
+	Settings.pad_scheme = 0
+	Pages.last_category = 0
+	Settings.save_all()
+	Settings.apply_interface()
+	Lang.apply("zh_TW")

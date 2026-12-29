@@ -316,6 +316,8 @@ func _process(delta: float) -> void:
 		_fire_was = fire
 
 	board.show_board(show_board, my_id, me)
+	if ending and me and (me._menu() == null or not me._menu().is_open()):
+		board.scroll_results(delta, -me.input_move().y)
 	_update_match(delta, my_id)
 
 

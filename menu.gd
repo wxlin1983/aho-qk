@@ -89,6 +89,9 @@ func _ready() -> void:
 		Settings.resolution = DisplayServer.screen_get_size()
 	_build_frame()
 	Input.joy_connection_changed.connect(_on_pad_changed)
+	get_tree().root.get_node("App").interface_changed.connect(_interface_changed)
+	get_tree().root.size_changed.connect(_interface_changed)
+	get_tree().get_first_node_in_group("pad_navigation").device_changed.connect(_update_pad_hints)
 	_show()
 	if get_tree().has_meta("menu_message"):
 		_status.text = get_tree().get_meta("menu_message")
@@ -465,7 +468,14 @@ func _page_main() -> void:
 	column.custom_minimum_size = Vector2(HOME_WIDTH, 0)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 9)
-	row.add_child(column)
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var scroll := ScrollContainer.new()
+	scroll.name = "HomeScroll"
+	scroll.custom_minimum_size.x = HOME_WIDTH + 16
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	row.add_child(scroll)
+	scroll.add_child(column)
 	var title := Label.new()
 	title.text = "aho qk"
 	title.add_theme_font_size_override("font_size", 76)
@@ -564,6 +574,7 @@ func _page_settings() -> void:
 	_page.add_child(row)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.x = 620
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	row.add_child(scroll)
@@ -572,11 +583,14 @@ func _page_settings() -> void:
 	box.add_theme_constant_override("separation", 14)
 	scroll.add_child(box)
 	_name_field(box)
-	SettingsUI.build(box)
+	var pages := SettingsUI.build(box)
+	pages.tip.visible = get_viewport_rect().size.x < 1400
 	for control: Control in box.find_children("*", "Control", true, false):
 		if control is BaseButton or control is LineEdit or control is Slider:
 			control.custom_minimum_size.y = 42
 	var panel := PanelContainer.new()
+	panel.name = "SettingsDetails"
+	panel.visible = get_viewport_rect().size.x >= 1400
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	panel.add_theme_stylebox_override("panel", W.panel_style(C_PANEL, Color.TRANSPARENT))
@@ -585,7 +599,9 @@ func _page_settings() -> void:
 	details.add_theme_constant_override("separation", 12)
 	panel.add_child(details)
 	details.add_child(W.section(Lang.t("How to adjust")))
-	details.add_child(W.dim(Lang.t("Up and down choose a setting, left and right change it. A flips a switch or edits text.")))
+	var instructions := W.dim(Settings.pad_hint(Lang.t("Up and down choose a setting, left and right change it. {accept} flips a switch or edits text.")))
+	instructions.name = "AdjustInstructions"
+	details.add_child(instructions)
 	var tip := W.dim("")
 	details.add_child(tip)
 	for control: Control in box.find_children("*", "Control", true, false):
@@ -599,7 +615,12 @@ func _page_practice() -> void:
 	list.custom_minimum_size.x = HOME_WIDTH
 	list.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	list.add_theme_constant_override("separation", 12)
-	_page.add_child(list)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_page.add_child(scroll)
+	scroll.add_child(list)
 	for p in MapList.PRACTICE:
 		var button := W.big_button(Lang.t(p.name), Lang.t(p.desc), _practice.bind(p.scene))
 		button.name = "Card_" + p.id
@@ -693,7 +714,12 @@ func _page_character() -> void:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(440, 0)
 	left.add_theme_constant_override("separation", 12)
-	row.add_child(left)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.x = 456
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	row.add_child(scroll)
+	scroll.add_child(left)
 	_name_field(left)
 	left.add_child(W.spacer(8))
 	for c in CharacterModel.LIST:
@@ -833,15 +859,29 @@ func _on_pad_changed(_device: int, connected: bool) -> void:
 		_refresh_split(PadInput.assign_split())
 
 
+func _interface_changed() -> void:
+	_update_pad_hints()
+	var details := find_child("SettingsDetails", true, false) as Control
+	if details:
+		details.visible = get_viewport_rect().size.x >= 1400
+		var pages := find_child("SettingsPages", true, false) as SettingsUI
+		if pages:
+			pages.tip.visible = not details.visible
+		var instructions := details.find_child("AdjustInstructions", true, false) as Label
+		instructions.text = Settings.pad_hint(Lang.t("Up and down choose a setting, left and right change it. {accept} flips a switch or edits text."))
+
+
 func _update_pad_hints() -> void:
+	if not is_instance_valid(_pad_hint_panel):
+		return
 	_pad_hint_panel.visible = not Input.get_connected_joypads().is_empty()
-	var labels := [Lang.t("D-pad: Select"), Lang.t("A: OK")]
+	var labels := [Lang.t("D-pad: Select"), Settings.pad_hint(Lang.t("{accept}: OK"))]
 	if page() in ["settings", "setup", "confirm"]:
 		labels.insert(1, Lang.t("Left/Right: Change"))
 	if _back_btn.visible:
-		labels.append(Lang.t("B: Back"))
+		labels.append(Settings.pad_hint(Lang.t("{cancel}: Back")))
 	if _next_btn.visible:
-		labels.append("Start " + _next_btn.text)
+		labels.append(Settings.pad_label_of(Settings.PAD_FIXED) + " " + _next_btn.text)
 	_pad_hints.text = "     ".join(labels)
 
 
