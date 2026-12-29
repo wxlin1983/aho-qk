@@ -182,13 +182,13 @@ transform = Transform3D(0.0624, 0, -0.9981, 0, 1, 0, 0.9981, 0, 0.0624, -32, 3.1
 transform = Transform3D(-0.0624, 0, 0.9981, 0, 1, 0, -0.9981, 0, -0.0624, 32, 3.1, -2)
 
 [node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(-0.0995, 0, -0.995, 0, 1, 0, 0.995, 0, -0.0995, -20, 0.1, -2)
+transform = Transform3D(-0.0357, 0, -0.9994, 0, 1, 0, 0.9994, 0, -0.0357, -26, 0.1, -12)
 
 [node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(-0.4633, 0, 0.8862, 0, 1, 0, -0.8862, 0, -0.4633, 22, 0.1, -11.5)
 
 [node name="Spawn5" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(0.2737, 0, -0.9618, 0, 1, 0, 0.9618, 0, 0.2737, -24.6, 0.1, 7)
+transform = Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 12.5, 3.1, -21.8)
 
 [node name="Spawn6" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(0.2737, 0, 0.9618, 0, 1, 0, -0.9618, 0, 0.2737, 24.6, 0.1, 7)
@@ -200,7 +200,7 @@ transform = Transform3D(-0.0948, 0, 0.9955, 0, 1, 0, -0.9955, 0, -0.0948, 42, 6.
 transform = Transform3D(-0.5735, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5735, -30, 3.1, -21)
 
 [node name="Spawn9" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(0.2425, 0, -0.9701, 0, 1, 0, 0.9701, 0, 0.2425, -8, 0.1, 2)
+transform = Transform3D(-0.204, 0, -0.979, 0, 1, 0, 0.979, 0, -0.204, -12, 3.1, -23)
 
 [node name="Spawn10" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(-0.9762, 0, 0.2169, 0, 1, 0, -0.2169, 0, -0.9762, 2, 0.1, -9)

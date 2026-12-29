@@ -95,10 +95,12 @@ ITEMS = [
     ("armor_shard", 10.0, M, -21.0), ("health", 30.0, M, -21.0),
     ("haste", 15.7, 0.0, -2.4),  # Middle of the runway: in both rail lines, and the run-up it is made for.
 ]
+# None in the middle of the runway: three quarters of the map can see it. The crew corridor and the crates hide a
+# fresh player.
 SPAWNS = [
-    ((-32.0, M, 2.0), (0.0, 0.0)), ((32.0, M, -2.0), (0.0, 0.0)), ((-20.0, G, -2.0), (0.0, 0.0)),
-    ((22.0, G, -11.5), (0.0, 0.0)), ((-24.6, G, 7.0), (0.0, 0.0)), ((24.6, G, 7.0), (0.0, 0.0)),
-    ((42.0, U, -4.0), (0.0, 0.0)), ((-30.0, M, -21.0), (0.0, 0.0)), ((-8.0, G, 2.0), (0.0, 0.0)),
+    ((-32.0, M, 2.0), (0.0, 0.0)), ((32.0, M, -2.0), (0.0, 0.0)), ((-26.0, G, -12.0), (-12.0, -11.5)),
+    ((22.0, G, -11.5), (0.0, 0.0)), ((12.5, M, -21.8), (17.0, -20.3)), ((24.6, G, 7.0), (0.0, 0.0)),
+    ((42.0, U, -4.0), (0.0, 0.0)), ((-30.0, M, -21.0), (0.0, 0.0)), ((-12.0, M, -23.0), (0.0, -20.5)),
     ((2.0, G, -9.0), (0.0, 0.0)),
 ]
 # Jump pads on the runway edge, landing on the south bank: the stable, exposed crossing.
