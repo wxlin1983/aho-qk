@@ -60,7 +60,10 @@ func _run() -> void:
 
 func _a() -> void:
 	out("LOADOUT %s current=%s" % [owned_list(), WeaponDefs.LIST[w.current].id])
-	await wait(1.0)                              # Wait for B to connect.
+	var waited := 0.0                            # B times the respawn from the pickup on, so it has to be there first.
+	while game.players.get_child_count() < 2 and waited < 12.0:
+		await wait(0.1); waited += 0.1
+	await wait(1.0)
 	await go("weapon_rl")
 	await wait(0.6)
 	out("GOT_RL %s current=%s" % [owned_list(), WeaponDefs.LIST[w.current].id])
