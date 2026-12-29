@@ -28,7 +28,7 @@ const DROP_MAX := 10.0
 const DROP_SAMPLE := 2.0              # Boundary probe spacing.
 const DROP_PROBE := AGENT_RADIUS + 0.5   # Probe distance beyond boundaries, which are already inset by AGENT_RADIUS.
 
-const VOID_DEPTH := 12.0              # No floor within this depth (m) counts as a void, as in bot_brain.gd _deadly_below.
+const VOID_DEPTH := 12.0              # No floor within this depth (m) counts as a void, as in bot_terrain.gd deadly_below.
 const JUMP_SPEED := 270.0 / 32.0      # JUMP_VELOCITY and g_speed in m/s, for the reach of a gap jump.
 const RUN_SPEED := 320.0 / 32.0
 

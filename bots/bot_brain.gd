@@ -12,6 +12,7 @@ extends Node
 
 const U := 32.0
 const StrafeHud := preload("res://ui/strafe_hud.gd")
+const Terrain := preload("res://bots/bot_terrain.gd")
 const EYE := 0.85                      # Player origin to eye height, approximately 26u.
 
 #                       1      2      3      4      5
@@ -26,19 +27,14 @@ const GOAL_STICKINESS := 1.25         # Score bonus for the item already being c
 const PATH_CANDIDATES := 3             # Items rescored by path length on each goal decision.
 const READY_RANGE := 15.0              # Meters: distance assumed when choosing a weapon with no enemy in sight.
 const INVIS_NOTICE := 4.0              # Meters at which bots notice an invisible player.
-const AIR_STEP := 0.05                 # Seconds per traced segment of a predicted flight.
-const AIR_SPAN := 2.5                  # Longest flight predicted (s).
 const AIR_SLACK := 0.2                 # Landing error (m) not worth steering for.
-const AIR_SHORT := -0.9                # Coming down this far (m) short of a navmesh point still catches the floor:
-                                       # the navmesh is inset 0.5 m and half a body is 0.47 m.
 const PAD_SPREAD := 3.0                # Meters from a pad's landing where a launch from the trigger's rim may come down.
 const MAX_LEDGE_DRIFT := 1.5           # Sideways m/s allowed at a ledge jump; it lasts about 0.6 s.
-const EDGE_DROP := 1.0                 # Meters: floor further down than this lies beyond an edge.
 const ROUTE_AHEAD := 6.0               # Meters of path looked at to tell how far down it leads.
-const BRAKING := 130.0                 # m/s^2 of friction plus pressing back, at about run speed.
 const GAP_TIME := 2.0                  # Seconds for the run-up to a gap jump before starting over.
 
 var player: CharacterBody3D
+var terrain: Terrain                   # What the map around the bot is like and where flights come down.
 var skill := 3
 var forced_goal := Vector3.INF         # Test hook: override the destination.
 
@@ -76,7 +72,6 @@ var _void_t := 0.0                     # Next time to recheck _void_beside.
 var _void_side := false                # Cached: a void or hazard lies beside the straight ahead.
 var _near_t := 0.0                     # Next time to recheck _void_near.
 var _near_void := false                # Cached: a void or hazard lies within 2.5 m.
-var _hazards: Array[AABB] = []         # The map's hazard volumes (maps/hazard.gd).
 var _rise := PackedVector3Array()      # [takeoff, waypoint] for a validated ledge jump.
 var _rise_end := 0.0
 var _squaring := false                 # Shedding sideways speed before a ledge jump.
@@ -92,8 +87,7 @@ var _gap_end := 0.0                    # Deadline of the run-up.
 func _ready() -> void:
 	process_physics_priority = -1      # Choose inputs before the player moves.
 	_dodge_timer = randf()
-	for h in get_tree().get_nodes_in_group("hazards"):
-		_hazards.append(h.world_box().grow(0.05))
+	terrain = Terrain.new(player)
 
 
 ## Select from a five-skill table (REACTION, TURN_RATE, AIM_ERROR).
@@ -325,7 +319,7 @@ func _strength() -> float:
 ## Return the desired horizontal travel direction, or zero without a goal.
 func _follow_path(nav: Node, pos: Vector3) -> Vector3:
 	if not _rise.is_empty():
-		return _flat(_rise[1] - pos).normalized()
+		return Terrain.flat(_rise[1] - pos).normalized()
 	if _path.is_empty():
 		if _goal == Vector3.INF:
 			return Vector3.ZERO
@@ -359,17 +353,17 @@ func _follow_path(nav: Node, pos: Vector3) -> Vector3:
 	var flat_d := dir.length()
 	# Jump for an ascending link; jump pads launch automatically.
 	# For gap links, wait until reaching the edge before jumping.
-	if up > 0.45 and player.is_on_floor() and (flat_d < 3.2 or (flat_d < 6.0 and _edge_ahead(pos, dir / maxf(flat_d, 0.01)))) \
-			and (_stuck > 0.1 or not _walkable_rise(pos, next) \
-			and not _lands_below_route(pos, _trace_flight(pos, _jump_velocity()).landing)) \
-			and not _deadly_below(pos + player.velocity * 0.4):
+	if up > 0.45 and player.is_on_floor() and (flat_d < 3.2 or (flat_d < 6.0 and terrain.edge_ahead(pos, dir / maxf(flat_d, 0.01)))) \
+			and (_stuck > 0.1 or not terrain.walkable_rise(pos, next) \
+			and not _lands_below_route(pos, terrain.trace_flight(pos, terrain.jump_velocity()).landing)) \
+			and not terrain.deadly_below(pos + player.velocity * 0.4):
 		# Not when the jump at the current velocity would come down over a void: a bot turning onto a narrow
 		# railless ramp (dock2's Mega bridge) took the rays' miss beside it for a ledge and jumped off.
-		var ledge := _solid_ascent(pos, next)
+		var ledge := terrain.solid_ascent(pos, next)
 		if ledge and _stuck <= 0.7:
 			# The air hardly bends a flight: arriving fast from the side, the jump sails past the ledge. Brake first.
 			var heading := dir / maxf(flat_d, 0.01)
-			var drift := _flat(player.velocity) - heading * _flat(player.velocity).dot(heading)
+			var drift := Terrain.flat(player.velocity) - heading * Terrain.flat(player.velocity).dot(heading)
 			if drift.length() > MAX_LEDGE_DRIFT:
 				_squaring = true
 				return (heading * MAX_LEDGE_DRIFT - drift).normalized()
@@ -378,66 +372,9 @@ func _follow_path(nav: Node, pos: Vector3) -> Vector3:
 			_rise = PackedVector3Array([pos, next])
 			_rise_end = _clock + 1.0
 	# Crouch under low ceilings.
-	if _low_ceiling(pos, dir.normalized() if flat_d > 0.01 else Vector3.ZERO, up <= 0.45):
+	if terrain.low_ceiling(pos, dir.normalized() if flat_d > 0.01 else Vector3.ZERO, up <= 0.45):
 		player.bot_cmd.crouch = true
 	return dir / flat_d if flat_d > 0.01 else Vector3.ZERO
-
-
-## No floor 0.75 m ahead indicates a takeoff edge for a gap jump.
-func _edge_ahead(pos: Vector3, dir: Vector3) -> bool:
-	var space := player.get_world_3d().direct_space_state
-	var from := pos + dir * 0.75 + Vector3.UP * 0.3
-	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 0.8, Damage.HIT_MASK)
-	q.exclude = [player.get_rid()]
-	return space.intersect_ray(q).is_empty()
-
-
-## True when the floor between pos and to follows the straight line within 0.25 m (stairs or a ramp), so the
-## rise can be walked. Jumping there was harmful: airborne bots cannot turn, so a jump at a stair foot
-## overshot the doorway beside it (round-3 map_stats stuck spots in radiator2's tunnels). Once the bot has
-## stalled (a stair riser it cannot step over while scraping a rail) it jumps as before.
-func _walkable_rise(pos: Vector3, to: Vector3) -> bool:
-	var space := player.get_world_3d().direct_space_state
-	for f in [0.25, 0.5, 0.75]:
-		var p := pos.lerp(to, f)
-		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.0, p + Vector3.DOWN * 1.0, Damage.HIT_MASK)
-		q.exclude = [player.get_rid()]
-		var hit := space.intersect_ray(q)
-		if hit.is_empty() or absf(hit.position.y - p.y) > 0.25:
-			return false
-	return true
-
-
-## Validate an ordinary ledge jump over safe floor before bypassing conservative air steering.
-## A shallow recess beside a crate is safe; a void, hazard or deep drop is not.
-## Gap jumps, excessive rises, sideward knockback and jump-pad launches keep their existing flight handling.
-func _solid_ascent(pos: Vector3, waypoint: Vector3) -> bool:
-	var rise := waypoint.y - pos.y
-	var max_rise: float = player.jump_speed * player.jump_speed / (2.0 * player.gravity * U) + player.step_size / U
-	var distance := _flat(waypoint - pos).length()
-	if rise <= 0.45 or rise > max_rise or distance > 3.2:
-		return false
-	var steps := maxi(1, ceili(distance / 0.25))
-	for i in range(steps + 1):
-		var sample := pos.lerp(waypoint, float(i) / steps)
-		var hit := _map_ray(Vector3(sample.x, waypoint.y + 0.5, sample.z), sample + Vector3.DOWN * 12.0)
-		if hit.is_empty() or hit.normal.y < 0.7 or _in_hazard(hit.position) \
-				or hit.position.y < pos.y - max_rise or hit.position.y > waypoint.y + 0.1:
-			return false
-	return true
-
-
-## Crouch if standing height is obstructed overhead or 1.2 m ahead.
-## An ascending link tests overhead only: its destination slab is a floor, not a low ceiling.
-func _low_ceiling(pos: Vector3, dir: Vector3, check_ahead := true) -> bool:
-	var space := player.get_world_3d().direct_space_state
-	for ahead in ([0.0, 1.2] if check_ahead else [0.0]):
-		var base: Vector3 = pos + dir * ahead + Vector3.UP * 0.3
-		var q := PhysicsRayQueryParameters3D.create(base, base + Vector3.UP * 1.55, Damage.HIT_MASK)
-		q.exclude = [player.get_rid()]
-		if not space.intersect_ray(q).is_empty():
-			return true
-	return false
 
 
 ## Measure a straight run across successive aligned path segments.
@@ -506,32 +443,6 @@ func _travel(delta: float, move: Vector3) -> void:
 		cmd.jump = true
 
 
-## True when the ground under p is missing within 12 m or lies inside a hazard (maps/hazard.gd): a fall there
-## kills. A grate or bridge above a hazard box is safe ground. Other characters are not ground: the ray
-## skips them, so a bot standing or falling below does not make the void look safe.
-func _deadly_below(p: Vector3) -> bool:
-	var hit := _map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * 12.0)
-	return hit.is_empty() or _in_hazard(hit.position)
-
-
-## First surface of the map between two points, or {}.
-func _map_ray(from: Vector3, to: Vector3) -> Dictionary:
-	var space := player.get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(from, to, Damage.HIT_MASK)
-	q.exclude = [player.get_rid()]
-	var hit := space.intersect_ray(q)
-	for i in 3:
-		if hit.is_empty() or not hit.collider is CharacterBody3D:
-			return hit
-		q.exclude = q.exclude + [hit.rid]
-		hit = space.intersect_ray(q)
-	return {} if hit.is_empty() or hit.collider is CharacterBody3D else hit
-
-
-func _in_hazard(p: Vector3) -> bool:
-	return _hazards.any(func(box: AABB) -> bool: return box.has_point(p))
-
-
 ## Sample eight directions 2.5 m around pos; rechecked every 0.25 s.
 func _void_near(pos: Vector3) -> bool:
 	if _clock < _near_t:
@@ -540,7 +451,7 @@ func _void_near(pos: Vector3) -> bool:
 	_near_void = false
 	for i in 8:
 		var a := TAU * i / 8.0
-		if _deadly_below(pos + Vector3(cos(a), 0.0, sin(a)) * 2.5):
+		if terrain.deadly_below(pos + Vector3(cos(a), 0.0, sin(a)) * 2.5):
 			_near_void = true
 			break
 	return _near_void
@@ -555,7 +466,7 @@ func _void_beside(pos: Vector3, dir: Vector3) -> bool:
 	_void_side = false
 	for i in range(1, 6):
 		var c := pos + dir * (3.0 * i)
-		if _deadly_below(c + side * 3.0) or _deadly_below(c - side * 3.0):
+		if terrain.deadly_below(c + side * 3.0) or terrain.deadly_below(c - side * 3.0):
 			_void_side = true
 			break
 	return _void_side
@@ -565,20 +476,20 @@ func _void_beside(pos: Vector3, dir: Vector3) -> bool:
 ## Only accept that floor when it is within jumping/stepping height and lies along the active path.
 ## Unrelated overhead platforms and sideward dodges must still count as a dangerous drop.
 func _deadly_ahead(pos: Vector3, ahead: Vector3) -> bool:
-	if not _deadly_below(ahead):
+	if not terrain.deadly_below(ahead):
 		return false
 	if _path_i >= _path.size():
 		return true
 	var waypoint := _path[_path_i]
 	var rise := waypoint.y - pos.y
 	var max_rise: float = player.jump_speed * player.jump_speed / (2.0 * player.gravity * U) + player.step_size / U
-	var toward := _flat(waypoint - pos)
-	var sample := _flat(ahead - pos)
+	var toward := Terrain.flat(waypoint - pos)
+	var sample := Terrain.flat(ahead - pos)
 	if rise <= 0.45 or rise > max_rise or toward.normalized().dot(sample.normalized()) < 0.9:
 		return true
 	var top := Vector3(ahead.x, waypoint.y + 0.5, ahead.z)
-	var hit := _map_ray(top, ahead + Vector3.DOWN * 12.0)
-	return hit.is_empty() or hit.normal.y < 0.7 or _in_hazard(hit.position) \
+	var hit := terrain.map_ray(top, ahead + Vector3.DOWN * 12.0)
+	return hit.is_empty() or hit.normal.y < 0.7 or terrain.in_hazard(hit.position) \
 			or hit.position.y > waypoint.y + 0.1 or hit.position.y < pos.y - 0.5
 
 
@@ -621,19 +532,12 @@ func _edge_guard(pos: Vector3) -> void:
 		var wp := _path[_path_i]
 		var to_wp := Vector3(wp.x - pos.x, 0.0, wp.z - pos.z)
 		wp_near = to_wp.length() < hv.length() * 0.25 + 0.5 and to_wp.normalized().dot(hv.normalized()) > 0.9 \
-				and wp.y > pos.y - EDGE_DROP and not _deadly_below(wp)
+				and wp.y > pos.y - Terrain.EDGE_DROP and not terrain.deadly_below(wp)
 	if hv.length() > 2.0 and not wp_near and (_deadly_ahead(pos, pos + hv * 0.25) or _runs_off(pos, pos + hv * 0.25, hv)):
 		var back := -hv.normalized()                # Brake: press against the velocity.
 		cmd.forward = signf(fwd.dot(back)) if absf(fwd.dot(back)) > 0.38 else 0.0
 		cmd.side = signf(right.dot(back)) if absf(right.dot(back)) > 0.38 else 0.0
 		cmd.jump = false
-
-
-## A lower floor beyond an edge is no help to a bot too fast to land on it: at run speed the 4 m drop from mooring's
-## deck carries it clean over the 4 m wide gallery below. p: where the bot will be, at the height it stands now.
-func _overshoots(p: Vector3, hv: Vector3) -> bool:
-	return _map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * EDGE_DROP).is_empty() \
-			and _trace_flight(p, hv).landing == Vector3.INF
 
 
 ## Travelling, a fall onto the floor below costs the whole climb again. Bots that turned a corner of a catwalk at full
@@ -644,8 +548,8 @@ func _lands_below_route(pos: Vector3, landing: Vector3) -> bool:
 	if _enemy or _path_i >= _path.size() or landing == Vector3.INF:
 		return false
 	# Falling short of a waypoint further up is no reason to stay: steering in the air makes up for it (arena's crates).
-	var next := _flat(_path[_path_i] - pos)
-	var flight := _flat(landing - pos)
+	var next := Terrain.flat(_path[_path_i] - pos)
+	var flight := Terrain.flat(landing - pos)
 	if _path[_path_i].y - pos.y > 0.45 and flight.length() < next.length() + 0.5 \
 			and flight.normalized().dot(next.normalized()) > 0.7:
 		return false
@@ -656,33 +560,25 @@ func _lands_below_route(pos: Vector3, landing: Vector3) -> bool:
 		length += pos.distance_to(_path[i]) if i == _path_i else _path[i].distance_to(_path[i - 1])
 		if length > ROUTE_AHEAD:
 			break
-	return landing.y < low - EDGE_DROP
+	return landing.y < low - Terrain.EDGE_DROP
 
 
 ## Whether running on from p, a spot just ahead, ends in a void or below the route. The second ray starts higher, to
 ## find the floor of a ramp or stairs leading up.
 func _runs_off(pos: Vector3, p: Vector3, hv: Vector3) -> bool:
-	if not _map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * EDGE_DROP).is_empty():
+	if not terrain.map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * Terrain.EDGE_DROP).is_empty():
 		return false
-	var landing: Vector3 = _trace_flight(p, hv).landing
-	return landing == Vector3.INF or (_map_ray(p + Vector3.UP * 1.6, p + Vector3.DOWN * EDGE_DROP).is_empty() \
+	var landing: Vector3 = terrain.trace_flight(p, hv).landing
+	return landing == Vector3.INF \
+			or (terrain.map_ray(p + Vector3.UP * 1.6, p + Vector3.DOWN * Terrain.EDGE_DROP).is_empty() \
 			and _lands_below_route(pos, landing))
 
 
 ## Whether a jump from here ends in a void, slides into one after landing, or comes down below the route.
 func _bad_hop(pos: Vector3) -> bool:
-	var v := _jump_velocity()
-	var landing: Vector3 = _trace_flight(pos, v).landing
-	return not _stops_safely(landing, v) or _lands_below_route(pos, landing)
-
-
-## Whether a flight that started at v comes down on safe floor (landing, from _trace_flight), and the bot can also stop
-## there or fall onto a safe one after that.
-func _stops_safely(landing: Vector3, v: Vector3) -> bool:
-	if landing == Vector3.INF:
-		return false
-	var hv := _flat(v)
-	return not _overshoots(landing + hv.normalized() * (hv.length_squared() / (2.0 * BRAKING) + hv.length() * 0.02), hv)
+	var v := terrain.jump_velocity()
+	var landing: Vector3 = terrain.trace_flight(pos, v).landing
+	return not terrain.stops_safely(landing, v) or _lands_below_route(pos, landing)
 
 
 # ---------------------------------------------------------------- Air control
@@ -709,26 +605,27 @@ func _check_flight(nav: Node, pos: Vector3) -> void:
 		_hold_pad_flight(nav, pos, v)
 	_air_vy = v.y
 	if not _rise.is_empty():
-		var on_line := Geometry3D.get_closest_point_to_segment(_flat(pos), _flat(_rise[0]), _flat(_rise[1]))
-		if _pad.is_empty() and _clock < _rise_end and pos.y >= _rise[0].y - 0.2 and _flat(pos).distance_to(on_line) < 1.0:
+		var here := Terrain.flat(pos)
+		var on_line := Geometry3D.get_closest_point_to_segment(here, Terrain.flat(_rise[0]), Terrain.flat(_rise[1]))
+		if _pad.is_empty() and _clock < _rise_end and pos.y >= _rise[0].y - 0.2 and here.distance_to(on_line) < 1.0:
 			_air_hold = false                 # Keep approaching the riser instead of steering back to takeoff.
 			return
 		_rise.clear()
 	if _clock < _air_t:
 		return
 	_air_t = _clock + 0.1
-	if _air_hold and _air_to != Vector3.INF and _air_spare(_air_to, pos, v) > -0.5:
+	if _air_hold and _air_to != Vector3.INF and terrain.air_spare(_air_to, pos, v) > -0.5:
 		return                                  # On course, or able to get back on it.
-	var flight := _trace_flight(pos, v)
+	var flight := terrain.trace_flight(pos, v)
 	if not _pad.is_empty() and _pad[0].distance_to(flight.landing) < 2.5:
 		# It bumped the floor overhead and is falling back onto the pad. Straight down would repeat that for ever:
 		# move to the pad's far side, where the next launch has the most room.
-		_air_to = _pad[0] + _flat(_pad[0] - _pad[1]).normalized()
+		_air_to = _pad[0] + Terrain.flat(_pad[0] - _pad[1]).normalized()
 		return
 	_pad.clear()
-	_air_hold = _air_hold or _risky(flight)
+	_air_hold = _air_hold or terrain.risky(flight)
 	if _air_hold:
-		_air_to = _landing(nav, pos, v, flight)
+		_air_to = terrain.best_landing(nav, pos, v, flight)
 
 
 ## A pad launch holds the pad's own landing, whatever is in the way of the flight as it stands: every launch
@@ -742,109 +639,15 @@ func _hold_pad_flight(nav: Node, pos: Vector3, v: Vector3) -> void:
 		return                                  # An explosion elsewhere; an earlier pad's landing stays the aim.
 	_pad = link
 	var end := _pad[1]
-	var there := pos + v * maxf(_fall_time(end.y, pos, v), 0.0)
+	var there := pos + v * maxf(terrain.fall_time(end.y, pos, v), 0.0)
 	there = nav.closest(Vector3(there.x, end.y, there.z))
 	_air_to = there if there.distance_to(end) < PAD_SPREAD else end
 	_air_hold = true
 
 
-## Velocity right after a jump from here.
-func _jump_velocity() -> Vector3:
-	return Vector3(player.velocity.x, player.jump_speed / U, player.velocity.z)
-
-
-## Follow a flight without steering by sweeping the body: "points" (the feet) every AIR_STEP, "bump" when
-## something overhead stops it, and the "landing", INF when it ends in a void or a hazard, or not within span
-## seconds.
-func _trace_flight(pos: Vector3, v: Vector3, span := AIR_SPAN) -> Dictionary:
-	var g: float = player.gravity / U
-	var at := Transform3D(player.global_basis, pos + Vector3.UP * 0.05)
-	var points := PackedVector3Array([at.origin])
-	var bump := false
-	var hit := KinematicCollision3D.new()
-	for i in ceili(span / AIR_STEP):
-		var motion := v * AIR_STEP + Vector3.DOWN * (0.5 * g * AIR_STEP * AIR_STEP)
-		v.y -= g * AIR_STEP
-		if player.test_move(at, motion, hit) and not hit.get_collider() is CharacterBody3D:
-			var normal := hit.get_normal()
-			motion = hit.get_travel()
-			if normal.y > 0.7:
-				at.origin += motion
-				return {"points": points, "bump": bump,
-						"landing": Vector3.INF if _in_hazard(at.origin) else at.origin}
-			bump = bump or normal.y < -0.1      # The edge of a slab touches with a slanted normal.
-			v = v.slide(normal)                 # Blocked by a wall or a ceiling: carry on along it.
-		at.origin += motion
-		if _in_hazard(at.origin):
-			break
-		points.append(at.origin)
-	return {"points": points, "bump": bump, "landing": Vector3.INF}
-
-
-## True when a flight ends in a void, crosses one, or comes down within 2.5 m of one.
-func _risky(flight: Dictionary) -> bool:
-	if flight.landing == Vector3.INF:
-		return true
-	for i in 8:
-		var a := TAU * i / 8.0
-		if _deadly_below(flight.landing + Vector3(cos(a), 0.0, sin(a)) * 2.5):
-			return true
-	for i in range(0, flight.points.size(), 2):
-		if _deadly_below(flight.points[i]):
-			return true
-	return false
-
-
-## Where a flight should come down: where it is heading when that is safe, else the navmesh point it can reach
-## with the most steering to spare. INF when there is none.
-func _landing(nav: Node, pos: Vector3, v: Vector3, flight: Dictionary) -> Vector3:
-	if flight.landing != Vector3.INF:
-		var on_mesh: Vector3 = nav.closest(flight.landing)     # Pulls a landing on the rim half a meter inside.
-		var near := on_mesh.distance_to(flight.landing) < 1.0 and _air_spare(on_mesh, pos, v) > 0.0
-		return on_mesh if near else flight.landing
-	var best := Vector3.INF
-	var most := AIR_SHORT
-	for i in range(0, flight.points.size(), 3):
-		var c: Vector3 = nav.closest(flight.points[i])
-		var t := _fall_time(c.y, pos, v)
-		if t < 0.0:
-			continue
-		var there := pos + v * t                               # Where the flight passes that floor's height ...
-		c = nav.closest(Vector3(there.x, c.y, there.z))        # ... and the floor nearest to that.
-		var spare := _air_spare(c, pos, v)
-		if spare > most:
-			most = spare
-			best = c
-	return best
-
-
-## Seconds until a flight comes down through height y; -1 when it never does.
-func _fall_time(y: float, pos: Vector3, v: Vector3) -> float:
-	var g: float = player.gravity / U
-	var room := v.y * v.y + 2.0 * g * (pos.y - y)
-	return (v.y + sqrt(room)) / g if room >= 0.0 else -1.0
-
-
-## How far (m) steering can still move the landing beyond what coming down at to takes; negative when to is
-## out of reach. PM_AirAccelerate adds speed along the pressed direction only up to run speed.
-func _air_spare(to: Vector3, pos: Vector3, v: Vector3) -> float:
-	var t := _fall_time(to.y, pos, v)
-	if t < 0.0:
-		return -INF
-	var miss := _flat(to - pos - v * t)
-	var top: float = player.run_speed() / U
-	var accel: float = player.air_accel * top
-	var gaining := clampf((top - v.dot(miss.normalized())) / accel, 0.0, t)
-	return accel * gaining * (t - gaining * 0.5) * 0.9 - miss.length()
-
-
-func _flat(v: Vector3) -> Vector3:
-	return Vector3(v.x, 0.0, v.z)
-
-
 ## Direction to look and count as travel during a held flight.
 func _air_heading(pos: Vector3) -> Vector3:
-	return _flat(_air_to - pos if _air_to != Vector3.INF else player.velocity).normalized()
+	return Terrain.flat(_air_to - pos if _air_to != Vector3.INF else player.velocity).normalized()
 
 
 ## Press toward the difference between the wanted landing and the predicted one (BotAirControl, be_ai_move.c).
@@ -857,11 +660,12 @@ func _steer_flight(pos: Vector3) -> void:
 	if _air_to == Vector3.INF:
 		return
 	var v := player.velocity
-	if not _pad.is_empty() and v.y > 0.0 and pos.y < _air_to.y and _trace_flight(pos, v, v.y * U / player.gravity).bump:
-		_steer(_flat(pos - _air_to).normalized())
+	if not _pad.is_empty() and v.y > 0.0 and pos.y < _air_to.y \
+			and terrain.trace_flight(pos, v, v.y * U / player.gravity).bump:
+		_steer(Terrain.flat(pos - _air_to).normalized())
 		return
-	var t := maxf(_fall_time(_air_to.y, pos, v), 0.0)
-	var miss := _flat(_air_to - pos - v * t)
+	var t := maxf(terrain.fall_time(_air_to.y, pos, v), 0.0)
+	var miss := Terrain.flat(_air_to - pos - v * t)
 	if miss.length() > AIR_SLACK:
 		_steer(miss.normalized())
 
@@ -876,17 +680,17 @@ func _steer(dir: Vector3) -> void:
 ## flight comes down over there. Returns false when the bot gives up: knocked off the line, too slow at the
 ## edge or out of time; the edge guard then stops it and the path leads back to the start.
 func _run_gap(nav: Node, pos: Vector3) -> bool:
-	var dir := _flat(_gap[1] - pos).normalized()
-	var on_line := dir.dot(_flat(_gap[1] - _gap[0]).normalized()) > 0.9 and _clock < _gap_end
-	var at_edge := _deadly_below(pos + dir * 0.25)
+	var dir := Terrain.flat(_gap[1] - pos).normalized()
+	var on_line := dir.dot(Terrain.flat(_gap[1] - _gap[0]).normalized()) > 0.9 and _clock < _gap_end
+	var at_edge := terrain.deadly_below(pos + dir * 0.25)
 	if on_line and not at_edge:
 		_steer(dir)
 		player.bot_cmd.jump = false
 		return true
 	var jump := false
 	if on_line and player.is_on_floor():
-		var v := _jump_velocity()
-		var to := _landing(nav, pos, v, _trace_flight(pos, v))
+		var v := terrain.jump_velocity()
+		var to := terrain.best_landing(nav, pos, v, terrain.trace_flight(pos, v))
 		jump = to != Vector3.INF and to.distance_to(_gap[1]) < to.distance_to(_gap[0])
 	_gap.clear()
 	_repath = 0.0

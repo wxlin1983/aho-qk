@@ -129,11 +129,11 @@ func _too_fast_for_the_ledge(game: Node) -> void:
 	brain.set_physics_process(false)
 	await physics_frame
 	var edge := Vector3(4.9, 0.0, 3.4)
-	check("mooring: running off the deck counts as deadly", brain._overshoots(edge, Vector3(0, 0, -10)), "")
-	check("mooring: stepping off the deck does not", not brain._overshoots(edge, Vector3(0, 0, -4)), "")
+	check("mooring: running off the deck counts as deadly", brain.terrain.overshoots(edge, Vector3(0, 0, -10)), "")
+	check("mooring: stepping off the deck does not", not brain.terrain.overshoots(edge, Vector3(0, 0, -4)), "")
 	var hop := Vector3(0, bot.jump_speed / 32.0, -10)
-	check("mooring: no hop that ends on the rim", not brain._stops_safely(brain._trace_flight(Vector3(4.9, 0.0, 10.4), hop).landing, hop), "")
-	check("mooring: a hop with room to stop is fine", brain._stops_safely(brain._trace_flight(Vector3(4.9, 0.0, 14.0), hop).landing, hop), "")
+	check("mooring: no hop that ends on the rim", not brain.terrain.stops_safely(brain.terrain.trace_flight(Vector3(4.9, 0.0, 10.4), hop).landing, hop), "")
+	check("mooring: a hop with room to stop is fine", brain.terrain.stops_safely(brain.terrain.trace_flight(Vector3(4.9, 0.0, 14.0), hop).landing, hop), "")
 	# The path to the plasma gun drops off the deck: its next waypoint lies right below the edge.
 	brain.set_physics_process(true)
 	brain.forced_goal = Vector3(4.0, -4.0, 2.0)
@@ -210,6 +210,6 @@ func _route(game: Node, map_id: String, test: Array, heading: float) -> void:
 			break
 	check("%s: %s heading=%.1f" % [map_id, test[0], heading], reached,
 			"seconds=%.2f final=%s" % [float(ticks) / Engine.physics_ticks_per_second, bot.global_position])
-	check("%s: excessive rise is rejected" % map_id, not brain._solid_ascent(from, goal + Vector3.UP * 4.0), "height guard")
+	check("%s: excessive rise is rejected" % map_id, not brain.terrain.solid_ascent(from, goal + Vector3.UP * 4.0), "height guard")
 	if map_id == "mooring":
-		check("%s: gap keeps normal flight handling" % test[0], not brain._solid_ascent(from, goal), "no solid ascent bypass")
+		check("%s: gap keeps normal flight handling" % test[0], not brain.terrain.solid_ascent(from, goal), "no solid ascent bypass")
