@@ -438,10 +438,10 @@ func _probe_drop(p: Vector3, out: Vector3) -> Vector3:
 	var land := _drop_landing(p, q)
 	if land == Vector3.INF:
 		return land
-	var gap := _room_past(p, out)
-	if gap == Vector3.INF:
+	var spot := _room_past(p, out)
+	if spot == Vector3.INF:
 		return Vector3.INF
-	var there := _drop_landing(p, gap + Vector3.UP * 0.6)
+	var there := _drop_landing(p, spot + Vector3.UP * 0.6)
 	return there if there != Vector3.INF else land
 
 

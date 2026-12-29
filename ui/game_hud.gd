@@ -273,7 +273,7 @@ func _draw_weapon_bar(cx: float, h: float) -> void:
 	var gap := 4.0
 	var x0 := cx - (SLOT.x * n + gap * (n - 1)) * 0.5
 	var y0 := h - 18.0 - SLOT.y
-	var showing: int = weapons._switching_to if weapons._switching_to >= 0 else weapons.current
+	var showing: int = weapons.selected_weapon()
 	for i in n:
 		var r := Rect2(Vector2(x0 + i * (SLOT.x + gap), y0), SLOT)
 		var owned: bool = weapons.owned[i]
@@ -385,7 +385,7 @@ func _help_lines(width: float) -> Array[String]:
 		"",
 		Lang.t("Now: %s · Auto-hop %s · Self-damage %s · Top speed %d ups") % [
 			"CPM" if player.cpm else "VQ3", Lang.t("on") if player.auto_bhop else Lang.t("off"),
-			Lang.t("on") if player.self_damage or player.online_game() else Lang.t("off"), roundi(player._top_speed)],
+			Lang.t("on") if player.self_damage or player.online_game() else Lang.t("off"), roundi(player.top_speed)],
 	])
 	return lines
 

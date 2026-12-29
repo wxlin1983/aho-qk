@@ -165,9 +165,9 @@ func _process(delta: float) -> void:
 ## Beam and trails, once the gun is in its place for this frame.
 func _draw_lines() -> void:
 	for t in _trails:
-		Fx.trail(weapons._world(), muzzle(), t[0], t[1], 0.02, 0.6, _layers if _layers else 1)
+		Fx.trail(weapons.world_root(), muzzle(), t[0], t[1], 0.02, 0.6, _layers if _layers else 1)
 		if _layers:
-			Fx.trail(weapons._world(), _hand(), t[0], t[1], 0.02, 0.6, _body_layer())
+			Fx.trail(weapons.world_root(), _hand(), t[0], t[1], 0.02, 0.6, _body_layer())
 	_trails.clear()
 	if _beam_time > 0.0:
 		var eye := _eye()
@@ -204,7 +204,7 @@ static func _view_pose(model: Node3D) -> Transform3D:
 	var muzzle_at := WeaponModels.muzzle_of(model)
 	var rear := 0.0
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		rear = maxf(rear, (WeaponModels._xform_to(model, mi) * mi.get_aabb()).end.z)
+		rear = maxf(rear, (WeaponModels.xform_to(model, mi) * mi.get_aabb()).end.z)
 	var depth := minf(-VIEW_MUZZLE.z, (rear - muzzle_at.z) * VIEW_SCALE + VIEW_REAR)
 	var at := VIEW_MUZZLE * (depth / -VIEW_MUZZLE.z)
 	var b := Basis(Vector3.UP, deg_to_rad(VIEW_YAW)).scaled(Vector3.ONE * VIEW_SCALE)

@@ -156,7 +156,6 @@ func _run() -> void:
 	await frames(2.3)
 	var alive := main.get_child_count() > before
 	await frames(0.5)
-	var gone := main.get_child_count() <= before + 1   # Explosion visuals may still remain.
 	var still_grenade := false
 	for c in main.get_children():
 		if c.get_script() == preload("res://weapons/projectile.gd"):

@@ -53,7 +53,6 @@ func _run():
 		await _deathmatch(id)
 	for scene in ["res://maps/training.tscn", "res://maps/gunrange.tscn"] if maps.is_empty() else []:
 		var m = load(scene).instantiate(); root.add_child(m)
-		var p = m.get_node("Player")
 		for i in 20: await physics_frame
 		await measure(scene.get_file() + " (full)")
 		root.remove_child(m); m.free()

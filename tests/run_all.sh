@@ -30,7 +30,7 @@ run_test() {
         failed=1
     fi
 }
-(( $# )) || set -- bake_workflow layout map_source movement stair weapons beam damage practice items powerup session spawn sound interp settings lang log map edge bot bot_air bot_routes trigger character menu pad net lan_split
+(( $# )) || set -- warnings bake_workflow layout map_source movement stair weapons beam damage practice items powerup session spawn sound interp settings lang log map edge bot bot_air bot_routes trigger character menu pad net lan_split
 # Simulated time instead of real time for tests that only walk around.
 declare -A FIXED=([stair]="--fixed-fps 120" [bot_air]="--fixed-fps 120" [bot_routes]="--fixed-fps 120")
 for test_name in "$@"; do

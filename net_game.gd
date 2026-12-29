@@ -54,8 +54,8 @@ const MAX_DAMAGE_REPORT := 200.0   # Maximum damage accepted per report as a bas
 ## a lethal hazard (g_trigger.c trigger_hurt).
 const ENV_DAMAGE := {"falling": 10.0, "lava": 30.0, "hurt": 0.0}
 const ENV_NAMES := {"falling": "fall", "lava": "lava", "hurt": "hazard", "telefrag": "telefrag"}
-## Victim's death screen line for deaths without another player (CG_Obituary messages, in Chinese).
 const VERSION_MESSAGE := "The server runs another version of the game; update both to the same one"
+## Victim's death screen line for deaths without another player (CG_Obituary messages).
 const DEATH_TEXT := {"falling": "You fell to your death", "lava": "You fell into the lava", "hurt": "You were in the wrong place"}
 const CONNECT_TIMEOUT_MS := 5000   # LAN timeout after five seconds; ENet's default is much longer.
 ## A peer of another version can connect without either side understanding the other, and would wait forever.
@@ -105,7 +105,7 @@ var cpm := false
 var protocol := LanDiscovery.PROTOCOL
 var welcome_timeout := 8.0         # Client: seconds to wait for the server's map.
 var _welcome_by := INF             # Client deadline for _welcome.
-var _join_target := {}
+var join_target := {}
 var _leaving := false
 var _register_by := {}             # Server: peer -> deadline for _register.
 
@@ -269,7 +269,7 @@ func host(port := DEFAULT_PORT, as_player := true, player_name := "", rules := {
 func join(address: String, port := DEFAULT_PORT, player_name := "", rules := {}) -> Error:
 	local_name = player_name
 	_configure_split(rules)
-	_join_target = {"ip": address, "port": port}
+	join_target = {"ip": address, "port": port}
 	if DisplayServer.get_name() != "headless":
 		var progress := ConnectionStatus.new()
 		progress.game = self
@@ -308,7 +308,7 @@ func leave() -> void:
 func cancel_join() -> void:
 	if _leaving:
 		return
-	get_tree().set_meta("menu_join_retry", _join_target.duplicate())
+	get_tree().set_meta("menu_join_retry", join_target.duplicate())
 	leave()
 
 
@@ -455,8 +455,8 @@ func _back_to_menu(message: String) -> void:
 		return
 	_leaving = true
 	_welcome_by = INF
-	if not _join_target.is_empty() and get_local_player() == null:
-		get_tree().set_meta("menu_join_retry", _join_target.duplicate())
+	if not join_target.is_empty() and get_local_player() == null:
+		get_tree().set_meta("menu_join_retry", join_target.duplicate())
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -763,6 +763,8 @@ func _damage(victim: int, amount: float, dir: Vector3, weapon: String, attacker_
 		splash := false) -> void:
 	if not multiplayer.is_server() or not roster.has(victim):
 		return
+	if not is_finite(amount) or not dir.is_finite():
+		return                               # NaN passes every clamp, and health that is NaN never reaches zero.
 	var from := sender()
 	var attacker := from
 	if attacker_id != 0 and ((from == 1 and is_server_local(attacker_id)) or owned_sender(attacker_id) != 0):

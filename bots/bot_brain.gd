@@ -593,8 +593,7 @@ func _edge_guard(pos: Vector3) -> void:
 	# No hops next to a void: airborne bots can hardly turn or brake, and hopping bots cut the corner round the
 	# end of dock2's chasm (round-3 map_stats). A dodging hop covers 7 m, so further away look where it would
 	# come down. Jumping free when stuck still works.
-	if cmd.jump and _rise.is_empty() and _stuck <= 0.7 and (_void_near(pos) or not _ends_safely(pos, _jump_velocity()) \
-			or _lands_below_route(pos, _trace_flight(pos, _jump_velocity()).landing)):
+	if cmd.jump and _rise.is_empty() and _stuck <= 0.7 and (_void_near(pos) or _bad_hop(pos)):
 		cmd.jump = false
 	var fwd: Vector3 = -player.head.global_basis.z
 	var right: Vector3 = player.head.global_basis.x
@@ -623,8 +622,7 @@ func _edge_guard(pos: Vector3) -> void:
 		var to_wp := Vector3(wp.x - pos.x, 0.0, wp.z - pos.z)
 		wp_near = to_wp.length() < hv.length() * 0.25 + 0.5 and to_wp.normalized().dot(hv.normalized()) > 0.9 \
 				and wp.y > pos.y - EDGE_DROP and not _deadly_below(wp)
-	if hv.length() > 2.0 and not wp_near and (_deadly_ahead(pos, pos + hv * 0.25) or _overshoots(pos + hv * 0.25, hv) \
-			or _runs_below_route(pos, pos + hv * 0.25, hv)):
+	if hv.length() > 2.0 and not wp_near and (_deadly_ahead(pos, pos + hv * 0.25) or _runs_off(pos, pos + hv * 0.25, hv)):
 		var back := -hv.normalized()                # Brake: press against the velocity.
 		cmd.forward = signf(fwd.dot(back)) if absf(fwd.dot(back)) > 0.38 else 0.0
 		cmd.side = signf(right.dot(back)) if absf(right.dot(back)) > 0.38 else 0.0
@@ -661,15 +659,26 @@ func _lands_below_route(pos: Vector3, landing: Vector3) -> bool:
 	return landing.y < low - EDGE_DROP
 
 
-## The same for running on from p, a spot just ahead.
-func _runs_below_route(pos: Vector3, p: Vector3, hv: Vector3) -> bool:
-	return _map_ray(Vector3(p.x, pos.y + 1.6, p.z), Vector3(p.x, pos.y - EDGE_DROP, p.z)).is_empty() \
-			and _lands_below_route(pos, _trace_flight(p, hv).landing)
+## Whether running on from p, a spot just ahead, ends in a void or below the route. The second ray starts higher, to
+## find the floor of a ramp or stairs leading up.
+func _runs_off(pos: Vector3, p: Vector3, hv: Vector3) -> bool:
+	if not _map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * EDGE_DROP).is_empty():
+		return false
+	var landing: Vector3 = _trace_flight(p, hv).landing
+	return landing == Vector3.INF or (_map_ray(p + Vector3.UP * 1.6, p + Vector3.DOWN * EDGE_DROP).is_empty() \
+			and _lands_below_route(pos, landing))
 
 
-## Whether a flight comes down on safe floor, and the bot can also stop there or fall onto a safe one after that.
-func _ends_safely(pos: Vector3, v: Vector3) -> bool:
+## Whether a jump from here ends in a void, slides into one after landing, or comes down below the route.
+func _bad_hop(pos: Vector3) -> bool:
+	var v := _jump_velocity()
 	var landing: Vector3 = _trace_flight(pos, v).landing
+	return not _stops_safely(landing, v) or _lands_below_route(pos, landing)
+
+
+## Whether a flight that started at v comes down on safe floor (landing, from _trace_flight), and the bot can also stop
+## there or fall onto a safe one after that.
+func _stops_safely(landing: Vector3, v: Vector3) -> bool:
 	if landing == Vector3.INF:
 		return false
 	var hv := _flat(v)

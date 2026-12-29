@@ -98,7 +98,7 @@ var _step_left := 0.0                 # Seconds of smoothing left.
 var _view_y := STAND_EYE              # Eye height above the feet at this and the previous physics step.
 var _view_y_prev := STAND_EYE
 var _spawn: Transform3D
-var _top_speed := 0.0
+var top_speed := 0.0
 var _ground_frames := 0
 var _last_yaw := 0.0
 var _knockback_time := 0.0            # PMF_TIME_KNOCKBACK temporarily suppresses ground friction.
@@ -158,7 +158,7 @@ func _ready() -> void:
 	_spawn = global_transform
 	_box = BoxShape3D.new()
 	shape_node.shape = _box
-	_set_height(STAND_HEIGHT)
+	set_height(STAND_HEIGHT)
 	# Match Quake's floor classification.
 	floor_max_angle = acos(MIN_WALK_NORMAL)
 	floor_snap_length = step_size / U     # Snap to the ground while descending steps.
@@ -368,8 +368,8 @@ func _process(delta: float) -> void:
 
 
 ## Expose the shared visibility query for input diagnostics and tests.
-func _enemy_under_crosshair() -> bool:
-	return _look_control._enemy_under_crosshair()
+func enemy_under_crosshair() -> bool:
+	return _look_control.enemy_under_crosshair()
 
 
 ## Reapply FOV and display settings after changes.
@@ -443,7 +443,7 @@ func respawn() -> void:
 	head.rotation = Vector3(0, spawn_yaw, 0)
 	camera.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
-	_top_speed = 0.0
+	top_speed = 0.0
 	health = max_health
 	armor = 0.0
 	if online_game() == null:
@@ -792,13 +792,13 @@ func _update_crouch() -> void:
 	var want := input_crouch()
 	if want and not crouching:
 		crouching = true
-		_set_height(CROUCH_HEIGHT)
+		set_height(CROUCH_HEIGHT)
 	elif not want and crouching and _can_stand():
 		crouching = false
-		_set_height(STAND_HEIGHT)
+		set_height(STAND_HEIGHT)
 
 
-func _set_height(h: float) -> void:
+func set_height(h: float) -> void:
 	# Keep feet fixed at the origin and grow height upward.
 	_box.size = Vector3(PLAYER_WIDTH, h, PLAYER_WIDTH)
 	shape_node.position = Vector3(0.0, h * 0.5, 0.0)
@@ -888,7 +888,11 @@ func hazard_damage(weapon: String, amount: float) -> void:
 
 ## Offline environment damage (falling, lava) once the F4 switch allows it.
 func _env_hit(weapon: String, amount: float) -> void:
-	var taken := ItemDefs.env_damage(weapon, amount, armor, has_powerup("battlesuit"))
+	_lose(ItemDefs.env_damage(weapon, amount, armor, has_powerup("battlesuit")))
+
+
+## Offline: subtract [health, armor], the result of ItemDefs.env_damage or weapon_damage; empty means no damage at all.
+func _lose(taken: Array) -> void:
 	if taken.is_empty():
 		return
 	armor -= taken[1]
@@ -946,7 +950,7 @@ func _update_hud() -> void:
 	if is_bot:
 		return
 	var ups := Vector2(velocity.x, velocity.z).length() * U
-	_top_speed = maxf(_top_speed, ups)
+	top_speed = maxf(top_speed, ups)
 	speed_label.text = "%d ups" % roundi(ups)
 
 
@@ -976,16 +980,7 @@ func take_damage(amount: float, attacker: Node, dir: Vector3, weapon := "", spla
 	apply_knockback(amount, dir)
 	if attacker == self and not self_damage:     # F4 switch off: offline practice ignores self-damage.
 		return
-	var taken := ItemDefs.weapon_damage(amount, armor, weapon, splash, has_powerup("battlesuit"), attacker == self)
-	if taken.is_empty():
-		return
-	armor -= taken[1]
-	health -= taken[0]
-	if health <= 0.0:
-		Sfx.play("death")
-		respawn()
-	else:
-		play_pain()
+	_lose(ItemDefs.weapon_damage(amount, armor, weapon, splash, has_powerup("battlesuit"), attacker == self))
 
 
 ## Compute landing damage from the previous vertical velocity in ups; downward is negative.
@@ -1099,8 +1094,8 @@ func apply_knockback(amount: float, dir: Vector3) -> void:
 ## Return the connected net_game, or null offline.
 func online_game() -> Node:
 	var net := get_node_or_null("Net")
-	if net and net._game and net._game.is_online():
-		return net._game
+	if net and net.net_game and net.net_game.is_online():
+		return net.net_game
 	return null
 
 
@@ -1133,13 +1128,13 @@ func respawn_at(pos: Vector3, yaw: float) -> void:
 		respawn()
 		if crouching and _can_stand():
 			crouching = false
-			_set_height(STAND_HEIGHT)
+			set_height(STAND_HEIGHT)
 	else:
 		global_position = pos
 		head.rotation.y = yaw
 		camera.rotation = Vector3.ZERO
 		crouching = false
-		_set_height(STAND_HEIGHT)
+		set_height(STAND_HEIGHT)
 		_reset_view()
 		reset_physics_interpolation()
 	$Net.set_dead(false)

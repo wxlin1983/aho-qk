@@ -17,7 +17,6 @@ r 17.5..R_WALL, 262..292 degrees, open from 1F to the 4F deck, with offset floor
 import math
 
 import areas as A
-import clips
 
 F1, F2, F3, F4 = 0.0, 4.0, 8.0, 12.0
 FLOORS = [F1, F2, F3, F4]

@@ -118,6 +118,7 @@ tools/map_thumbs.gd       選單地圖縮圖
 tools/menu_background.gd  主選單背景的底圖
 tools/level_metrics.gd    用真實移動物理量跳躍、缺口、墜落傷害與火箭跳
 tools/map_perch.gd        頂面偵測：用真的玩家試跳，找只有火箭跳到得了、又沒有用擋牆封住的頂面
+tools/test_bodies.gd      上面幾個工具共用的一批測試玩家：真的玩家物理，沒有武器、HUD 和聲音
 tools/map_wedge.gd        夾縫偵測：把真的玩家丟到斜面附近，找走不出來或懸在半空的地方
 tools/map_clip.gd         穿模偵測：玩家站得到的地方，眼睛會不會跑進沒有碰撞的模型
 tools/map_leaks.gd        漏縫偵測：靠近牆時會看到外面的縫

@@ -203,8 +203,8 @@ func _focus_for_pad() -> void:
 		return
 	if get_viewport().gui_get_focus_owner():
 		return
-	var first: Control
-	var selected: Control
+	var first: Control = null
+	var selected: Control = null
 	for control: Control in _page.find_children("*", "Control", true, false):
 		if not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
 			continue

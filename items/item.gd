@@ -186,3 +186,8 @@ func _build_base() -> void:
 	ring.material_override = glow
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_base.add_child(ring)
+
+
+## Whether this player has asked the server for the item and not heard back.
+func awaiting_reply() -> bool:
+	return _pending > 0.0

@@ -308,7 +308,7 @@ func _give(idx: int, id := 0) -> void:
 func _item_state(idx: int, available: bool) -> void:
 	var item := item_at(idx)
 	if item:
-		var mine: bool = item._pending > 0.0    # A pending request is a reply to this player, not a respawn; suppress respawn audio.
+		var mine: bool = item.awaiting_reply()    # A pending request is a reply to this player, not a respawn; suppress respawn audio.
 		item.confirm()
 		item.set_available(available, not mine)
 

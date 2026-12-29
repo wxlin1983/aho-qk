@@ -8,7 +8,7 @@ extends SceneTree
 ## Small low tops (crates, machines) are printed as "small" and do not fail.
 ## Not covered: tops narrower than a player (no navmesh), jumps off a pad, and more than one rocket in a flight.
 
-const PLAYER := preload("res://player/player.tscn")
+const TestBodies := preload("res://tools/test_bodies.gd")
 const BotNav := preload("res://bots/bot_nav.gd")
 const Exceptions := preload("res://tools/map_exceptions.gd")
 const BATCH := 150
@@ -53,16 +53,7 @@ func _scan(info: Dictionary) -> int:
 	_verts = _nav.navmesh.get_vertices()
 	var floors: Array[Vector3] = []
 	var pieces: Array[Dictionary] = _pieces(floors)
-	var players: Array[CharacterBody3D] = []
-	for i in BATCH:
-		var p: CharacterBody3D = PLAYER.instantiate()
-		m.add_child(p)
-		p.collision_layer = 0
-		p.set_process(false)
-		for c in p.get_children():         # Weapons, HUD and sounds only cost time here.
-			if not c is CollisionShape3D and c.name != "Head":
-				c.process_mode = Node.PROCESS_MODE_DISABLED
-		players.append(p)
+	var players := TestBodies.make(m, BATCH)
 	for round in 3:                        # Stepping off a floor above and ordinary jumps, also from one top to the next.
 		if await _launch(players, pieces, floors, DROP) + await _launch(players, pieces, floors, JUMP) == 0:
 			break

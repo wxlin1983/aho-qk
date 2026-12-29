@@ -37,10 +37,10 @@ static func muzzle_of(model: Node3D) -> Vector3:
 
 
 static func _local_to(model: Node3D, n: Node3D) -> Vector3:
-	return _xform_to(model, n).origin
+	return xform_to(model, n).origin
 
 
-static func _xform_to(model: Node3D, n: Node3D) -> Transform3D:
+static func xform_to(model: Node3D, n: Node3D) -> Transform3D:
 	var t := Transform3D.IDENTITY
 	var cur: Node = n
 	while cur != model and cur is Node3D:
@@ -54,7 +54,7 @@ static func bounds_of(model: Node3D) -> AABB:
 	var box := AABB()
 	var first := true
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var b := _xform_to(model, mi) * mi.get_aabb()
+		var b := xform_to(model, mi) * mi.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
 	return box

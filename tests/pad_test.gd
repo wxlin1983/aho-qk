@@ -38,7 +38,7 @@ func _run() -> void:
 	var old_speed := Settings.pad_speed
 	Settings.aim_assist = true
 	Settings.pad_speed = 200.0
-	await _unit()
+	_unit()
 	await _single()
 	await _split()
 	Settings.aim_assist = old_assist                # No disk writes; restore in-memory settings after the test.
@@ -143,10 +143,10 @@ func _single() -> void:
 	p.head.rotation.y = atan2(-to.x, -to.z)
 	p.camera.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
 	await frames(2)
-	check("Aim assist over dummy", p._enemy_under_crosshair(), "")
+	check("Aim assist over dummy", p.enemy_under_crosshair(), "")
 	p.head.rotation.y += PI * 0.5
 	await frames(2)
-	check("Aim assist ends when looking away", not p._enemy_under_crosshair(), "")
+	check("Aim assist ends when looking away", not p.enemy_under_crosshair(), "")
 	scene.queue_free()
 	await frames(3)
 

@@ -156,10 +156,10 @@ func _input(event: InputEvent) -> void:
 			var focused := get_viewport().gui_get_focus_owner()
 			if focused and _grid.is_ancestor_of(focused) and focused.has_meta("binding_action"):
 				get_viewport().set_input_as_handled()
-				var action: String = focused.get_meta("binding_action")
-				Settings.pad_unbind(action, int(focused.get_meta("binding_slot")))
+				var focused_action: String = focused.get_meta("binding_action")
+				Settings.pad_unbind(focused_action, int(focused.get_meta("binding_slot")))
 				_commit()
-				_msg.text = Lang.t("Cleared the selected binding of \"%s\"") % Settings.pad_action_label(action)
+				_msg.text = Lang.t("Cleared the selected binding of \"%s\"") % Settings.pad_action_label(focused_action)
 			return
 		if (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) \
 				or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B):

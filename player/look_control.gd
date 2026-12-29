@@ -32,7 +32,7 @@ func update(delta: float) -> void:
 ## Return a smoothly changing turn multiplier to avoid sudden stalls.
 func _aim_assist(delta: float) -> float:
 	var target := 1.0
-	if Settings.aim_assist and _enemy_under_crosshair():
+	if Settings.aim_assist and enemy_under_crosshair():
 		target = AIM_ASSIST_SLOW
 	_assist = lerpf(_assist, target, 1.0 - exp(-delta / 0.06))
 	return _assist
@@ -44,7 +44,7 @@ const AIM_ASSIST_RANGE := 45.0        # Maximum assistance range in meters.
 
 
 ## Find visible enemies near the crosshair, including players, bots, and practice dummies.
-func _enemy_under_crosshair() -> bool:
+func enemy_under_crosshair() -> bool:
 	var eye: Vector3 = player.camera.global_position
 	var fwd: Vector3 = -player.camera.global_basis.z
 	var best: Node3D = null

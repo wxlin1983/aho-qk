@@ -5,7 +5,7 @@ extends SceneTree
 ## Sink the foot of the collision shape below the floor, as mapkit.py stairs(ramp=True) does. Accepted ones:
 ## tools/map_exceptions.json.
 
-const PLAYER := preload("res://player/player.tscn")
+const TestBodies := preload("res://tools/test_bodies.gd")
 const Exceptions := preload("res://tools/map_exceptions.gd")
 const STEP := 0.5
 const BATCH := 150
@@ -38,16 +38,7 @@ func _scan(info: Dictionary) -> int:
 	for p in get_nodes_in_group("local_player"):      # Practice levels bring their own player, who would walk along.
 		p.process_mode = Node.PROCESS_MODE_DISABLED
 	var starts := _starts(m.get_world_3d().direct_space_state)     # [position, direction, slope, run-up]
-	var players: Array[CharacterBody3D] = []
-	for i in mini(BATCH, starts.size()):
-		var p: CharacterBody3D = PLAYER.instantiate()
-		m.add_child(p)
-		p.collision_layer = 0
-		p.set_process(false)
-		for c in p.get_children():                    # Weapons, HUD and sounds only cost time here.
-			if not c is CollisionShape3D and c.name != "Head":
-				c.process_mode = Node.PROCESS_MODE_DISABLED
-		players.append(p)
+	var players := TestBodies.make(m, mini(BATCH, starts.size()))
 	var places: Array[Dictionary] = []                # {at, spots, who}
 	for from in range(0, starts.size(), BATCH):
 		var n := mini(BATCH, starts.size() - from)

@@ -161,6 +161,9 @@ func _scored(brains: Array) -> int:
 
 func _bot_and_death() -> void:
 	var id: int = game.bots.add_bot(3)
+	game._damage(id, NAN, Vector3.UP, "falling")
+	game._damage(id, 5.0, Vector3(NAN, 0, 0), "falling")
+	check("Damage that is not a number is ignored", is_finite(game.roster[id].health), "health=%s" % game.roster[id].health)
 	while not game.bots.nav.baked:
 		await physics_frame
 	var bot: Node = game.player_node(id)
@@ -194,10 +197,10 @@ func _bot_and_death() -> void:
 			"candidates=%d steps=%d" % [queued, steps])
 	check("Both bots get a goal", brain._goal_item != null and second._goal_item != null)
 	brain._choose_goal(game, game.bots.nav)
-	bot.get_node("Net")._game = null       # As between leaving a match and the menu.
+	bot.get_node("Net").net_game = null       # As between leaving a match and the menu.
 	await frames(3)
 	check("A waiting decision is dropped when the match ends", brain.is_scoring() and game.bots.nav._scoring.is_empty())
-	bot.get_node("Net")._game = game
+	bot.get_node("Net").net_game = game
 	brain._candidates.clear()
 
 	SfxLog.record = true

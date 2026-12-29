@@ -8,7 +8,7 @@ extends SceneTree
 ## are sampled every FINE meters, but only where something keeps a body from sliding down.
 ## Players here do not collide with each other, so a batch shares one map.
 
-const PLAYER := preload("res://player/player.tscn")
+const TestBodies := preload("res://tools/test_bodies.gd")
 const Exceptions := preload("res://tools/map_exceptions.gd")
 const TILTED := 0.87                       # Normals below this (over 30 degrees) are tested; 0.7 is the walkable limit.
 const BATCH := 150
@@ -47,16 +47,7 @@ func _scan(info: Dictionary) -> int:
 		await physics_frame
 	var starts := _starts(m.get_world_3d().direct_space_state)
 	print("%s: %d drops" % [info.id, starts.size()])
-	var players: Array[CharacterBody3D] = []
-	for i in mini(BATCH, starts.size()):
-		var p: CharacterBody3D = PLAYER.instantiate()
-		m.add_child(p)
-		p.collision_layer = 0
-		p.set_process(false)
-		for c in p.get_children():         # Weapons, HUD and sounds only cost time here.
-			if not c is CollisionShape3D and c.name != "Head":
-				c.process_mode = Node.PROCESS_MODE_DISABLED
-		players.append(p)
+	var players := TestBodies.make(m, mini(BATCH, starts.size()))
 	# Where does everybody come to rest? Neighbors that slide to the same spot count once.
 	var rest := {}
 	var hangs: Array[Vector3] = []

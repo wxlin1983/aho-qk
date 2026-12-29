@@ -59,8 +59,6 @@ func _run() -> void:
 
 	# Head is immediate, body interpolated, remote players/map objects not interpolated.
 	# Headless mode cannot inspect rendered interpolation, so check configuration here.
-	var ON := Node.PHYSICS_INTERPOLATION_MODE_ON
-	var OFF := Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var item: Node = main.get_node("Items").get_child(0)
 	check("Interpolation: body on, Head/items/map off",
 			p.is_physics_interpolated() and not p.head.is_physics_interpolated()

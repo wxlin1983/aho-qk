@@ -207,9 +207,14 @@ func total_accuracy() -> Array:
 	return [shots, hits]
 
 
+## The weapon in hand, or while switching the one coming up.
+func selected_weapon() -> int:
+	return _switching_to if _switching_to >= 0 else current
+
+
 ## Attach effects/projectiles to the map offline or the game root online,
 ## never under Players, which MultiplayerSpawner reserves for player nodes.
-func _world() -> Node:
+func world_root() -> Node:
 	var parent := player.get_parent()
 	return parent.get_parent() if parent.name == "Players" else parent
 
@@ -218,7 +223,7 @@ func _world() -> Node:
 func _warmup() -> void:
 	Sfx.preload_all()
 	var at := camera.global_position - camera.global_basis.z * 1.0
-	var node := Fx.warmup(_world(), at)
+	var node := Fx.warmup(world_root(), at)
 	for i in 4:
 		await get_tree().process_frame
 	node.queue_free()
@@ -247,7 +252,7 @@ func select(index: int) -> void:
 ## The server refused a weapon change, usually because the request arrived late. Go back to the weapon it still
 ## has selected and change again, unless the player has already moved on to another weapon.
 func weapon_denied(weapon: int, selected: int, server_ammo: int) -> void:
-	if weapon != (_switching_to if _switching_to >= 0 else current):
+	if weapon != selected_weapon():
 		return
 	ammo[weapon] = server_ammo         # Zero when the server says it is not owned, so this cannot repeat forever.
 	current = selected
@@ -260,7 +265,7 @@ func weapon_denied(weapon: int, selected: int, server_ammo: int) -> void:
 ## Gamepad RB/LB cycles forward/backward, skipping unowned or empty weapons.
 func cycle(dir: int) -> void:
 	var n := WeaponDefs.LIST.size()
-	var from := _want if _want >= 0 else (_switching_to if _switching_to >= 0 else current)
+	var from := _want if _want >= 0 else selected_weapon()
 	for k in range(1, n):
 		var i := posmod(from + dir * k, n)
 		if owned[i] and has_ammo(i):
@@ -399,7 +404,7 @@ func _fire_melee(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> bool:
 	if hit.is_empty() or not hit.collider.has_method("take_damage"):
 		return false
 	_hurt(hit.collider, d.damage, fwd)
-	Fx.impact(_world(), hit.position, d.color, 0.12)
+	Fx.impact(world_root(), hit.position, d.color, 0.12)
 	return true
 
 
@@ -416,7 +421,7 @@ func _fire_bullets(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> void:
 		if hit.is_empty():
 			continue
 		_hurt(hit.collider, d.damage, dir)
-		Fx.impact(_world(), hit.position, d.color)
+		Fx.impact(world_root(), hit.position, d.color)
 		impacts.append(hit.position)
 	_send_fire(muzzle, Vector3.ZERO, impacts)
 
@@ -435,7 +440,7 @@ func _fire_rail(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> void:
 			break
 		exclude.append(hit.rid)
 	view.show_trail(stop, d.color)
-	Fx.impact(_world(), stop, d.color, 0.1)
+	Fx.impact(world_root(), stop, d.color, 0.1)
 	_send_fire(muzzle, stop)
 
 
@@ -445,7 +450,7 @@ func _fire_beam(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> void:
 	if not hit.is_empty():
 		end = hit.position
 		_hurt(hit.collider, d.damage, fwd)
-		Fx.impact(_world(), end, d.color, 0.08)
+		Fx.impact(world_root(), end, d.color, 0.08)
 	view.show_beam()
 	_send_fire(muzzle, end)
 
@@ -464,7 +469,7 @@ func _fire_projectile(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> void:
 	p.damage_scale = player.damage_scale()
 	_proj_seq += 1
 	p.net_id = _proj_seq
-	_world().add_child(p)
+	world_root().add_child(p)
 	var game: Node = player.online_game()
 	if game and not game.multiplayer.is_server():
 		game.shot_fx.track_prediction(p)

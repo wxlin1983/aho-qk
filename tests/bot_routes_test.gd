@@ -69,7 +69,7 @@ func _map(map_id: String) -> void:
 		if map_id == "hydro2":
 			await _item_behind_wall(game)
 		if map_id == "tower2":
-			await _circling(game)
+			_circling(game)
 		if map_id == "foundry2":
 			await _round_the_gate_post(game)
 		if map_id == "mooring":
@@ -132,8 +132,8 @@ func _too_fast_for_the_ledge(game: Node) -> void:
 	check("mooring: running off the deck counts as deadly", brain._overshoots(edge, Vector3(0, 0, -10)), "")
 	check("mooring: stepping off the deck does not", not brain._overshoots(edge, Vector3(0, 0, -4)), "")
 	var hop := Vector3(0, bot.jump_speed / 32.0, -10)
-	check("mooring: no hop that ends on the rim", not brain._ends_safely(Vector3(4.9, 0.0, 10.4), hop), "")
-	check("mooring: a hop with room to stop is fine", brain._ends_safely(Vector3(4.9, 0.0, 14.0), hop), "")
+	check("mooring: no hop that ends on the rim", not brain._stops_safely(brain._trace_flight(Vector3(4.9, 0.0, 10.4), hop).landing, hop), "")
+	check("mooring: a hop with room to stop is fine", brain._stops_safely(brain._trace_flight(Vector3(4.9, 0.0, 14.0), hop).landing, hop), "")
 	# The path to the plasma gun drops off the deck: its next waypoint lies right below the edge.
 	brain.set_physics_process(true)
 	brain.forced_goal = Vector3(4.0, -4.0, 2.0)

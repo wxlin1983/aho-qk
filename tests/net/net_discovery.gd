@@ -72,7 +72,6 @@ func _run() -> void:
 	out("PLAYERS_UPDATED %d" % players)
 
 	# A departed host expires from listings after a few seconds.
-	var host_gone_at := -1.0
 	var gone_after := -1.0
 	t = 0.0
 	while t < 15.0:

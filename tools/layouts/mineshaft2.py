@@ -16,7 +16,6 @@ its outer edge and two ore carts as cover.
 """
 import math
 import areas as A
-import clips
 
 SUMP_Y = -4.0
 G, M, U, CROWN = 0.0, 3.0, 6.0, 9.0

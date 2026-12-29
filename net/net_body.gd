@@ -25,7 +25,7 @@ const COLORS: Array[Color] = [
 ]
 
 var player: CharacterBody3D
-var _game: Node
+var net_game: Node
 var _buf: Array = []               # Time-ordered [sender_time, pos, vel, yaw, pitch, crouch] buffer.
 var _offset := INF
 var _model: CharacterModel
@@ -49,7 +49,7 @@ var _step := 0.0
 
 func _ready() -> void:
 	player = get_parent()
-	_game = _find_game()
+	net_game = _find_game()
 	if player.is_simulated():
 		set_process(false)                # Local simulation needs no remote interpolation.
 	else:
@@ -71,20 +71,19 @@ func _find_game() -> Node:
 
 func _physics_process(_delta: float) -> void:
 	# Net processes after its Player parent, so this state includes the current physics step's movement.
-	if _game == null or not _game.is_online():
+	if net_game == null or not net_game.is_online():
 		return
-	if multiplayer.is_server() and _game.id_of(player) != 1:      # The server sends on behalf of bots and split-screen 2P.
-		_game.send_bot_state(_game.id_of(player), life_id, Engine.get_physics_frames(), player.global_position,
+	if multiplayer.is_server() and net_game.id_of(player) != 1:      # The server sends on behalf of bots and split-screen 2P.
+		net_game.send_bot_state(net_game.id_of(player), life_id, Engine.get_physics_frames(), player.global_position,
 				player.velocity, player.head.rotation.y, player.camera.rotation.x, player.crouching, _weapon())
 		return
-	_game.send_player_state(life_id, teleport_id, Engine.get_physics_frames(), player.global_position, player.velocity,
-			player.head.rotation.y, player.camera.rotation.x, player.crouching, _weapon(), _game.id_of(player))
+	net_game.send_player_state(life_id, teleport_id, Engine.get_physics_frames(), player.global_position, player.velocity,
+			player.head.rotation.y, player.camera.rotation.x, player.crouching, _weapon(), net_game.id_of(player))
 
 
 ## Advertise the destination weapon during switching so remote visuals reflect the new selection.
 func _weapon() -> int:
-	var w: Node = player.get_node("Weapons")
-	return w._switching_to if w._switching_to >= 0 else w.current
+	return player.get_node("Weapons").selected_weapon()
 
 
 # ---------------------------------------------------------------- Receiving remote state
@@ -223,7 +222,7 @@ func _process(delta: float) -> void:
 	player.camera.rotation.x = pitch
 	if crouch != player.crouching:
 		player.crouching = crouch
-		player._set_height(player.CROUCH_HEIGHT if crouch else player.STAND_HEIGHT)
+		player.set_height(player.CROUCH_HEIGHT if crouch else player.STAND_HEIGHT)
 
 
 ## Derive remote jump/footstep audio from visible motion, converted to ups.
