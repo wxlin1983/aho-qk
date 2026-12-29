@@ -152,7 +152,7 @@ bash tools/map_build.sh --check <id> ...  # 只檢查現況
    - 要開視窗和獨顯，一次只烘一張。烘的時候不要跑測試。
    - `maps/lightmaps/<id>.*` 和 `models/maps/<id>.glb.unwrap_cache` 要一起進 git，否則光影會對不上。
    - 形狀還會再改就先不要 commit 光照 (AGENTS.md「大檔案」)。
-   - 烘完會寫 `maps/lightmaps/<id>.stamp`，記下烘的是哪個模型 (網格名稱、頂點數、外框)，也要進 git。
+   - 烘完會寫 `maps/lightmaps/<id>.stamp`，記下烘的是哪個模型 (網格名稱、外框和每個頂點的位置，精確到 1 mm)，也要進 git。重新輸出沒改過的模型不會被當成過期。
    - 模型改了之後，`map_test` 會印 `NOTE … lightmap is older than the model`。這只是提醒，不算失敗，因為 Linux 上不能烘。`godot --headless -s tools/lightmap_stamp.gd -- list` 列出全部過期的。
 6. **測試**：`bash tests/with_test_data.sh godot --headless -s tests/map_test.gd -- <id>`。改了形狀再跑穿模偵測 `godot --headless -s tools/map_clip.gd -- <id>`：`CLIP` 是站著鏡頭就會進到模型裡，要修 (補碰撞或移開)；`JUMP` 是跳到最高點才碰到，看情況。再跑漏縫偵測 `godot --headless -s tools/map_leaks.gd -- <id>`：`LEAK` 是靠近牆時看得到外面的縫，要修。有斜面就再跑 `godot --headless --fixed-fps 120 -s tools/map_wedge.gd -- <id>`：`WEDGE` 是掉進去就走不出來的夾縫，要修。再跑淨高偵測 `godot --headless -s tools/map_headroom.gd -- <id>`：`HEAD` 是坡道或樓梯的某一側，人站得下但頭會撞到上方樓板 (LEVEL_DESIGN.md「坡道和上方樓板的邊緣不要對齊」)。再跑坡腳偵測 `godot --headless --fixed-fps 120 -s tools/map_toes.gd -- <id>`：`TOE` 是走上斜坡會在坡腳停住，因為坡腳和地面齊平；把碰撞的坡腳埋到地面以下。bot 卡住會自己跳，對戰看不出來。再跑 `godot --headless -s tools/passage_check.gd -- <id>`，不要比改之前多出太窄的地方 (規範在 LEVEL_DESIGN.md「通道尺寸」)。這些都可以在烘光照前先跑，交付前跑 `bash tests/run_all.sh`。
 7. **看畫面**：`godot --disable-vsync -s tools/map_tour.gd -- <id>` 逐張看，再用 `tools/map_thumbs.gd` 更新選單縮圖。

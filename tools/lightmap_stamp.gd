@@ -1,10 +1,12 @@
 extends SceneTree
-## Lightmap freshness stamps. A stamp is a signature of the imported map model (mesh names, per-surface vertex and
-## index counts, bounds to the millimeter) saved as maps/lightmaps/<id>.stamp when the lightmap is baked.
+## Lightmap freshness stamps. A stamp is a signature of the imported map model (mesh names, bounds, index
+## counts and every vertex position to the millimeter) saved as maps/lightmaps/<id>.stamp when the lightmap is baked.
 ## The exported .glb bytes change on every export even when nothing moved, so the file hash cannot be used.
 ##   godot --headless -s tools/lightmap_stamp.gd -- write <map id>   (tools/bake_lightmap.sh runs this after a bake)
 ##   godot --headless -s tools/lightmap_stamp.gd -- list             (fresh / STALE / UNSTAMPED for each Blender map)
 ## tests/map_test.gd prints a NOTE for stale lightmaps; it does not fail, because Linux cannot bake.
+
+const GRID_SHIFT := Vector3(0.637, 0.637, 0.637)      # Millimeters.
 
 
 func _initialize() -> void:
@@ -66,10 +68,20 @@ static func signature(model: Node) -> String:
 		var line := "%s|%.3f,%.3f,%.3f|%.3f,%.3f,%.3f" % [mi.name, box.position.x, box.position.y, box.position.z,
 				box.size.x, box.size.y, box.size.z]
 		for s in mesh.get_surface_count():
-			line += "|%d/%d" % [mesh.surface_get_array_len(s), mesh.surface_get_array_index_len(s)]
+			line += "|%d/%d/%d" % [mesh.surface_get_array_len(s), mesh.surface_get_array_index_len(s),
+					_positions(xf * (mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array))]
 		parts.append(line)
 	parts.sort()
 	return "\n".join(parts).sha256_text()
+
+
+## Order-independent hash of vertex positions, so that a part moved inside its mesh counts as a change.
+## GRID_SHIFT keeps rounded design sizes (62.5 mm) off the border between two steps, where float noise would flip them.
+static func _positions(verts: PackedVector3Array) -> int:
+	var sum := 0
+	for v in verts:
+		sum += hash(Vector3i((v * 1000.0 + GRID_SHIFT).floor()))
+	return sum
 
 
 ## "fresh", "stale" (model changed since the bake) or "unstamped" (baked before stamps existed).

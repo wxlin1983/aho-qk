@@ -13,6 +13,29 @@ const Stamp := preload("res://tools/lightmap_stamp.gd")
 var fails := 0
 
 
+var _stamp_checked := false
+
+
+## Moving one vertex inside a mesh changes neither its bounds nor its counts, but the lightmap no longer fits.
+func _check_stamp() -> void:
+	var stamps := []
+	for order: Array in [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, 2, 4]]:
+		var points := [Vector3.ZERO, Vector3(4, 0, 0), Vector3(0, 0, 4), Vector3(1, 0, 1), Vector3(1.1, 0, 1)]
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array(order.map(func(k: int) -> Vector3: return points[k]))
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, arrays)
+		var model := Node3D.new()
+		var part := MeshInstance3D.new()
+		part.name = "Part"
+		part.mesh = mesh
+		model.add_child(part)
+		stamps.append(Stamp.signature(model))
+		model.free()
+	check("Lightmap stamp notices a move inside a mesh, not vertex order", stamps[0] == stamps[1] and stamps[0] != stamps[2], "")
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -56,6 +79,9 @@ func _check_map(info: Dictionary) -> void:
 			if not lit.has(mi):
 				unlit.append(mi.name)
 		check("%s: lightmap matches the model" % info.id, unlit.is_empty() and not lit.has(null), "meshes=%d unlit=%s" % [lit.size(), unlit])
+		if not _stamp_checked:
+			_stamp_checked = true
+			_check_stamp()
 		var st := Stamp.status(info.id, m.get_node("Level/Model"))
 		if st != "fresh":                # Linux cannot bake, so this is a reminder rather than a failure.
 			print("NOTE  %s: lightmap %s; bake on the laptop: bash tools/bake_lightmap.sh %s" % [info.id,
