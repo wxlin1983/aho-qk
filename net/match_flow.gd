@@ -22,9 +22,16 @@ const ANNOUNCEMENTS := {
 	"sudden_death": "Sudden death! The next frag wins",
 }
 
+const Teams := preload("res://net/team_rules.gd")
+
 var game: Node                     # NetGame
 
 ## Server-selected rules, replicated to peers.
+var mode := "ffa"
+var friendly_fire := false
+var team_scores: Array = [0, 0]     # Match lifetime: points remain when a scorer disconnects.
+var winner_team := Teams.NONE
+
 var fraglimit := 20
 var timelimit := 600.0             # Seconds; zero disables the time limit.
 var countdown_time := 10.0
@@ -44,6 +51,8 @@ var _started := false
 
 ## Host rules: fraglimit, timelimit seconds, countdown, intermission; omitted values use defaults.
 func configure(rules: Dictionary) -> void:
+	mode = "tdm" if rules.get("mode", "ffa") == "tdm" else "ffa"
+	friendly_fire = bool(rules.get("friendly_fire", false))
 	fraglimit = int(rules.get("fraglimit", fraglimit))
 	timelimit = float(rules.get("timelimit", timelimit))
 	countdown_time = float(rules.get("countdown", countdown_time))
@@ -57,12 +66,15 @@ func has_rules() -> bool:
 
 ## Localized rules text for the interface.
 func rules_text() -> String:
-	return format_rules(fraglimit, timelimit, game.cpm)
+	return format_rules(fraglimit, timelimit, game.cpm, mode, friendly_fire)
 
 
 ## The home preview and live match use identical limit labels. Time is in seconds.
-static func format_rules(frags: int, seconds: float, cpm := false) -> String:
+static func format_rules(frags: int, seconds: float, cpm := false, match_mode := "ffa", friendly := false) -> String:
 	var parts := []
+	if Teams.is_team(match_mode):
+		parts.append(Lang.t("Team deathmatch"))
+		parts.append(Lang.t("Friendly fire on") if friendly else Lang.t("Friendly fire off"))
 	if frags <= 0 and seconds <= 0.0:
 		parts.append(Lang.t("Free play"))
 	if frags > 0:
@@ -117,13 +129,13 @@ func set_phase(p: Phase, duration: float) -> void:
 	_started = true
 	phase = p
 	phase_end = game.now() + duration
-	_match_state.rpc(p, duration, overtime, winner_id, winner_name, fraglimit, timelimit)
+	_match_state.rpc(p, duration, overtime, winner_id, winner_name, fraglimit, timelimit, mode, friendly_fire, winner_team)
 
 
 ## Send current match state to a late joiner.
 func send_to(id: int) -> void:
 	if id != 1:
-		_match_state.rpc_id(id, phase, phase_left(), overtime, winner_id, winner_name, fraglimit, timelimit)
+		_match_state.rpc_id(id, phase, phase_left(), overtime, winner_id, winner_name, fraglimit, timelimit, mode, friendly_fire, winner_team)
 
 
 ## Called every server frame.
@@ -131,6 +143,9 @@ func update(now: float) -> void:
 	if not has_rules():
 		return
 	var enough: bool = game.roster.size() >= game.MIN_PLAYERS
+	if game.is_team_match():
+		enough = game.roster.values().any(func(v): return v.get("team", -1) == Teams.RED) and \
+				game.roster.values().any(func(v): return v.get("team", -1) == Teams.BLUE)
 	match phase:
 		Phase.WARMUP:
 			if enough:
@@ -163,7 +178,7 @@ func check_frags() -> void:
 	var leaders := _leaders()
 	if leaders.is_empty():
 		return
-	var top: int = game.roster[leaders[0]].frags
+	var top: int = team_scores[leaders[0]] if game.is_team_match() else game.roster[leaders[0]].frags
 	if fraglimit > 0:
 		var left := fraglimit - top
 		if left <= 0:
@@ -192,6 +207,8 @@ static func announcement_text(event: String, count: int) -> String:
 func _start_match() -> void:
 	overtime = false
 	winner_id = 0
+	winner_team = Teams.NONE
+	team_scores = [0, 0]
 	winner_name = ""
 	_frags_left_said.clear()
 	_minute_said = false
@@ -221,6 +238,10 @@ func _time_up() -> void:
 
 ## Return all tied score leaders.
 func _leaders() -> Array:
+	if game.is_team_match():
+		if team_scores[0] == team_scores[1]:
+			return [Teams.RED, Teams.BLUE]
+		return [Teams.RED if team_scores[0] > team_scores[1] else Teams.BLUE]
 	var best := -(1 << 30)
 	var ids := []
 	for id in game.roster.keys():
@@ -234,21 +255,26 @@ func _leaders() -> Array:
 
 
 func _end_match(winner: int) -> void:
-	winner_id = winner
-	winner_name = game.name_of(winner)
+	winner_team = winner if game.is_team_match() else Teams.NONE
+	winner_id = 0 if game.is_team_match() else winner
+	winner_name = "" if game.is_team_match() else game.name_of(winner)
 	set_phase(Phase.INTERMISSION, intermission_time)
 	game.broadcast_scores()
 	var board := []
 	for e in game.scores:
 		board.append("%s %d/%d" % [e.name, e.frags, e.deaths])
-	Log.info("match", "Match ended: winner_id=%d winner=%s scores=%s" % [winner, game.name_of(winner), ", ".join(board)])
+	Log.info("match", "Match ended: mode=%s winner_id=%d winner_team=%d winner=%s team_scores=%s scores=%s" % [
+			mode, winner_id, winner_team, winner_name, team_scores, ", ".join(board)])
 
 
 # ---------------------------------------------------------------- Peer updates
 
 @rpc("authority", "call_local", "reliable")
 func _match_state(p: int, remaining: float, ot: bool, winner: int, winner_label: String, flimit: int,
-		tlimit: float) -> void:
+		tlimit: float, match_mode := "ffa", friendly := false, winning_team := -1) -> void:
+	mode = match_mode
+	friendly_fire = friendly
+	winner_team = winning_team
 	phase = p as Phase
 	phase_end = game.now() + remaining
 	overtime = ot

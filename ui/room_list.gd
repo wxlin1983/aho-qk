@@ -118,7 +118,7 @@ func refresh() -> void:
 		var address := "%s:%d" % [e.ip, e.port]
 		b.set_meta("address", address)
 		b.text = "%s　　%s　　%s%s · %s · %s　　%s" % [e.name, MapList.name_of(e.map), Lang.t("%d/%d players") % [e.players, e.max],
-				" + %d Bot" % bots if bots > 0 else "", MatchFlow.format_rules(e.fraglimit, e.timelimit, e.cpm),
+				" + %d Bot" % bots if bots > 0 else "", MatchFlow.format_rules(e.fraglimit, e.timelimit, e.cpm, e.get("mode", "ffa"), e.get("friendly_fire", false)),
 				MatchFlow.phase_text(e.phase), address]
 		if full:
 			b.text = Lang.t("Full") + "　" + b.text

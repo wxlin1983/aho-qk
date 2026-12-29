@@ -251,7 +251,7 @@ func _finish_goal(game: Node, nav: Node) -> void:
 		var near: Node3D = null
 		var nd := INF
 		for p in game.players.get_children():
-			if p != player and p is CharacterBody3D and not p.dead:
+			if p != player and p is CharacterBody3D and not p.dead and not game.same_team(game.id_of(player), game.id_of(p)):
 				var d := pos.distance_to(p.global_position)
 				if d < nd:
 					nd = d
@@ -773,7 +773,7 @@ func _update_enemy(game: Node, delta: float) -> void:
 	var best: Node3D = null
 	var best_d := VIEW_RANGE
 	for p in game.players.get_children():
-		if p == player or not p is CharacterBody3D or p.dead:
+		if p == player or not p is CharacterBody3D or p.dead or game.same_team(game.id_of(player), game.id_of(p)):
 			continue
 		var target: Vector3 = p.global_position + Vector3.UP * EYE * 0.8
 		var d := _eye().distance_to(target)

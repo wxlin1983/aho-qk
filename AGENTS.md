@@ -5,7 +5,7 @@
 
 ## 專案一句話
 
-**aho qk**，Godot 4.8 (GDScript) 的 FPS，移動手感照 Quake 3 (含 CPM)，區網 8 人以內的個人死鬥，有 bot。模型用 Blender 腳本產生。
+**aho qk**，Godot 4.8 (GDScript) 的 FPS，移動手感照 Quake 3 (含 CPM)，區網 8 人以內的個人或團隊死鬥，有 bot。模型用 Blender 腳本產生。
 
 ## 目前實作基準
 

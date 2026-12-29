@@ -7,7 +7,7 @@ extends Control
 ##   Join: LAN list or manual IP, with an optional character picker.
 ##
 ## Dedicated server: godot --headless -- --server [--port 27960] [--fraglimit 20] [--timelimit 10] [--name NAME]
-##   [--bots 3] [--botskill 1-5] [--map ID from maps/map_list.gd]
+##   [--bots 3] [--botskill 1-5] [--map ID from maps/map_list.gd] [--mode tdm] [--friendly-fire]
 ##   timelimit is in minutes; both limits zero select free play without match phases.
 
 const MenuValues := preload("res://ui/menu_values.gd")
@@ -110,11 +110,12 @@ func _arg_rules(args: PackedStringArray) -> Dictionary:
 		var i := args.find("--" + key)
 		if i >= 0 and i + 1 < args.size():
 			rules[key] = float(args[i + 1]) * (60.0 if key == "timelimit" else 1.0)
-	for key in ["name", "map"]:
+	for key in ["name", "map", "mode"]:
 		var n := args.find("--" + key)
 		if n >= 0 and n + 1 < args.size():
 			rules[key] = args[n + 1]
 	rules["cpm"] = args.has("--cpm")
+	rules["friendly_fire"] = args.has("--friendly-fire")
 	return rules
 
 
@@ -234,7 +235,8 @@ func _practice(scene: String) -> void:
 func _rules() -> Dictionary:
 	var r := {"map": _v.map, "fraglimit": maxi(int(_v.fraglimit), 0),
 			"timelimit": maxf(float(_v.timelimit), 0.0) * 60.0, "botskill": int(_v.bot_skill),
-			"cpm": bool(_v.cpm)}
+			"cpm": bool(_v.cpm), "mode": _v.get("match_mode", "ffa"),
+			"friendly_fire": bool(_v.get("friendly_fire", false))}
 	if _wants_split():
 		r["split"] = true
 		r["guest_name"] = str(_v.name2).strip_edges() if not str(_v.name2).strip_edges().is_empty() else Lang.t("Player 2")
@@ -458,7 +460,7 @@ func _page_main() -> void:
 	column.add_child(play)
 	var rules := _rules()
 	var summary := W.dim(Lang.t("%s · Bots: %d · Skill %d · %s") % [MapList.name_of(_v.map), _v.bot_count, rules.botskill,
-			MatchFlow.format_rules(rules.fraglimit, rules.timelimit, rules.cpm)])
+			MatchFlow.format_rules(rules.fraglimit, rules.timelimit, rules.cpm, rules.mode, rules.friendly_fire)])
 	summary.name = "QuickSummary"
 	column.add_child(summary)
 	column.add_child(W.spacer(8))
@@ -625,7 +627,7 @@ func _page_character() -> void:
 		b.name = "Char_" + c.id
 		b.custom_minimum_size.x = 440
 		left.add_child(b)
-	left.add_child(W.dim(Lang.t("The room assigns each player a different color in the match")))
+	left.add_child(W.dim(Lang.t("Team colors are assigned automatically in team deathmatch") if _mode != "join" and _v.get("match_mode", "ffa") == "tdm" else Lang.t("The room assigns your character color")))
 	row.add_child(CharacterPreview.new(_v.character))
 
 
@@ -633,9 +635,16 @@ func _page_character() -> void:
 ## Fields update _v immediately and persist on launch.
 func _page_confirm() -> void:
 	_next_btn.text = Lang.t("Open room ▶") if _mode == "host" else Lang.t("Start ▶")
+	var scroll := ScrollContainer.new()
+	scroll.name = "ConfirmScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_page.add_child(scroll)
 	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_page.add_child(center)
+	scroll.add_child(center)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 60)
 	center.add_child(row)
@@ -658,6 +667,7 @@ func _page_confirm() -> void:
 	if _wants_split():
 		_second_player_rows(right)
 	right.add_child(W.section(Lang.t("Match rules")))
+	_team_rules_row(right)
 	_edit_row(right, Lang.t("Frag limit"), "fraglimit")
 	_edit_row(right, Lang.t("Time limit (min)"), "timelimit")
 	right.add_child(W.dim(Lang.t("Set both to 0 for free play (no warmup or match phases)")))
@@ -875,3 +885,32 @@ func _spin_row(box: VBoxContainer, label: String, key: String, lo: int, hi: int)
 	sp.value_changed.connect(func(v: float) -> void: _v[key] = int(v))
 	row.add_child(sp)
 	box.add_child(row)
+
+
+## Select the scoring mode independently of local/LAN transport and split-screen seats.
+func _team_rules_row(box: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_child(W.section(Lang.t("Game mode")))
+	var opt := OptionButton.new()
+	opt.name = "MatchMode"
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opt.add_item(Lang.t("Deathmatch"))
+	opt.add_item(Lang.t("Team deathmatch"))
+	opt.selected = 1 if _v.get("match_mode", "ffa") == "tdm" else 0
+	row.add_child(opt)
+	box.add_child(row)
+	var friendly := CheckButton.new()
+	friendly.name = "FriendlyFire"
+	friendly.text = Lang.t("Friendly fire")
+	friendly.button_pressed = bool(_v.get("friendly_fire", false))
+	friendly.visible = opt.selected == 1
+	friendly.toggled.connect(func(enabled: bool) -> void: _v.friendly_fire = enabled)
+	box.add_child(friendly)
+	var hint := W.dim(Lang.t("Teams are assigned automatically. Team kills and suicides cost one team point."))
+	hint.visible = opt.selected == 1
+	opt.tooltip_text = hint.text
+	friendly.tooltip_text = hint.text
+	hint.free()
+	opt.item_selected.connect(func(i: int) -> void:
+		_v.match_mode = "tdm" if i == 1 else "ffa"
+		friendly.visible = i == 1)

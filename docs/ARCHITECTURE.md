@@ -1,6 +1,6 @@
 # aho qk 架構說明
 
-Godot 4.8 的 FPS，移動手感照 Quake 3（含 CPM 的連跳），目標是區網 8 人以內的個人死鬥，也可以和 bot 打。
+Godot 4.8 的 FPS，移動手感照 Quake 3（含 CPM 的連跳），目標是區網 8 人以內的個人或團隊死鬥，也可以和 bot 打。
 怎麼玩、操作說明見 [README](../README.md)；依工作找文件見 [文件總覽](README.md)。
 
 單位：Quake 的 32u = 1 公尺。程式裡速度常用 ups（units per second），和 Q3 的數字直接對照。
@@ -83,7 +83,8 @@ net/
   combat.gd               伺服器驗證遠端開火、命中、彈藥、裝填與投射物
   net_body.gd             遠端角色內插、名字、腳步聲、死亡碎片
   net_discovery.gd        區網房間廣播與搜尋，UDP 27950
-  match_flow.gd           比賽流程
+  team_rules.gd           紅藍隊伍 id、翻譯名稱與新加入玩家的人數平衡分隊
+  match_flow.gd           比賽流程與獨立隊伍分數
   spawn_picker.gd         選出生點：離敵人遠、不在視線內，再從前幾名隨機挑
   item_sync.gd            物品和死亡掉落物的同步
   powerup_sync.gd         強化道具的剩餘時間 (伺服器決定，廣播給所有人)
@@ -173,11 +174,11 @@ ENet，伺服器可以是專用的 (`--server`) 或開房的玩家 (peer id 1)�
 
 別人的角色畫面延遲約 30 ms 做內插 (`net/net_body.gd`)，看起來平順。
 
-地圖由伺服器決定 (`rules.map` / `--map`)：客戶端連上後伺服器送 `_welcome(map_id, protocol, cpm)`；`protocol` 和 `LanDiscovery.PROTOCOL` 不同就退回選單並說明版本不同，8 秒內沒收到也退回。伺服器會中斷 20 秒內沒有註冊的連線，讓看不懂新版封包的舊版不會一直占位子。**改了 RPC 的參數就要把 `PROTOCOL` 加一。** 客戶端載入同一張地圖後才 `_register` 報名字，所以自己的角色生成時地圖已經在了。客戶端沒有那張地圖就回選單並顯示原因。
+地圖由伺服器決定 (`rules.map` / `--map`)：客戶端連上後伺服器送 `_welcome(map_id, protocol, cpm, mode, friendly_fire)`；`protocol` 和 `LanDiscovery.PROTOCOL` 不同就退回選單並說明版本不同，8 秒內沒收到也退回。伺服器會中斷 20 秒內沒有註冊的連線，讓看不懂新版封包的舊版不會一直占位子。**改了 RPC 的參數就要把 `PROTOCOL` 加一。** 客戶端載入同一張地圖後才 `_register` 報名字，所以自己的角色生成時地圖已經在了。客戶端沒有那張地圖就回選單並顯示原因。
 
 ### NetGame 和子元件
 
-`net_game.gd` 是 `game.tscn` 的根節點，負責連線、玩家名單 (`roster`)、生成角色、移動轉送、血量和計分。名單每筆資料分三種壽命：整個連線 (名字、顏色、bot、角色…)、一場比賽 (`reset_match_stats`：擊殺、死亡、命中)、一條命 (`reset_life`：血、甲、死亡狀態)；新欄位放進對應的重設函式。一般武器傷害的計算 (防護服、自傷減半、最少 1 點、護甲) 在 `ItemDefs.weapon_damage`，熔岩和墜落在 `ItemDefs.env_damage`，單機和伺服器共用，`tests/damage_test.gd` 檢查兩邊一致。其餘拆成子節點 (名字固定，所以每台電腦的 RPC 路徑一樣)：
+`net_game.gd` 是 `game.tscn` 的根節點，負責連線、玩家名單 (`roster`)、生成角色、移動轉送、血量和計分。名單每筆資料分三種壽命：整個連線 (名字、顏色、隊伍、bot、角色…)、一場比賽 (`reset_match_stats`：擊殺、死亡、命中)、一條命 (`reset_life`：血、甲、死亡狀態)；新欄位放進對應的重設函式。一般武器傷害的計算 (防護服、自傷減半、最少 1 點、護甲) 在 `ItemDefs.weapon_damage`，熔岩和墜落在 `ItemDefs.env_damage`，單機和伺服器共用，`tests/damage_test.gd` 檢查兩邊一致。其餘拆成子節點 (名字固定，所以每台電腦的 RPC 路徑一樣)：
 
 - `Match` (`net/match_flow.gd`)：熱身 → 滿 2 人倒數 → 比賽 → 結算。先到 N 殺或時間到；同分進驟死賽。
 - `ItemSync` (`net/item_sync.gd`)：撿取申請、物品重生、中途加入時同步。死亡掉落物也在這裡：編號從 10000 開始，每台電腦各自算拋出的軌跡，30 秒後消失。強化道具由伺服器直接丟；武器由死者的電腦提名，伺服器核對遠端玩家的武器與彈藥，每次死亡只接受一把。
@@ -185,6 +186,10 @@ ENet，伺服器可以是專用的 (`--server`) 或開房的玩家 (peer id 1)�
 - `Combat` (`net/combat.gd`)：依每條命記錄遠端玩家武器與彈藥，並驗證換槍與開火請求、判定命中。
 - `ShotFx` (`net/shot_fx.gd`)：畫出別人的彈痕、電軌、閃電、投射物。
 - `Bots` (`net/bot_manager.gd`)：bot 名單、讓位、導航。
+
+團隊死鬥使用 `rules.mode = "tdm"`，預設仍為 `ffa`；`friendly_fire` 預設關閉。伺服器在 `add_entry` 將每個座位分到較少人的隊伍，`team` 隨生成資料與計分板同步，紅／藍使用既有角色顏色索引 0／1。每個連線生命週期保留隊伍；不在戰鬥中強制搬動既有玩家。`same_team` 以隊伍 id 判斷，bot 選敵與手把瞄準輔助都排除隊友。
+
+隊分由 `Match.team_scores` 獨立保存，不能從目前在線玩家的個人分數加總，避免有人離線便遺失隊分。擊殺、誤殺、自殺在同一個伺服器死亡流程更新個人與隊伍分數，`_scores(list, totals)` 同步。友軍傷害關閉時，伺服器在套用傷害與擊退前拒絕隊友命中；傳送殺也受保護。`_match_state` 額外傳模式、友軍傷害與勝隊 id，客戶端自行翻譯隊名。比賽開始清空隊分，勝負與驟死使用隊伍總分，紅藍兩隊都有人才開始倒數。封包版本為 5。
 
 HUD 和測試常用的比賽狀態 (`game.phase`、`game.rules_text()` …) 在 NetGame 上有轉接，不用知道是哪個元件。
 

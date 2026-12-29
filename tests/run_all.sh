@@ -30,7 +30,7 @@ run_test() {
         failed=1
     fi
 }
-(( $# )) || set -- warnings bake_workflow layout map_source movement stair weapons fx beam damage practice items powerup session spawn sound interp settings lang log map edge bot bot_air bot_routes trigger character menu pad net lan_split
+(( $# )) || set -- warnings bake_workflow layout map_source movement stair weapons fx beam damage practice items powerup session team spawn sound interp settings lang log map edge bot bot_air bot_routes trigger character menu pad net lan_split team_net
 # Simulated time instead of real time for tests that only walk around.
 declare -A FIXED=([fx]="--fixed-fps 120" [stair]="--fixed-fps 120" [bot_air]="--fixed-fps 120" [bot_routes]="--fixed-fps 120")
 for test_name in "$@"; do
@@ -42,6 +42,8 @@ for test_name in "$@"; do
         run_test map_source python3 tests/map_source_test.py
     elif [[ $test_name == lan_split ]]; then
         AHOQK_SPLIT_LOG_DIR="$log_dir/lan_split" run_test lan_split bash tests/net/lan_split_cases.sh
+    elif [[ $test_name == team_net ]]; then
+        AHOQK_TEAM_LOG_DIR="$log_dir/team_net" run_test team_net bash tests/net/team_cases.sh
     elif [[ $test_name == net ]]; then
         # net_test retains the raw output of every subprocess alongside its summary.
         AHOQK_NET_LOG_DIR="$log_dir/net" run_test net bash tests/net_test.sh

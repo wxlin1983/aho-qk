@@ -147,6 +147,7 @@ var _decay_timer := 0.0
 ## Replicated display name, color index, and spawn yaw, initialized by net_game.
 var display_name := ""
 var color_index := 0
+var team_id := -1                  # Server-assigned team; -1 in free-for-all and practice.
 ## Third-person character ID; see characters/character_model.gd.
 var character := "assault"
 var spawn_yaw := 0.0

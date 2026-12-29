@@ -127,8 +127,8 @@ msgid "Suggested players: %s"
 msgstr "推奨人数  %s人"
 
 #: menu.gd
-msgid "The room assigns each player a different color in the match"
-msgstr "試合中の色はルームが割り当てる（全員違う色）"
+msgid "The room assigns your character color"
+msgstr "ルームがキャラクターの色を割り当てます"
 
 #: menu.gd
 msgid "Open room ▶"
@@ -1479,3 +1479,39 @@ msgstr "サイド1"
 #: ui/game_hud.gd
 msgid "Side 2"
 msgstr "サイド2"
+
+msgid "Red team"
+msgstr "赤チーム"
+
+msgid "Blue team"
+msgstr "青チーム"
+
+msgid "Team deathmatch"
+msgstr "チームデスマッチ"
+
+msgid "Friendly fire on"
+msgstr "フレンドリーファイア有効"
+
+msgid "Friendly fire off"
+msgstr "フレンドリーファイア無効"
+
+msgid "Friendly fire"
+msgstr "フレンドリーファイア"
+
+msgid "Game mode"
+msgstr "ゲームモード"
+
+msgid "Team colors are assigned automatically in team deathmatch"
+msgstr "チームデスマッチでは赤・青のチームと色を自動で割り当てます"
+
+msgid "Teams are assigned automatically. Team kills and suicides cost one team point."
+msgstr "自動でチームを割り当てます。敵のキルは1点獲得、味方のキルや自殺はチームの1点減点。"
+
+msgid "You are on %s"
+msgstr "あなたは%s"
+
+msgid "Team kill: %s"
+msgstr "チームキル：%s"
+
+msgid "Both teams need a player"
+msgstr "両チームにプレイヤーが必要です"

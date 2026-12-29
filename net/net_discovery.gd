@@ -14,7 +14,7 @@ signal servers_changed
 const DISCOVERY_PORT := 27950
 const INTERVAL := 1.0
 const EXPIRE := 3.5                       # Remove rooms after this many seconds without advertisements.
-const PROTOCOL := 4                       # Raise when an RPC signature changes: rooms of other versions are not listed or joined.
+const PROTOCOL := 5                       # Raise when an RPC signature changes: rooms of other versions are not listed or joined.
 
 enum Role { ANNOUNCE, LISTEN }
 
@@ -95,7 +95,9 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	return {"id": str(d.get("id", "")), "port": port, "name": str(d.get("name", "?")),
 			"players": _number(d, "players", 0), "bots": _number(d, "bots", 0), "max": _number(d, "max", 8),
 			"map": str(d.get("map", "")), "fraglimit": _number(d, "fraglimit", 0), "timelimit": _number(d, "timelimit", 0),
-			"cpm": d.get("cpm") is bool and d.cpm, "phase": str(d.get("phase", ""))}
+			"cpm": d.get("cpm") is bool and d.cpm, "phase": str(d.get("phase", "")),
+			"mode": "tdm" if d.get("mode") == "tdm" else "ffa",
+			"friendly_fire": d.get("friendly_fire") is bool and d.friendly_fire}
 
 
 static func _number(d: Dictionary, key: String, fallback: int) -> int:
@@ -122,7 +124,7 @@ func _receive() -> void:
 		e.ip = ip
 		e.seen = now
 		var same := not old.is_empty()
-		for k in ["ip", "port", "name", "players", "bots", "max", "map", "fraglimit", "timelimit", "cpm", "phase"]:
+		for k in ["ip", "port", "name", "players", "bots", "max", "map", "fraglimit", "timelimit", "cpm", "phase", "mode", "friendly_fire"]:
 			if same and old[k] != e[k]:
 				same = false
 		servers[id] = e
