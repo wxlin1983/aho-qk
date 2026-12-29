@@ -125,6 +125,8 @@ func _process(_delta: float) -> void:
 
 ## Follow interpolated body position plus Head/Camera rotations, independent of render/physics rate alignment.
 func _follow() -> void:
+	for vp in _vps:
+		vp.scaling_3d_scale = get_tree().root.scaling_3d_scale         # The resolution can change in the pause menu.
 	for i in _cams.size():
 		var p: Node = players[i]
 		if not is_instance_valid(p):

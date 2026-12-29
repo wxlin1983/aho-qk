@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ##   Settings.load_all(): load once at startup; repeated calls are safe.
 ##   Settings.save_all(): persist changes.
-##   Settings.apply_display(): fullscreen and frame cap.
+##   Settings.apply_display(): fullscreen, resolution and frame cap.
+##   Settings.needs_setup(): nobody has chosen language and display on this computer yet (menu.gd "setup" page).
 ##   Settings.ensure_input(): install default and overridden InputMap actions.
 
 const PATH := "user://settings.cfg"
@@ -61,6 +62,9 @@ const PAD_FIXED := "j:%d" % JOY_BUTTON_START      # Menu button, not rebindable.
 enum FpsMode { CAP_120, VSYNC, UNLIMITED }
 const FPS_NAMES := ["120 fps", "Match the screen", "Unlimited"]
 
+const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440),
+		Vector2i(3840, 2160)]
+
 const FOV_MIN := 80.0
 const FOV_MAX := 130.0
 
@@ -71,6 +75,9 @@ static var language := ""               # Key of Lang.LIST; "" follows the syste
 static var fov := 115.0
 static var invert_y := false
 static var fullscreen := false
+## Size of the window, or in fullscreen of the 3D picture; the interface stays at the size of the screen. Zero: never chosen.
+static var resolution := Vector2i.ZERO
+static var setup_done := false          # The first-start page was confirmed.
 static var fps_mode := FpsMode.CAP_120
 static var bindings := {}               # Action -> PackedStringArray overriding defaults.
 static var pad_bindings := {}           # Gamepad action -> PackedStringArray overriding PAD_ACTIONS.
@@ -84,6 +91,7 @@ const PAD_PITCH_SCALE := 0.7
 
 static var _loaded := false
 static var _input_ready := false
+static var _applied := []               # Fullscreen and resolution last applied; keeps a window that was resized by hand.
 
 
 ## Convert 4:3 horizontal cg_fov to Godot Camera3D vertical FOV.
@@ -103,6 +111,9 @@ static func load_all(force := false) -> void:
 	invert_y = bool(cfg.get_value("mouse", "invert_y", false))
 	fov = clampf(float(cfg.get_value("video", "fov", 115.0)), FOV_MIN, FOV_MAX)
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
+	var size: Variant = cfg.get_value("video", "resolution", Vector2i.ZERO)
+	resolution = size if size is Vector2i and size.x >= 640 and size.y >= 360 else Vector2i.ZERO
+	setup_done = bool(cfg.get_value("ui", "setup_done", err == OK))       # Settings from before the page count as done.
 	fps_mode = clampi(int(cfg.get_value("video", "fps_mode", FpsMode.CAP_120)), 0, 2) as FpsMode
 	pad_speed = clampf(float(cfg.get_value("pad", "speed", 200.0)), PAD_SPEED_MIN, PAD_SPEED_MAX)
 	pad_invert_y = bool(cfg.get_value("pad", "invert_y", false))
@@ -128,10 +139,12 @@ static func save_all() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)                              # Preserve unrelated menu settings.
 	cfg.set_value("ui", "language", language)
+	cfg.set_value("ui", "setup_done", setup_done)
 	cfg.set_value("mouse", "sensitivity", sensitivity)
 	cfg.set_value("mouse", "invert_y", invert_y)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fps_mode", int(fps_mode))
 	cfg.set_value("pad", "speed", pad_speed)
 	cfg.set_value("pad", "invert_y", pad_invert_y)
@@ -160,7 +173,48 @@ static func window_mode(current: DisplayServer.WindowMode, want_fullscreen: bool
 	return current
 
 
-## Apply fullscreen/frame cap; do nothing headless.
+## Tests start on the home page: tests/with_test_data.sh sets AHOQK_SETUP=skip for its empty settings directory.
+static func needs_setup() -> bool:
+	load_all()
+	return not setup_done and OS.get_environment("AHOQK_SETUP") != "skip"
+
+
+## Sizes to choose from on a screen: the usual ones that fit, and always the screen's own as the last.
+static func resolutions(screen: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for size in RESOLUTIONS:
+		if size != screen and size.x <= screen.x and size.y <= screen.y:
+			out.append(size)
+	out.append(screen)
+	return out
+
+
+## Share of the screen's height to draw the 3D picture with. Godot's fullscreen never changes the screen mode.
+static func render_scale(size: Vector2i, screen: Vector2i, in_fullscreen: bool) -> float:
+	if not in_fullscreen or size == Vector2i.ZERO or screen.y <= 0:
+		return 1.0
+	return clampf(float(size.y) / screen.y, 0.25, 1.0)
+
+
+static func _apply_resolution() -> void:
+	var screen := DisplayServer.screen_get_size()
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.scaling_3d_scale = render_scale(resolution, screen, fullscreen)      # ui/split_view.gd copies it.
+	if _applied == [fullscreen, resolution]:
+		return
+	_applied = [fullscreen, resolution]
+	if fullscreen or resolution == Vector2i.ZERO:
+		return
+	var usable := DisplayServer.screen_get_usable_rect()
+	if resolution.x >= usable.size.x or resolution.y >= usable.size.y:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(resolution)
+	DisplayServer.window_set_position(usable.position + (usable.size - resolution) / 2)
+
+
+## Apply fullscreen/resolution/frame cap; do nothing headless.
 static func apply_display() -> void:
 	load_all()
 	if DisplayServer.get_name() == "headless":
@@ -168,6 +222,7 @@ static func apply_display() -> void:
 	var mode := window_mode(DisplayServer.window_get_mode(), fullscreen)
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
+	_apply_resolution()
 	# Honor an explicit --disable-vsync used by tests or locked-screen diagnostics.
 	var keep_vsync := "--disable-vsync" in OS.get_cmdline_args()
 	match fps_mode:

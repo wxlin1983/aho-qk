@@ -73,11 +73,7 @@ func _append(character: String) -> void:
 func _apply() -> void:
 	if is_instance_valid(_field):
 		_field.text = _entry.text
-		var spin := _field.get_parent() as SpinBox
-		if spin and spin.get_line_edit() == _field:
-			spin.apply()
-		else:
-			_field.text_changed.emit(_field.text)
+		_field.text_changed.emit(_field.text)
 	hide()
 
 func _restore_focus() -> void:

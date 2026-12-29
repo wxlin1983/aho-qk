@@ -5,6 +5,7 @@ extends RefCounted
 ##   on_change applies updates immediately, e.g. player FOV.
 
 const KeybindPanel := preload("res://ui/keybind_panel.gd")
+const Stepper := preload("res://ui/stepper.gd")
 const W := preload("res://ui/menu_widgets.gd")
 const LABEL_W := 100.0
 
@@ -40,6 +41,9 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 				cfg.set_value("audio", "volume", v)
 				cfg.save(Settings.PATH))
 
+	resolution_row(box, func() -> void:
+		Settings.apply_display()
+		changed.call())
 	var checks := HBoxContainer.new()
 	checks.add_theme_constant_override("separation", 18)
 	box.add_child(checks)
@@ -52,7 +56,7 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 		changed.call())
 
 	var fps_row := _row(box, Lang.t("Frame rate"))
-	var opt := OptionButton.new()
+	var opt := Stepper.new()
 	for n in Settings.FPS_NAMES:
 		opt.add_item(Lang.t(n))
 	opt.selected = Settings.fps_mode
@@ -94,7 +98,7 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 
 ## The menu and the pause panel rebuild themselves when the language changes.
 static func _language_row(box: VBoxContainer) -> void:
-	var opt := OptionButton.new()
+	var opt := Stepper.new()
 	opt.name = "Language"
 	opt.add_item(Lang.t("System default"))
 	for id: String in Lang.LIST:
@@ -106,6 +110,26 @@ static func _language_row(box: VBoxContainer) -> void:
 		Settings.save_all()
 		Lang.apply(Settings.language))
 	_row(box, Lang.t("Language")).add_child(opt)
+
+
+## Also on the first-start page (menu.gd).
+static func resolution_row(box: VBoxContainer, on_change: Callable) -> void:
+	var screen := DisplayServer.screen_get_size()
+	if screen.x <= 0:
+		screen = Vector2i(1920, 1080)          # Headless.
+	var sizes := Settings.resolutions(screen)
+	var opt := Stepper.new()
+	opt.name = "Resolution"
+	for size in sizes:
+		opt.add_item((Lang.t("%d × %d (this screen)") if size == screen else "%d × %d") % [size.x, size.y])
+	var at := sizes.find(Settings.resolution)
+	opt.selected = at if at >= 0 else sizes.size() - 1
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opt.tooltip_text = Lang.t("In fullscreen a lower resolution draws the 3D picture faster; text stays sharp")
+	opt.item_selected.connect(func(i: int) -> void:
+		Settings.resolution = sizes[i]
+		on_change.call())
+	_row(box, Lang.t("Resolution")).add_child(opt)
 
 
 static func _row(box: VBoxContainer, label: String) -> HBoxContainer:
@@ -142,8 +166,6 @@ static func _slider_row(box: VBoxContainer, label: String, lo: float, hi: float,
 
 
 static func _check(row: HBoxContainer, label: String, on: bool, cb: Callable) -> void:
-	var c := CheckBox.new()
-	c.text = label
-	c.button_pressed = on
+	var c := W.check_box(label, on)
 	c.toggled.connect(cb)
 	row.add_child(c)

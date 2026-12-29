@@ -28,6 +28,8 @@ func check(name: String, ok: bool, detail := "") -> void:
 func _run() -> void:
 	# Back up user settings before persistence tests and restore afterward.
 	var backup := FileAccess.get_file_as_bytes(CFG) if FileAccess.file_exists(CFG) else PackedByteArray()
+	await _first_start()
+	await _pad_navigation()
 	await _safety_checks()
 	await _flows()
 	# In windowed runs the last intermission cue can outlive the game scene.
@@ -45,6 +47,39 @@ func _run() -> void:
 		f.close()
 	print("ALL PASS (0 failed)" if fails == 0 else "FAILURES (%d failed)" % fails)
 	quit(fails)
+
+
+## The first start asks for language and display once, and nothing but its button leads past it.
+func _first_start() -> void:
+	OS.set_environment("AHOQK_SETUP", "ask")
+	if FileAccess.file_exists(CFG):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
+	Settings.load_all(true)
+	await _open()
+	check("First start opens the setup page", menu.page() == "setup" and menu._next_btn.visible and not menu._back_btn.visible, menu.page())
+	menu.back()
+	check("Esc does not skip the setup page", menu.page() == "setup", menu.page())
+	menu.find_child("Lang_en", true, false).pressed.emit()
+	await _frames(3)
+	check("Picking a language changes the page at once", Lang.current == "en" and menu.page() == "setup"
+			and menu._header.text == "Welcome to aho qk", menu._header.text)
+	var sizes: Button = menu.find_child("Resolution", true, false)
+	sizes.selected = 0
+	sizes.item_selected.emit(0)
+	menu.find_child("Fullscreen", true, false).button_pressed = false
+	await _shot("0_first_start")
+	menu.next()
+	check("Confirming leads home", menu.page() == "", menu.page())
+	Settings.load_all(true)
+	check("Language and display are saved", Settings.language == "en" and Settings.resolution == Vector2i(1280, 720) and not Settings.fullscreen,
+			Settings.summary())
+	await _open()
+	check("The next start goes straight home", menu.page() == "", menu.page())
+	OS.set_environment("AHOQK_SETUP", "skip")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
+	Settings.load_all(true)
+	Settings.apply_display()
+	Lang.apply("zh_TW")
 
 
 func _open() -> void:
@@ -352,12 +387,12 @@ func _flows() -> void:
 	await _frames(2)
 	check("Next: confirmation", menu.page() == "confirm" and menu._next_btn.text.begins_with("開始"))
 	check("Confirmation includes rules and bots", _find("Edit_fraglimit") and _find("Edit_timelimit")
-			and _find("Spin_bot_count") and _find("Spin_bot_skill"))
+			and _find("Step_bot_count") and _find("Step_bot_skill"))
 	check("Movement defaults to VQ3", _find("MoveMode").selected == 0 and menu._rules().cpm == false)
-	_find("MoveMode").select(1)
+	_find("MoveMode").selected = 1
 	_find("MoveMode").item_selected.emit(1)
 	check("Movement mode reaches the rules", menu._rules().cpm == true)
-	_find("MoveMode").select(0)
+	_find("MoveMode").selected = 0
 	_find("MoveMode").item_selected.emit(0)
 	check("Bot mode has no port field", _find("Edit_port") == null)
 	_check_footer()
@@ -397,7 +432,7 @@ func _flows() -> void:
 	await _frames(2)
 	menu._refresh_split(NO_PADS)
 	check("Split confirmation: 2P character, pad status and bots", menu.page() == "confirm" and _find("Character2") != null
-			and menu._next_btn.disabled and _find("Spin_split_bots") != null and menu._next_btn.text.begins_with("開始"))
+			and menu._next_btn.disabled and _find("Step_split_bots") != null and menu._next_btn.text.begins_with("開始"))
 	_check_footer()
 	await _shot("4b_split")
 	var start := InputEventJoypadButton.new()
@@ -428,7 +463,7 @@ func _flows() -> void:
 	menu.next()
 	await _frames(2)
 	check("Host flow: map -> character -> confirmation", menu.page() == "confirm" and menu._next_btn.text.begins_with("開房"))
-	check("Host confirmation includes port and fill bots", _find("Edit_port") != null and _find("Spin_host_bots") != null)
+	check("Host confirmation includes port and fill bots", _find("Edit_port") != null and _find("Step_host_bots") != null)
 	check("Hosting has no split rules", _find("Character2") == null and not menu._rules().has("split"))
 	check("Split status and launch guard cleared", not menu._next_btn.disabled and menu._status.text.is_empty())
 
@@ -436,7 +471,7 @@ func _flows() -> void:
 	await _frames(2)
 	menu._refresh_split(NO_PADS)
 	check("Host LAN split exposes 2P and requires a pad", _find("Character2") != null and menu._next_btn.disabled
-			and menu._rules().get("split", false) and _find("Spin_host_bots").max_value == 6)
+			and menu._rules().get("split", false) and _find("Step_host_bots").item_count == 7)
 	menu._refresh_split(ONE_PAD)
 	check("Host LAN split accepts one pad", not menu._next_btn.disabled and menu._rules().pads == ONE_PAD)
 	await _shot("4d_lan_host_split")
@@ -512,19 +547,25 @@ func _flows() -> void:
 	menu.next()
 	menu.next()
 	menu._v.port = "27990"
-	var spin := _find("Spin_bot_count") as SpinBox
-	spin.value = 3
-	spin.get_line_edit().grab_focus()
+	var limit := _find("Edit_fraglimit") as LineEdit
+	limit.grab_focus()
 	_press_pad(JOY_BUTTON_A)
 	await _frames(2)
 	var keyboard := _find("PadTextEntry")
-	check("Gamepad A opens the keyboard on Bot count", keyboard != null)
+	check("Gamepad A opens the keyboard on a number", keyboard != null)
 	if keyboard:
-		keyboard._entry.text = "1"
+		keyboard._entry.text = "17"
 		keyboard._apply()
-	else:
-		spin.value = 1
 	await _frames(2)
+	check("The keyboard writes the number", menu._v.fraglimit == "17", str(menu._v.fraglimit))
+	var count: Button = _find("Step_bot_count")
+	count.selected = 1
+	count.grab_focus()
+	_press_pad(JOY_BUTTON_DPAD_LEFT)
+	await _frames(2)
+	_press_pad(JOY_BUTTON_DPAD_LEFT)
+	await _frames(2)
+	check("Numbers stop at the lowest", count.text == "1" and menu._v.bot_count == 1, count.text)
 	_press_pad(JOY_BUTTON_START)
 	await _frames(20)
 	var game := current_scene
@@ -695,3 +736,97 @@ func _fits_board(hud: CanvasLayer) -> bool:
 		if c.is_visible_in_tree() and not rect.encloses(c.get_global_rect()):
 			return false
 	return true
+
+
+## Every control of every page can be reached with the D-pad, held directions repeat, and values change in place.
+func _pad_navigation() -> void:
+	const PadNav := preload("res://ui/pad_nav.gd")
+	await _open()
+	for spec: Array in [["", 0], ["settings", 0], ["practice", 0], ["bot", 0], ["bot", 1], ["bot", 2], ["host", 2], ["split", 2], ["join", 0]]:
+		menu._mode = spec[0]
+		menu._step = spec[1]
+		menu._show()
+		await _frames(4)
+		var all: Array = PadNav._controls(menu)
+		var seen := [all[0]]
+		var at := 0
+		while at < seen.size():
+			for side in 4:
+				var next := PadNav.neighbor(seen[at], side)
+				if next and not next in seen:
+					seen.append(next)
+			at += 1
+		var missed := all.filter(func(c: Control) -> bool: return not c in seen)
+		check("Controller reaches every control: %s/%d" % spec, missed.is_empty(), str(missed))
+	menu._mode = "bot"
+	menu._step = 2
+	menu._show()
+	await _frames(4)
+	var limit: LineEdit = menu.find_child("Edit_fraglimit", true, false)
+	limit.text = "18"
+	limit.grab_focus()
+	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _frames(2)
+	check("Right raises a number to the next step", limit.text == "20" and str(menu._v.fraglimit) == "20", limit.text)
+	_press_pad(JOY_BUTTON_DPAD_LEFT)
+	await _frames(2)
+	check("Left lowers it", limit.text == "15" and root.gui_get_focus_owner() == limit, limit.text)
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = limit.get_global_rect().position + Vector2(limit.size.x - 8.0, limit.size.y * 0.5)
+		click.global_position = click.position
+		root.push_input(click, true)
+	await _frames(2)
+	check("Clicking the arrow of a number raises it", limit.text == "20" and str(menu._v.fraglimit) == "20", limit.text)
+	var bots: Button = menu.find_child("Step_bot_count", true, false)
+	bots.selected = 2
+	bots.grab_focus()
+	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _frames(2)
+	check("Right adds a bot", bots.text == "4" and menu._v.bot_count == 4, bots.text)
+	var mode: Button = menu.find_child("MoveMode", true, false)
+	mode.selected = 0
+	mode.grab_focus()
+	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	await _frames(2)
+	check("Right picks the next choice", mode.selected == 1 and menu._v.cpm, mode.text)
+	for case: Array in [[8.0, "left", 0], [mode.size.x - 8.0, "right", 1]]:
+		for pressed in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			click.position = mode.get_global_rect().position + Vector2(case[0], mode.size.y * 0.5)
+			click.global_position = click.position
+			root.push_input(click, true)
+		await _frames(2)
+		check("Clicking the %s arrow changes the choice" % case[1], mode.selected == case[2], mode.text)
+	mode.grab_focus()
+	var arrow := InputEventKey.new()
+	arrow.keycode = KEY_LEFT
+	arrow.physical_keycode = KEY_LEFT
+	arrow.pressed = true
+	root.push_input(arrow, true)
+	await _frames(2)
+	check("The left arrow key changes it too", mode.selected == 0 and root.gui_get_focus_owner() == mode, mode.text)
+	mode.selected = 0
+	mode.item_selected.emit(0)
+	menu._mode = ""
+	menu._show()
+	await _frames(4)
+	_find("QuickPlay").grab_focus()
+	var down := InputEventJoypadButton.new()
+	down.button_index = JOY_BUTTON_DPAD_DOWN
+	down.pressed = true
+	Input.parse_input_event(down)
+	Input.flush_buffered_events()
+	await create_timer(0.75).timeout
+	var reached := root.gui_get_focus_owner()
+	down = down.duplicate()
+	down.pressed = false
+	Input.parse_input_event(down)
+	Input.flush_buffered_events()
+	await create_timer(0.3).timeout
+	check("Holding down keeps moving, letting go stops", reached != _find("QuickPlay") and reached != _find("Mode_bot")
+			and root.gui_get_focus_owner() == reached, str(reached))

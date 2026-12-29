@@ -32,6 +32,7 @@ func _ready() -> void:
 		Log.info("app", "Log file: path=%s" % Log.file_path())
 	Settings.load_all()
 	Lang.apply(Settings.language)
+	add_child(preload("res://ui/pad_nav.gd").new())
 	if DisplayServer.get_name() == "headless":
 		set_process(false)
 

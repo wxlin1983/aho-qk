@@ -9,6 +9,8 @@ const C_PANEL := Color(0.17, 0.18, 0.22)
 const C_SELECTED := Color(0.95, 0.7, 0.3)
 const C_WARNING := Color(1, 0.6, 0.5)
 
+static var _checks: Array[Texture2D] = []      # Icons of check_box(): empty, ticked.
+
 
 static func section(text: String) -> Label:
 	var l := Label.new()
@@ -153,3 +155,21 @@ static func key_value(k: String, v: String) -> HBoxContainer:
 	b.add_theme_font_size_override("font_size", 20)
 	row.add_child(b)
 	return row
+
+
+## Check box whose empty square can be seen; Godot's own is as dark as our panels.
+static func check_box(text: String, on: bool) -> CheckBox:
+	if _checks.is_empty():
+		for filled in [false, true]:
+			var image := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+			image.fill(C_DIM)
+			image.fill_rect(Rect2i(2, 2, 18, 18), Color(0.09, 0.1, 0.13))
+			if filled:
+				image.fill_rect(Rect2i(5, 5, 12, 12), C_ACCENT)
+			_checks.append(ImageTexture.create_from_image(image))
+	var c := CheckBox.new()
+	c.text = text
+	c.button_pressed = on
+	c.add_theme_icon_override("unchecked", _checks[0])
+	c.add_theme_icon_override("checked", _checks[1])
+	return c

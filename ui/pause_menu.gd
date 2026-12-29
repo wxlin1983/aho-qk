@@ -89,7 +89,7 @@ func _build(v: VBoxContainer) -> void:
 	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(resume)
 	_resume = resume
-	_pad_hint = W.dim(Lang.t("D-pad: Select    A: OK    B: Resume"))
+	_pad_hint = W.dim(Lang.t("D-pad: Select    Left/Right: Change    A: OK    B: Resume"))
 	_pad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_pad_hint)
 	_confirmation = VBoxContainer.new()

@@ -16,6 +16,8 @@ const CharacterPreview := preload("res://ui/character_preview.gd")
 const PadInput := preload("res://core/pad_input.gd")
 const MatchFlow := preload("res://net/match_flow.gd")
 const W := preload("res://ui/menu_widgets.gd")
+const Stepper := preload("res://ui/stepper.gd")
+const NumberField := preload("res://ui/number_field.gd")
 const RoomList := preload("res://ui/room_list.gd")
 const MatchLauncher := preload("res://ui/match_launcher.gd")
 
@@ -46,7 +48,7 @@ const C_WARNING := W.C_WARNING
 const HOME_WIDTH := 440
 
 var _v := {}                       # Selected values persisted in settings.
-var _mode := ""                    # "" is home; "settings" is the settings page.
+var _mode := ""                    # "" is home; "settings" and "setup" (first start) are single pages.
 var _step := 0
 var _background: MenuBackground
 var _page: VBoxContainer           # Current page contents.
@@ -81,6 +83,10 @@ func _ready() -> void:
 		_v.ip = _join_retry.ip
 		_v.port = str(_join_retry.port)
 		_mode = "join"
+	if Settings.needs_setup():
+		_mode = "setup"
+		Settings.fullscreen = true             # Suggested; nothing changes until the player confirms.
+		Settings.resolution = DisplayServer.screen_get_size()
 	_build_frame()
 	Input.joy_connection_changed.connect(_on_pad_changed)
 	_show()
@@ -123,7 +129,7 @@ func _arg_rules(args: PackedStringArray) -> Dictionary:
 
 ## Current page name; "" means home.
 func page() -> String:
-	if _mode == "" or _mode == "settings":
+	if _mode in ["", "settings", "setup"]:
 		return _mode
 	return FLOWS[_mode][_step]
 
@@ -137,7 +143,7 @@ func choose_mode(mode: String) -> void:
 
 
 func back() -> void:
-	if _mode == "":
+	if _mode in ["", "setup"]:                # The first-start page only ends with its button.
 		return
 	_save()
 	if _mode == "settings" or _step == 0:
@@ -150,6 +156,9 @@ func back() -> void:
 
 ## Advance, or launch from confirmation; save selections on each page change.
 func next() -> void:
+	if _mode == "setup":
+		_finish_setup()
+		return
 	if _mode == "join" and page() == "character":
 		back()
 		return
@@ -402,11 +411,10 @@ func _show() -> void:
 		_discovery = null
 	var p := page()
 	_shown_page = _mode + "/" + p
-	_back_btn.visible = p != ""
-	_next_btn.visible = p in ["map", "character", "confirm"]
+	_back_btn.visible = p not in ["", "setup"]
+	_next_btn.visible = p in ["map", "character", "confirm", "setup"]
 	_next_btn.disabled = false
 	_next_btn.focus_neighbor_top = NodePath()
-	_next_btn.focus_neighbor_left = NodePath()
 	_next_btn.text = Lang.t("Back to room list") if _mode == "join" else Lang.t("Next")
 	_header.visible = p != ""
 	_shown_lang = Lang.current
@@ -416,6 +424,9 @@ func _show() -> void:
 	_status.add_theme_color_override("font_color", C_WARNING)
 	if p == "settings":
 		_header.text = Lang.t("Settings")
+	elif p == "setup":
+		_header.text = Lang.t("Welcome to aho qk")
+		_next_btn.text = Lang.t("Start ▶")
 	elif p != "":
 		var flow: Array = FLOWS[_mode]
 		var mode_name := Lang.t(MODES.filter(func(m): return m.id == _mode)[0].name)
@@ -424,6 +435,7 @@ func _show() -> void:
 	match p:
 		"": _page_main()
 		"settings": _page_settings()
+		"setup": _page_setup()
 		"practice": _page_practice()
 		"map": _page_map()
 		"character": _page_character()
@@ -492,6 +504,53 @@ func _page_main() -> void:
 		who.add_child(l)
 
 
+func _page_setup() -> void:
+	var center := CenterContainer.new()
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_page.add_child(center)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 640
+	box.add_theme_constant_override("separation", 14)
+	center.add_child(box)
+	box.add_child(W.section(Lang.t("Language")))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	box.add_child(grid)
+	for id: String in Lang.LIST:                # Each under its own name, so nobody has to read another language first.
+		var b := W.button(Lang.LIST[id], _pick_language.bind(id), Vector2(313, 60))
+		b.name = "Lang_" + id
+		b.add_theme_font_size_override("font_size", 22)
+		W.style_button(b, id == Lang.current)
+		grid.add_child(b)
+	box.add_child(W.spacer(10))
+	box.add_child(W.section(Lang.t("Display")))
+	SettingsUI.resolution_row(box, func() -> void: pass)
+	var full := W.check_box(Lang.t("Fullscreen"), Settings.fullscreen)
+	full.name = "Fullscreen"
+	full.toggled.connect(func(on: bool) -> void: Settings.fullscreen = on)
+	box.add_child(full)
+	full.custom_minimum_size.y = 42
+	box.add_child(W.dim(Lang.t("You can change all of this later in Settings")))
+
+
+func _pick_language(id: String) -> void:
+	Settings.language = id
+	if id != Lang.current:
+		Lang.apply(id)                        # The menu rebuilds itself (_notification).
+
+
+func _finish_setup() -> void:
+	Settings.language = Lang.current           # Also when the suggested language was simply left as it is.
+	Settings.setup_done = true
+	Settings.save_all()
+	Settings.apply_display()
+	Log.info("menu", "First start: language=%s resolution=%s fullscreen=%s" % [Settings.language, Settings.resolution, Settings.fullscreen])
+	_mode = ""
+	_show()
+
+
 func _page_settings() -> void:
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -520,7 +579,7 @@ func _page_settings() -> void:
 	details.add_theme_constant_override("separation", 12)
 	panel.add_child(details)
 	details.add_child(W.section(Lang.t("How to adjust")))
-	details.add_child(W.dim(Lang.t("Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text.")))
+	details.add_child(W.dim(Lang.t("Up and down choose a setting, left and right change it. A flips a switch or edits text.")))
 	var tip := W.dim("")
 	details.add_child(tip)
 	for control: Control in box.find_children("*", "Control", true, false):
@@ -593,8 +652,7 @@ func _page_map() -> void:
 		button.pressed.connect(show_map.bind(m))
 		button.focus_entered.connect(func() -> void:
 			show_map.call(m)
-			_next_btn.focus_neighbor_top = _next_btn.get_path_to(button)
-			_next_btn.focus_neighbor_left = _next_btn.get_path_to(button))
+			_next_btn.focus_neighbor_top = _next_btn.get_path_to(button))
 		button.mouse_entered.connect(show_map.bind(m))
 		button.gui_input.connect(_card_input)
 		list.add_child(button)
@@ -668,8 +726,8 @@ func _page_confirm() -> void:
 		_second_player_rows(right)
 	right.add_child(W.section(Lang.t("Match rules")))
 	_team_rules_row(right)
-	_edit_row(right, Lang.t("Frag limit"), "fraglimit")
-	_edit_row(right, Lang.t("Time limit (min)"), "timelimit")
+	_edit_row(right, Lang.t("Frag limit"), "fraglimit", 5.0)
+	_edit_row(right, Lang.t("Time limit (min)"), "timelimit", 5.0)
 	right.add_child(W.dim(Lang.t("Set both to 0 for free play (no warmup or match phases)")))
 	_movement_row(right)
 	right.add_child(W.section(Lang.t("Computer players")))
@@ -683,10 +741,13 @@ func _page_confirm() -> void:
 	_spin_row(right, Lang.t("Skill (1-5)"), "bot_skill", 1, 5)
 	if _mode == "host":
 		right.add_child(W.section(Lang.t("Connection")))
-		_edit_row(right, "Port", "port")
+		_edit_row(right, "Port", "port", 1.0)
 		right.add_child(W.dim(Lang.t("Others on the LAN see this room under \"Join a room\"")))
 	W.align_labels(left)
 	W.align_labels(right)
+	for control: Control in right.find_children("*", "Control", true, false):
+		if control is BaseButton or control is LineEdit:
+			control.custom_minimum_size.y = 38
 
 
 ## Movement mode for everyone in the room; F1 only switches it in practice.
@@ -696,9 +757,8 @@ func _movement_row(box: VBoxContainer) -> void:
 	l.text = Lang.t("Movement mode")
 	l.custom_minimum_size = Vector2(160, 0)
 	row.add_child(l)
-	var opt := OptionButton.new()
+	var opt := Stepper.new()
 	opt.name = "MoveMode"
-	opt.custom_minimum_size = Vector2(200, 0)
 	opt.add_item(Lang.t("VQ3 (original)"))
 	opt.add_item(Lang.t("CPM (air control)"))
 	opt.selected = 1 if bool(_v.cpm) else 0
@@ -733,9 +793,8 @@ func _second_player_rows(box: VBoxContainer) -> void:
 	l.text = Lang.t("2P character")
 	l.custom_minimum_size = Vector2(160, 0)
 	row.add_child(l)
-	var opt := OptionButton.new()
+	var opt := Stepper.new()
 	opt.name = "Character2"
-	opt.custom_minimum_size = Vector2(200, 0)
 	var pick := 0
 	for i in CharacterModel.LIST.size():
 		opt.add_item(Lang.t(CharacterModel.LIST[i].name))
@@ -761,6 +820,8 @@ func _on_pad_changed(_device: int, connected: bool) -> void:
 func _update_pad_hints() -> void:
 	_pad_hint_panel.visible = not Input.get_connected_joypads().is_empty()
 	var labels := [Lang.t("D-pad: Select"), Lang.t("A: OK")]
+	if page() in ["settings", "setup", "confirm"]:
+		labels.insert(1, Lang.t("Left/Right: Change"))
 	if _back_btn.visible:
 		labels.append(Lang.t("B: Back"))
 	if _next_btn.visible:
@@ -843,20 +904,21 @@ func _name_field(box: VBoxContainer) -> void:
 	box.add_child(row)
 
 
-## Label/text field row updating _v[key].
-func _edit_row(box: VBoxContainer, label: String, key: String) -> void:
+## Label/text field row updating _v[key]. increment: gives a number arrows that change it by this much.
+func _edit_row(box: VBoxContainer, label: String, key: String, increment := 0.0) -> void:
 	var row := HBoxContainer.new()
 	var l := Label.new()
 	l.text = label
 	l.custom_minimum_size = Vector2(160, 0)
 	row.add_child(l)
-	var e := LineEdit.new()
+	var e: LineEdit = NumberField.new() if increment > 0.0 else LineEdit.new()
 	e.name = "Edit_" + key
-	if key == "name2":
+	if increment > 0.0:
+		e.increment = increment
+	else:
 		e.max_length = 16
 		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	e.text = str(_v[key])
-	e.custom_minimum_size = Vector2(120, 0)
 	e.text_changed.connect(func(t: String) -> void:
 		_v[key] = t
 		if _validation_field == key:
@@ -868,22 +930,22 @@ func _edit_row(box: VBoxContainer, label: String, key: String) -> void:
 	box.add_child(row)
 
 
-## Label/numeric field row bounded by lo/hi and updating _v[key].
+## Label/number row from lo to hi, updating _v[key].
 func _spin_row(box: VBoxContainer, label: String, key: String, lo: int, hi: int) -> void:
 	var row := HBoxContainer.new()
 	var l := Label.new()
 	l.text = label
 	l.custom_minimum_size = Vector2(160, 0)
 	row.add_child(l)
-	var sp := SpinBox.new()
-	sp.name = "Spin_" + key
-	sp.min_value = lo
-	sp.max_value = hi
-	sp.value = clampi(int(_v[key]), lo, hi)
-	_v[key] = int(sp.value)
-	sp.custom_minimum_size = Vector2(120, 0)
-	sp.value_changed.connect(func(v: float) -> void: _v[key] = int(v))
-	row.add_child(sp)
+	var opt := Stepper.new()
+	opt.name = "Step_" + key
+	opt.wrap = false
+	for i in range(lo, hi + 1):
+		opt.add_item(str(i))
+	_v[key] = clampi(int(_v[key]), lo, hi)
+	opt.selected = _v[key] - lo
+	opt.item_selected.connect(func(i: int) -> void: _v[key] = lo + i)
+	row.add_child(opt)
 	box.add_child(row)
 
 
@@ -891,7 +953,7 @@ func _spin_row(box: VBoxContainer, label: String, key: String, lo: int, hi: int)
 func _team_rules_row(box: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_child(W.section(Lang.t("Game mode")))
-	var opt := OptionButton.new()
+	var opt := Stepper.new()
 	opt.name = "MatchMode"
 	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opt.add_item(Lang.t("Deathmatch"))

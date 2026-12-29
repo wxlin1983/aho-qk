@@ -14,6 +14,7 @@ isolate_test_data() {
         *) echo "Unsupported test data platform: $(uname -s)" >&2; return 1 ;;
     esac
     export AHOQK_LANG="${AHOQK_LANG:-zh_TW}"   # The tests read the interface text; do not depend on the system language.
+    export AHOQK_SETUP="${AHOQK_SETUP:-skip}"  # The empty directory is no first start: open the home page.
     printf 'Test data: %s\n' "$root"
 }
 

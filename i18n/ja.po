@@ -119,8 +119,8 @@ msgid "How to adjust"
 msgstr "操作方法"
 
 #: menu.gd
-msgid "Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text."
-msgstr "上下で項目を選び、左右でスライダーを動かす。A でリストを開く、切り替える、文字を入力する。"
+msgid "Up and down choose a setting, left and right change it. A flips a switch or edits text."
+msgstr "上下で項目を選び、左右で変更する。A で切り替え、文字の入力。"
 
 #: menu.gd
 msgid "Suggested players: %s"
@@ -667,8 +667,8 @@ msgid "Resume"
 msgstr "ゲームに戻る"
 
 #: ui/pause_menu.gd
-msgid "D-pad: Select    A: OK    B: Resume"
-msgstr "十字キー 選択    A 決定    B 戻る"
+msgid "D-pad: Select    Left/Right: Change    A: OK    B: Resume"
+msgstr "十字キー 選択    左右 変更    A 決定    B 戻る"
 
 #: ui/scoreboard.gd
 msgid "Deathmatch"
@@ -1515,3 +1515,24 @@ msgstr "チームキル：%s"
 
 msgid "Both teams need a player"
 msgstr "両チームにプレイヤーが必要です"
+
+msgid "Welcome to aho qk"
+msgstr "aho qk へようこそ"
+
+msgid "Display"
+msgstr "画面"
+
+msgid "Resolution"
+msgstr "解像度"
+
+msgid "%d × %d (this screen)"
+msgstr "%d × %d（この画面）"
+
+msgid "In fullscreen a lower resolution draws the 3D picture faster; text stays sharp"
+msgstr "フルスクリーンで低くすると 3D の描画が速くなり、文字は鮮明なままです"
+
+msgid "You can change all of this later in Settings"
+msgstr "すべて後から「設定」で変更できます"
+
+msgid "Left/Right: Change"
+msgstr "左右 変更"

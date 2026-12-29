@@ -186,7 +186,7 @@ func _pages() -> void:
 		check("%s editing the invalid field clears its error" % id, menu._status.text.is_empty())
 		menu._v = saved
 		menu.choose_mode("settings")
-		var list: OptionButton = menu.find_child("Language", true, false)
+		var list: Button = menu.find_child("Language", true, false)
 		# Choose the next language through the list, as a player does.
 		var next: int = (Lang.LIST.keys().find(id) + 1) % Lang.LIST.size()
 		await _frames()

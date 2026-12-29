@@ -43,6 +43,16 @@ func _run() -> void:
 	check("Camera FOV is vertical, so wide screens see more to the sides", p.camera.keep_aspect == Camera3D.KEEP_HEIGHT, "")
 	check("Camera applies configured FOV", absf(p.camera.fov - Settings.vertical_fov()) < 0.01, "%.2f" % p.camera.fov)
 
+	# Resolution: window size, or in fullscreen the share of the screen the 3D picture is drawn with.
+	var laptop := Vector2i(1920, 1080)
+	check("Only sizes that fit are offered, the screen's own last", Settings.resolutions(laptop) == [Vector2i(1280, 720), Vector2i(1600, 900), laptop]
+			and Settings.resolutions(Vector2i(1366, 768)) == [Vector2i(1280, 720), Vector2i(1366, 768)], str(Settings.resolutions(laptop)))
+	check("Fullscreen draws fewer pixels at a lower resolution", is_equal_approx(Settings.render_scale(Vector2i(1280, 720), laptop, true), 2.0 / 3.0)
+			and Settings.render_scale(laptop, laptop, true) == 1.0 and Settings.render_scale(Vector2i(3840, 2160), laptop, true) == 1.0, "")
+	check("Windows and untouched settings draw every pixel", Settings.render_scale(Vector2i(1280, 720), laptop, false) == 1.0
+			and Settings.render_scale(Vector2i.ZERO, laptop, true) == 1.0, "")
+	_first_start()
+
 	# Save and reload.
 	Settings.sensitivity = 4.5
 	Settings.fov = 105.0
@@ -170,3 +180,26 @@ func _run() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
 	print("ALL PASS (0 failed)" if fails == 0 else "FAILURES (%d failed)" % fails)
 	quit(1 if fails else 0)
+
+
+## Without a settings file the game asks once; a file from before the page existed counts as answered.
+func _first_start() -> void:
+	OS.set_environment("AHOQK_SETUP", "ask")
+	DirAccess.remove_absolute(Settings.PATH)
+	Settings.load_all(true)
+	check("A computer without settings is asked", Settings.needs_setup(), "")
+	Settings.save_all()                                      # Settings can be written before the player has confirmed.
+	Settings.load_all(true)
+	check("Closing the game halfway asks again", Settings.needs_setup(), "")
+	Settings.setup_done = true
+	Settings.resolution = Vector2i(1600, 900)
+	Settings.save_all()
+	Settings.resolution = Vector2i.ZERO
+	Settings.load_all(true)
+	check("The answer is remembered", not Settings.needs_setup() and Settings.resolution == Vector2i(1600, 900), str(Settings.resolution))
+	var old := ConfigFile.new()
+	old.set_value("mouse", "sensitivity", 5.0)
+	old.save(Settings.PATH)
+	Settings.load_all(true)
+	check("Older settings files are not asked", not Settings.needs_setup() and Settings.resolution == Vector2i.ZERO, "")
+	OS.set_environment("AHOQK_SETUP", "skip")

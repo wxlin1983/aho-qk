@@ -168,7 +168,7 @@ func _menu() -> void:
 			menu._step = 2
 			menu._show()
 			await frames()
-			var option: OptionButton = menu.find_child("MatchMode", true, false)
+			var option: Button = menu.find_child("MatchMode", true, false)
 			var friendly: CheckButton = menu.find_child("FriendlyFire", true, false)
 			check("%s %s: team mode and friendly-fire choice reach rules" % [locale, mode], option.selected == 1 and friendly.visible and menu._rules().mode == "tdm" and menu._rules().friendly_fire)
 			friendly.button_pressed = false
@@ -183,7 +183,7 @@ func _menu() -> void:
 				check("%s: keyboard/controller focus scrolls the port into view" % locale, scroll.get_global_rect().encloses(port.get_global_rect()))
 			var command: Dictionary = menu._arg_rules(["--mode", "tdm", "--friendly-fire"])
 			check("Dedicated command-line options reach team rules", command.mode == "tdm" and command.friendly_fire)
-			option.select(0)
+			option.selected = 0
 			option.item_selected.emit(0)
 			check("%s %s: FFA remains selectable" % [locale, mode], menu._rules().mode == "ffa" and not friendly.visible)
 			menu.free()
