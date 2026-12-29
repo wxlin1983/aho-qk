@@ -16,6 +16,7 @@ its outer edge and two ore carts as cover.
 """
 import math
 import areas as A
+import clips
 
 SUMP_Y = -4.0
 G, M, U, CROWN = 0.0, 3.0, 6.0, 9.0
@@ -104,13 +105,18 @@ ITEMS = [
     ("haste", 16.5, -4.0, -6.0),  # Lower ring corridor: a detour from the pads and the red armor.
 ]
 SPAWNS = [
-    ((-8.4, U, 23.0), (0.0, 0.0)), ((-8.4, U, -23.0), (0.0, 0.0)), ((5.5, U, -31.0), (0.0, 0.0)),
+    ((-8.4, U, 23.0), (0.0, 0.0)), ((-8.4, U, -23.0), (0.0, 0.0)), ((5.5, U, -31.0), (-12.0, -27.9)),
     ((-12.6, M, -11.4), (0.0, 0.0)), ((16.9, M, 6.2), (0.0, 0.0)), ((-2.4, M, -16.9), (0.0, 0.0)),
-    ((-10.8, G, 6.25), (0.0, 0.0)), ((-9.0, SUMP_Y, 15.6), (0.0, 0.0)), ((5.5, SUMP_Y, 3.0), (0.0, 0.0)),
+    ((-10.8, G, 6.25), (0.0, 0.0)), ((-9.0, SUMP_Y, 15.6), (-16.3, 5.6)), ((5.5, SUMP_Y, 3.0), (0.0, 0.0)),
     ((-17.3, U, 17.3), (0.0, 0.0)),
 ]
 PADS = [("PadSump", (0.0, SUMP_Y, 6.2), (0.0, M, 18.0))]     # Sump -> Ring 2 south; clear of the bore hatch
                                                              # (r 4.2) and the south sump stair (r 7.2).
+PLAYER_CLIPS = [                                             # The four clamping yokes on the crown (clips.py).
+    (f"Yoke{a}", [(math.cos(math.radians(a)) * r - math.sin(math.radians(a)) * w,
+                   math.sin(math.radians(a)) * r + math.cos(math.radians(a)) * w)
+                  for r, w in ((CROWN_R[1] - 0.15, -1.0), (CROWN_R[1] + 1.85, -1.0), (CROWN_R[1] + 1.85, 1.0), (CROWN_R[1] - 0.15, 1.0))],
+     CROWN + 2.2, CLIP_Y) for a in (45, 135, 225, 315)]
 SHORTCUTS = [
     ("S1", (-17.0, -9.0), (-22.0, -12.0), "Ring 2 踩銅管頂 (4.5 m) 跳上 Ring 3"),
     ("S2", (-35.0, 0.0), (-7.5, 0.0), "西側陽台 10 m strafe 跳過 8.5 m 到鑽頭頂 9 m (23 m 助跑)"),

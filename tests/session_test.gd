@@ -193,6 +193,12 @@ func _bot_and_death() -> void:
 	check("Bots share one goal path query per step", queued > 2 and steps >= queued and steps <= queued + 1,
 			"candidates=%d steps=%d" % [queued, steps])
 	check("Both bots get a goal", brain._goal_item != null and second._goal_item != null)
+	brain._choose_goal(game, game.bots.nav)
+	bot.get_node("Net")._game = null       # As between leaving a match and the menu.
+	await frames(3)
+	check("A waiting decision is dropped when the match ends", brain.is_scoring() and game.bots.nav._scoring.is_empty())
+	bot.get_node("Net")._game = game
+	brain._candidates.clear()
 
 	SfxLog.record = true
 	SfxLog.history.clear()
@@ -213,6 +219,21 @@ func _bot_and_death() -> void:
 	await frames(3)
 	check("Shots pass through gibs", Damage.trace(me.get_world_3d(), Vector3(0, 60, 5), Vector3(0, 60, -5)).is_empty())
 	gib.free()
+
+	# Player clips (tools/layouts/clips.py) stop players and nothing else.
+	var clip := StaticBody3D.new()
+	clip.collision_layer = Damage.CLIP_LAYER
+	var clip_shape := CollisionShape3D.new()
+	clip_shape.shape = BoxShape3D.new()
+	(clip_shape.shape as BoxShape3D).size = Vector3(4, 4, 1)
+	clip.add_child(clip_shape)
+	game.add_child(clip)
+	clip.global_position = Vector3(0, 60, 0)
+	await frames(3)
+	check("Shots pass through player clips", Damage.trace(me.get_world_3d(), Vector3(0, 60, 5), Vector3(0, 60, -5)).is_empty())
+	check("Player clips stop people and bots", [me, bot].all(func(p: CharacterBody3D) -> bool:
+		return p.test_move(Transform3D(Basis(), Vector3(0, 59, 5)), Vector3(0, 0, -10))))
+	clip.free()
 
 	bot.global_position = me.global_position + Vector3(0, 0, 4)
 	game._kill(1, 1, "rl")

@@ -300,7 +300,8 @@ func _accuracy() -> Dictionary:
 
 # ---------------------------------------------------------------- Analysis
 
-## Rasterize the navmesh onto the grid: cell -> highest walkable y.
+## Rasterize the navmesh onto the grid: cell -> highest walkable y. Roofs and equipment tops that no route leads to are
+## left out, or they would count as cold zones.
 func _walkable() -> Dictionary:
 	var nm: NavigationMesh = game.bots.nav.navmesh
 	var verts := nm.get_vertices()
@@ -313,6 +314,11 @@ func _walkable() -> Dictionary:
 			pts.append(Vector2(verts[vi].x, verts[vi].z))
 			ys += verts[vi].y
 		ys /= poly.size()
+		var mid := Vector3.ZERO
+		for vi in poly:
+			mid += verts[vi] / poly.size()
+		if not game.bots.nav.reachable(mid):
+			continue
 		var lo := pts[0]
 		var hi := pts[0]
 		for q in pts:

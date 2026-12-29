@@ -157,6 +157,8 @@ def build(map_id, write=True):
         m.navlink(a, b)
     for hid, kind, box, _, *clear in getattr(L, "HAZARDS", []):     # Optional 5th field: clearance (m).
         m.hazard(hid, kind, box, *clear)
+    for clip in getattr(L, "PLAYER_CLIPS", []):
+        m.player_clip(*clip)
     for zid, box in getattr(L, "STAT_ZONES", []):
         m.stat_zone(zid, box)
     for i, (pos, face, height) in enumerate(c["signs"]):

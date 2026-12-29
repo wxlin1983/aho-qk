@@ -41,9 +41,10 @@ tools/bake_lightmap.sh             # Bakes maps/lightmaps/<id>.*; settings in to
 tools/lightmap_stamp.gd            # Records which model a lightmap was baked for; lists stale lightmaps.
 tools/bake_planets.sh              # Draws maps/planets/<id>.webp: the planet's clouds as that map sees them.
 tools/map_stats.gd, map_stats.sh   # Bot-match analysis: heat maps, deaths, weapons, items, spawns, stuck spots.
-tools/map_wedge.gd                 # Drops real players on every slope; finds crevices they cannot walk out of.
+tools/map_wedge.gd                 # Drops real players on every slope; finds crevices that hold them or leave them hanging.
 tools/map_headroom.gd              # Finds ramps and stairs whose side runs under a slab.
 tools/map_toes.gd                  # Walks onto every slope; finds feet that stop a walker dead.
+tools/map_perch.gd                 # Rocket jumps real players onto roofs; finds tops with no ordinary way up and no player clip.
 tools/map_leaks.gd                 # Finds seams in the walls through which players see the outside.
 tools/map_clip.gd                  # Finds spots where the view ends up inside geometry without collision.
 tools/jump_probe.gd                # Scripted-input jump margins on a real map (takeoff point, speed, heading error).
@@ -154,7 +155,7 @@ bash tools/map_build.sh --check <id> ...  # 只檢查現況
    - 形狀還會再改就先不要 commit 光照 (AGENTS.md「大檔案」)。
    - 烘完會寫 `maps/lightmaps/<id>.stamp`，記下烘的是哪個模型 (網格名稱、外框和每個頂點的位置，精確到 1 mm)，也要進 git。重新輸出沒改過的模型不會被當成過期。
    - 模型改了之後，`map_test` 會印 `NOTE … lightmap is older than the model`。這只是提醒，不算失敗，因為 Linux 上不能烘。`godot --headless -s tools/lightmap_stamp.gd -- list` 列出全部過期的。
-6. **測試**：`bash tests/with_test_data.sh godot --headless -s tests/map_test.gd -- <id>`。改了形狀再跑穿模偵測 `godot --headless -s tools/map_clip.gd -- <id>`：`CLIP` 是站著鏡頭就會進到模型裡，要修 (補碰撞或移開)；`JUMP` 是跳到最高點才碰到，看情況。再跑漏縫偵測 `godot --headless -s tools/map_leaks.gd -- <id>`：`LEAK` 是靠近牆時看得到外面的縫，要修。有斜面就再跑 `godot --headless --fixed-fps 120 -s tools/map_wedge.gd -- <id>`：`WEDGE` 是掉進去就走不出來的夾縫，要修。再跑淨高偵測 `godot --headless -s tools/map_headroom.gd -- <id>`：`HEAD` 是坡道或樓梯的某一側，人站得下但頭會撞到上方樓板 (LEVEL_DESIGN.md「坡道和上方樓板的邊緣不要對齊」)。再跑坡腳偵測 `godot --headless --fixed-fps 120 -s tools/map_toes.gd -- <id>`：`TOE` 是走上斜坡會在坡腳停住，因為坡腳和地面齊平；把碰撞的坡腳埋到地面以下。bot 卡住會自己跳，對戰看不出來。再跑 `godot --headless -s tools/passage_check.gd -- <id>`，不要比改之前多出太窄的地方 (規範在 LEVEL_DESIGN.md「通道尺寸」)。這些都可以在烘光照前先跑，交付前跑 `bash tests/run_all.sh`。
+6. **測試**：`bash tests/with_test_data.sh godot --headless -s tests/map_test.gd -- <id>`。改了形狀再跑穿模偵測 `godot --headless -s tools/map_clip.gd -- <id>`：`CLIP` 是站著鏡頭就會進到模型裡，要修 (補碰撞或移開)；`JUMP` 是跳到最高點才碰到，看情況。再跑漏縫偵測 `godot --headless -s tools/map_leaks.gd -- <id>`：`LEAK` 是靠近牆時看得到外面的縫，要修。有斜面就再跑 `godot --headless --fixed-fps 120 -s tools/map_wedge.gd -- <id>`：`WEDGE` 是掉進去就走不出來的夾縫，`HANG` 是人懸在兩個面之間、不算落地也不能跳，都要修。再跑淨高偵測 `godot --headless -s tools/map_headroom.gd -- <id>`：`HEAD` 是坡道或樓梯的某一側，人站得下但頭會撞到上方樓板 (LEVEL_DESIGN.md「坡道和上方樓板的邊緣不要對齊」)。再跑坡腳偵測 `godot --headless --fixed-fps 120 -s tools/map_toes.gd -- <id>`：`TOE` 是走上斜坡會在坡腳停住，因為坡腳和地面齊平；把碰撞的坡腳埋到地面以下。bot 卡住會自己跳，對戰看不出來。再跑 `godot --headless -s tools/passage_check.gd -- <id>`，不要比改之前多出太窄的地方 (規範在 LEVEL_DESIGN.md「通道尺寸」)。這些都可以在烘光照前先跑，交付前跑 `bash tests/run_all.sh`。
 7. **看畫面**：`godot --disable-vsync -s tools/map_tour.gd -- <id>` 逐張看，再用 `tools/map_thumbs.gd` 更新選單縮圖。
    - 新的背景或特效要從玩家站得到的地方看，不能只看單獨的預覽圖：散熱陣列的行星閃電第一版全落在地平線下，單看行星圖很正常。
    - 會動的東西拍連續畫面，確認看得到，頻率也合適。
@@ -244,6 +245,7 @@ bash tools/map_stats.sh [seconds=300]                                           
   - 缺口的兩端放在離邊緣 1~3 m 的地板上，讓 bot 有助跑，中間要是直線、沒有障礙。
   - 缺口太寬、平跑跳不到時 bot 不會走，`map_test` 會失敗。同高約 6.7 m，對面低 1 m 約 7.8 m，高 1 m 約 5.2 m。
 - `HAZARDS = [(名稱, "kill" 或 "lava", (x0, x1, y0, y1, z0, z1), 顯示用的框, [距離])]`：第 5 欄可省略，預設 8 m (出生點、物品、跳台、傳送門要離這麼遠)。只有刻意貼著路線的危險區 (例如 dock2 的深谷) 才寫比較小的值，要寫明原因。
+- `PLAYER_CLIPS = [(名稱, [(x, z), …], y0, y1)]`：只擋玩家的牆，封住只有火箭跳到得了的頂面 (規則在 LEVEL_DESIGN.md「火箭跳」)。底貼著頂面、頂到罩子，平面要是凸多邊形；方塊、稜柱和環用 `tools/layouts/clips.py` 產生。寫進場景而不是模型，所以不用重建模或重烘。
 - `TELEPORTS = [(名稱, 入口位置, 走進去的方向, 出口位置, 出來面向的方向)]`
 - `STAT_ZONES = [(名稱, (x0, x1, y0, y1, z0, z1))]`：選用，只給 `map_stats.gd` 統計用 (進出、換層、死亡)，不影響遊戲。改版前後用同一個名稱、同一個範圍，才能比較。
 - 地板區塊標上 `open` / `semi` / `closed`，用來算空間比例。

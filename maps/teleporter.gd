@@ -14,6 +14,7 @@ extends Area3D
 const GUIDE_COLOR := Color(1.0, 0.89, 0.72)    # maps/map_base.gd GUIDE_COLOR.
 const TRIGGER_FRONT := 1.0                     # Trigger depth in front of the field (m).
 const TRIGGER_BACK := 0.26                     # Up to the back plate's face (m).
+const LATE := 0.5                              # How far (m) a fast body may be past the trigger when the signal comes.
 
 @export var destination := Vector3.ZERO        # Exit point on the floor (world coordinates).
 @export var exit_yaw := 0.0                    # Head yaw after the jump (radians, Godot Y rotation).
@@ -57,6 +58,10 @@ func _add_field() -> void:
 ## trigger_teleporter_touch: skip dead players (PM_DEAD); everything else is in player.teleport_to.
 func _on_body_entered(body: Node3D) -> void:
 	if body.has_method("teleport_to") and not body.dead and body.is_simulated():
+		# The signal comes a physics step late: whoever died in the gate has respawned elsewhere by then.
+		var box := global_transform * AABB(Vector3(-size.x * 0.5, 0, -TRIGGER_BACK), Vector3(size.x, size.y, TRIGGER_FRONT + TRIGGER_BACK))
+		if not box.grow(LATE).intersects(body.get_damage_aabb()):
+			return
 		var game: Node = body.online_game()
 		if game and not game.multiplayer.is_server():
 			game.combat.request_teleport(self, body.get_node("Net"))

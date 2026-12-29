@@ -3,6 +3,8 @@ extends Area3D
 ## apex is the trajectory peak in world coordinates, authored as the Q3-style target.
 ## Glowing disk and faint column; cyan in tests, GUIDE_COLOR on station maps.
 
+const LATE := 0.5                              # How far (m) a fast body may be past the trigger when the signal comes.
+
 @export var apex := Vector3(0, 10, 0)
 @export var radius := 1.0
 @export var color := Color(0.2, 0.8, 1.0)
@@ -55,5 +57,8 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body.has_method("launch_to"):
+	# The signal comes a physics step late: whoever died on the pad has respawned elsewhere by then, and the launch
+	# from there to this pad's apex threw them across the map at up to 5000 ups.
+	var box := global_transform * AABB(Vector3(-radius, 0, -radius), Vector3(radius * 2.0, 0.5, radius * 2.0))
+	if body.has_method("launch_to") and box.grow(LATE).intersects(body.get_damage_aabb()):
 		body.launch_to(apex)

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Findings of the map checks that were looked at and accepted: tools/map_exceptions.json, a list of
-##   {"map": id, "check": "passage" | "clip" | "leaks" | "wedge" | "toes" | "headroom", "kind": first word of the finding,
+##   {"map": id, "check": "passage" | "clip" | "leaks" | "wedge" | "toes" | "headroom" | "perch", "kind": first word of the finding,
 ##    "at": [x, y, z], "why": reason, "later": true for a real defect that waits for the map's next rebuild}
 ## A listed finding is still printed, but does not fail the check, so that anything new does. Without "later" the reason
 ## must hold for players; "it was already there" is not one. Remove "later" entries together with the defect.

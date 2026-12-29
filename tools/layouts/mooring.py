@@ -9,6 +9,7 @@ Keep the pad to E away from the head of the west ramp, and the landing of the pa
 pad, or players get launched twice. The gallery's west end is a dead end, so it stays short and holds the plasma gun.
 """
 import areas as A
+import clips
 
 # Platforms: (x0, x1, z0, z1, floor).
 BARGE = (-20.0, 20.0, 4.0, 26.0, 0.0)
@@ -71,6 +72,12 @@ PADS = [("PadCrane", (-12.0, 0.0, 6.5), (-19.0, 6.0, -18.0)), ("PadTower", (14.0
 TELEPORTS = [("TeleHold", (-25.2, 6.0, -15.0), 180.0, (-11.2, -4.0, 9.5), 0.0)]
 # Bots: the two 6 m gaps of the descending chain, taken at a run.
 NAVLINKS = [((-12.7, 6.0, -20.0), (-4.8, 4.0, -20.5)), ((5.3, 4.0, -18.5), (13.2, 3.0, -18.0))]
+PLAYER_CLIPS = [                                     # clips.py
+    clips.prism("BallastN", TOWER[1] + 3.0, TOWER[2] + 3.2, 2.7, TOWER[4] + 8.5, LID_Y, 16),
+    clips.prism("BallastS", TOWER[1] + 3.0, TOWER[3] - 3.2, 2.7, TOWER[4] + 6.0, LID_Y, 16),
+    clips.box("Cabin", TENDER[0] - 4.0, TENDER[0], TENDER[2] + 0.4, TENDER[3] - 0.4, TENDER[4] + 3.5, LID_Y),
+    clips.box("Derrick", -5.0, -2.6, 23.7, 25.9, DERRICK[3], LID_Y),
+]
 SHORTCUTS = [
     ("S1", (-13.5, -13.0), (-13.5, 5.5), "B strafe 跳回甲板 (16 m，低 6 m，480 ups；短一點落在維修廊)"),
     ("S2", (20.0, -9.0), (18.5, 5.0), "C strafe 跳回甲板 (12 m，低 3 m，約 420 ups)"),

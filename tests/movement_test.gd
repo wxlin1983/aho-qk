@@ -292,6 +292,27 @@ func _run() -> void:
 				"hp=%.0f armor=%.0f (expected -%d)" % [p.health, p.armor, c[2]])
 	p.self_damage = false
 
+	# Standing on another player: whoever leaves by respawn, teleporter or running takes nobody along (Q3).
+	var below: CharacterBody3D = load("res://player/player.tscn").instantiate()
+	below.is_bot = true                    # No keyboard for this one.
+	main.add_child(below)
+	for away: Vector3 in [Vector3(-20, 0.05, 30), Vector3(-47, 0.05, 50)]:
+		await place(Vector3(-50, 2.5, 50), 0)
+		below.global_position = Vector3(-50, 0.05, 50)
+		p.global_position = Vector3(-50, 2.0, 50)
+		p.velocity = Vector3.ZERO
+		await frames(0.5)
+		var stood := p.global_position.y
+		below.global_position = away
+		var fastest := 0.0
+		for i in 60:
+			await physics_frame
+			fastest = maxf(fastest, ups())
+		var moved := Vector2(p.global_position.x + 50.0, p.global_position.z - 50.0).length()
+		check("not carried off by the player below", stood > 1.5 and moved < 0.1 and fastest < 10.0,
+				"stood at %.2f m, moved %.2f m, %.0f ups" % [stood, moved, fastest])
+	below.free()
+
 	print("\n%s (%d failed)" % ["ALL PASS" if fails == 0 else "FAILURES", fails])
 	quit(1 if fails else 0)
 

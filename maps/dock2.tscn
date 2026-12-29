@@ -38,6 +38,9 @@ glow_intensity = 0.6
 glow_bloom = 0.05
 glow_hdr_threshold = 0.9
 
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy"]
+points = PackedVector3Array(-30, 8, -18, 22, 8, -18, 22, 8, -13, -30, 8, -13, -30, 15, -18, 22, 15, -18, 22, 15, -13, -30, 15, -13)
+
 [node name="Dock2" type="Node3D"]
 script = ExtResource("1_base")
 palette = "station"
@@ -167,6 +170,13 @@ kind = "kill"
 size = Vector3(44, 37, 8)
 metadata/clearance = 3
 
+[node name="PlayerClips" type="StaticBody3D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Canopy" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy")
+
 [node name="StatZones" type="Node3D" parent="."]
 
 [node name="Mega" type="Marker3D" parent="StatZones"]
@@ -194,10 +204,10 @@ transform = Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 12.5, 
 transform = Transform3D(0.2737, 0, 0.9618, 0, 1, 0, -0.9618, 0, 0.2737, 24.6, 0.1, 7)
 
 [node name="Spawn7" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(-0.0948, 0, 0.9955, 0, 1, 0, -0.9955, 0, -0.0948, 42, 6.1, -4)
+transform = Transform3D(-0.9999, 0, -0.0111, 0, 1, 0, 0.0111, 0, -0.9999, 42, 6.1, -4)
 
 [node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(-0.5735, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5735, -30, 3.1, -21)
+transform = Transform3D(-0.0712, 0, -0.9975, 0, 1, 0, 0.9975, 0, -0.0712, -30, 3.1, -21)
 
 [node name="Spawn9" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(-0.204, 0, -0.979, 0, 1, 0, 0.979, 0, -0.204, -12, 3.1, -23)

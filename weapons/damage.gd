@@ -10,7 +10,9 @@ extends RefCounted
 const U := 32.0
 ## Gibs (characters/character_model.gd) live on their own layer; shots and sight lines pass through them.
 const GIB_LAYER := 1 << 7
-const HIT_MASK := 0xFFFFFFFF & ~GIB_LAYER
+## Invisible walls over tops that nobody should stand on (tools/layouts/clips.py) stop players and nothing else.
+const CLIP_LAYER := 1 << 8
+const HIT_MASK := 0xFFFFFFFF & ~GIB_LAYER & ~CLIP_LAYER
 
 
 ## Radius damage = damage * (1 - distance to nearest AABB point / radius).

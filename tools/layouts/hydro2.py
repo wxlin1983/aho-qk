@@ -18,6 +18,7 @@ The water runs in a loop: weir box on T2, waterfall, channel, tunnel, sump in th
 the wall, weir box.
 """
 import areas as A
+import clips
 
 HALF = 28.0
 T1, T2, T3, T4 = 0.0, 3.0, 6.0, 9.0
@@ -88,9 +89,9 @@ ITEMS = [
 ]
 # The middle of T2 and the edge of T3 are seen from every terrace above and below: spawn beside a wall instead.
 SPAWNS = [
-    ((-20.0, T1, 25.0), (0.0, 0.0)), ((-2.0, T1, 16.0), (0.0, 0.0)), ((16.0, T1, 13.5), (0.0, 0.0)),
+    ((-20.0, T1, 25.0), (0.0, 0.0)), ((-2.0, T1, 16.0), (0.0, 0.0)), ((16.0, T1, 13.5), (9.1, 17.5)),
     ((-32.0, T2, 8.0), (-29.0, 3.5)), ((-7.0, T2, -5.0), (-2.0, 4.0)), ((-24.5, T2, -4.5), (0.0, 0.0)),
-    ((-1.0, T3, -19.0), (-2.0, -8.0)), ((19.0, T2, -22.5), (0.0, 0.0)), ((-20.0, T4, -25.0), (0.0, 0.0)),
+    ((-1.0, T3, -19.0), (-2.0, -8.0)), ((19.0, T2, -22.5), (20.6, -16.0)), ((-20.0, T4, -25.0), (0.0, 0.0)),
     ((5.0, T4, -25.5), (0.0, 0.0)),
 ]
 # Round-2 interiors.
@@ -141,6 +142,7 @@ STAT_ZONES = [
 ]
 # Bots: jump out of the irrigation channel south of the footbridge (1 m).
 NAVLINKS = [((1.0, -1.0, 25.0), (-1.2, T1, 25.0)), ((3.0, -1.0, 23.5), (5.2, T1, 23.5))]
+PLAYER_CLIPS = [clips.box("Mains", -HALF, -HALF + 2.35, -2.6, -0.05, 12.0, ROOF_Y)]              # clips.py
 SHORTCUTS = [
     ("S1", (-3.0, 24.0), (7.0, 24.0), "跳過 4 m 灌溉水槽，不繞到小橋"),
     ("S2", (19.0, -22.0), (19.0, -16.0), "T4 往下跳到東側低區 (6 m，不扣血)"),

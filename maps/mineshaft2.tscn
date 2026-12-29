@@ -35,6 +35,18 @@ glow_intensity = 0.6
 glow_bloom = 0.05
 glow_hdr_threshold = 0.9
 
+[sub_resource type="ConvexPolygonShape3D" id="clip_Yoke45"]
+points = PackedVector3Array(5.9043, 11.2, 4.4901, 7.3186, 11.2, 5.9043, 5.9043, 11.2, 7.3186, 4.4901, 11.2, 5.9043, 5.9043, 24, 4.4901, 7.3186, 24, 5.9043, 5.9043, 24, 7.3186, 4.4901, 24, 5.9043)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Yoke135"]
+points = PackedVector3Array(-4.4901, 11.2, 5.9043, -5.9043, 11.2, 7.3186, -7.3186, 11.2, 5.9043, -5.9043, 11.2, 4.4901, -4.4901, 24, 5.9043, -5.9043, 24, 7.3186, -7.3186, 24, 5.9043, -5.9043, 24, 4.4901)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Yoke225"]
+points = PackedVector3Array(-5.9043, 11.2, -4.4901, -7.3186, 11.2, -5.9043, -5.9043, 11.2, -7.3186, -4.4901, 11.2, -5.9043, -5.9043, 24, -4.4901, -7.3186, 24, -5.9043, -5.9043, 24, -7.3186, -4.4901, 24, -5.9043)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Yoke315"]
+points = PackedVector3Array(4.4901, 11.2, -5.9043, 5.9043, 11.2, -7.3186, 7.3186, 11.2, -5.9043, 5.9043, 11.2, -4.4901, 4.4901, 24, -5.9043, 5.9043, 24, -7.3186, 7.3186, 24, -5.9043, 5.9043, 24, -4.4901)
+
 [node name="MineShaft2" type="Node3D"]
 script = ExtResource("1_base")
 palette = "station"
@@ -109,6 +121,22 @@ script = ExtResource("2_pad")
 apex = Vector3(0, 6.5, 13.6809)
 color = Color(1, 0.89, 0.72, 1)
 
+[node name="PlayerClips" type="StaticBody3D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Yoke45" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Yoke45")
+
+[node name="Yoke135" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Yoke135")
+
+[node name="Yoke225" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Yoke225")
+
+[node name="Yoke315" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Yoke315")
+
 [node name="SpawnPoints" type="Node3D" parent="."]
 
 [node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
@@ -118,7 +146,7 @@ transform = Transform3D(0.9393, 0, -0.3431, 0, 1, 0, 0.3431, 0, 0.9393, -8.4, 6.
 transform = Transform3D(-0.9393, 0, -0.3431, 0, 1, 0, 0.3431, 0, -0.9393, -8.4, 6.1, -23)
 
 [node name="Spawn3" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(-0.9846, 0, 0.1747, 0, 1, 0, -0.1747, 0, -0.9846, 5.5, 6.1, -31)
+transform = Transform3D(-0.1744, 0, 0.9847, 0, 1, 0, -0.9847, 0, -0.1744, 5.5, 6.1, -31)
 
 [node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(-0.6709, 0, -0.7415, 0, 1, 0, 0.7415, 0, -0.6709, -12.6, 3.1, -11.4)
@@ -133,7 +161,7 @@ transform = Transform3D(-0.9901, 0, -0.1406, 0, 1, 0, 0.1406, 0, -0.9901, -2.4, 
 transform = Transform3D(0.5009, 0, -0.8655, 0, 1, 0, 0.8655, 0, 0.5009, -10.8, 0.1, 6.25)
 
 [node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(0.8662, 0, -0.4997, 0, 1, 0, 0.4997, 0, 0.8662, -9, -3.9, 15.6)
+transform = Transform3D(0.8077, 0, 0.5896, 0, 1, 0, -0.5896, 0, 0.8077, -9, -3.9, 15.6)
 
 [node name="Spawn9" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(0.4789, 0, 0.8779, 0, 1, 0, -0.8779, 0, 0.4789, 5.5, -3.9, 3)

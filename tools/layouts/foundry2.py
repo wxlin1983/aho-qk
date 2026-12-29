@@ -11,6 +11,7 @@ one without the other.
 Coordinates follow tools/mapgen.py: meters, +x east, +y up, +z south (north = -z), 32u = 1 m.
 Elevations follow docs/LEVEL_DESIGN.md: pit -4, ground 0, middle 3, upper 6, crown 9.
 """
+import clips
 
 HALF = 30.0                  # Hall half-width: 60 x 60 m.
 PIT_Y = -4.0                 # Pit floor around the smelting tower (3.5 m+ clearance under bridges).
@@ -162,6 +163,10 @@ STAT_ZONES = [
     ("ColdBalconyFoot", (-29.0, -19.0, -0.5, 2.5, -29.0, -15.0)),
 ]
 # Skill shortcuts for the plan: (label, from (x, z), to (x, z), note).
+PLAYER_CLIPS = [                             # clips.py. The skirt's clip ends under the crown, clear of shortcut S2.
+    clips.box("Canopy", CANOPY[0], CANOPY[1], CANOPY[2], CANOPY[3], CANOPY[4] + 0.4, 20.0),
+    clips.prism("TowerSkirt", 0.0, 0.0, TOWER_BASE_R, BASE_TOP, CROWN - 0.5),
+]
 SHORTCUTS = [
     ("S1", (4.0, 21.0), (24.0, 21.0), "strafe 8 m 缺口 (需約 420 ups，南地面 42 m 助跑)"),
     ("S2", (-15.0, 4.0), (-7.0, 6.0), "火箭跳上塔頂 9 m (Mega)"),

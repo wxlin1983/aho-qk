@@ -19,6 +19,7 @@ south) and a partial ridge mid-lane between the fin bank and the catwalk stair. 
 height, so the next stretch of lane only shows from the top. The ridges sit on the deck, clear of the tunnels.
 """
 import areas as A
+import clips
 
 HALF_X, HALF_Z = 24.0, 32.0
 G, M, U = 0.0, 3.0, 6.0
@@ -46,9 +47,9 @@ TRENCHES = [(-4.0, 4.0, -18.0, -12.0), (-4.0, 4.0, 12.0, 18.0)]
 # Ground-level bridge along the side of each trench without the stair, so lane B can be walked end to end.
 TRENCH_BRIDGES = [(-4.0, -2.0, -18.0, -12.0), (2.0, 4.0, 12.0, 18.0)]
 # Half a meter clear of the deck edge at |x| = 4, or whoever hugs that side stops against the tunnel's roof slab. The foot
-# is as wide as the trench: TRENCH_FOOT fills the strip as far up as a body still stands upright under the slab.
+# is as wide as the trench: TRENCH_FOOT fills the strip up to the tunnel, where the deck beside it ends.
 TRENCH_STAIRS = [(1.0, 3.5, -18.0, -12.0, "north"), (-3.5, -1.0, 12.0, 18.0, "south")]
-TRENCH_FOOT = 2.4                                  # m from the foot, where the ramp is 1.8 m below the slab.
+TRENCH_FOOT = 2.0                                  # m from the foot; longer, it sticks out into the tunnel.
 # Outer-lane stairwells: (x0, x1, z0, z1, climbing toward); the low end meets a tunnel.
 # They sit against the fin banks so the lane stays 2.4 m wide beside them.
 STAIRWELLS = [(-15.9, -13.4, -14.0, -8.0, "south"), (13.4, 15.9, -24.0, -18.0, "north"),
@@ -116,7 +117,7 @@ ITEMS = [
     ("quad", -16.6, 0.0, -4.3),  # Lane A: the longest open sight line on the map.
 ]
 SPAWNS = [
-    ((-17.0, RIDGE_H, -21.3), (-17.0, 0.0)), ((0.0, G, 10.0), (0.0, 0.0)), ((17.0, G, -15.0), (17.0, 0.0)),
+    ((-17.0, RIDGE_H, -21.3), (-17.0, 0.0)), ((0.0, G, 10.0), (2.0, 20.0)), ((17.0, G, -15.0), (17.0, 0.0)),
     ((-17.0, G, 15.0), (-17.0, 0.0)), ((0.0, G, 22.0), (0.0, 0.0)), ((15.5, RIDGE_H, 2.25), (17.0, 0.0)),
     # Plaza crates (x=±5) cover the old spots: (-5, -29) was inside the north crate,
     # and (4, 30) left 0.2 m in front of the south one (the 0.9 m spawn box overlaps).
@@ -124,6 +125,8 @@ SPAWNS = [
     ((20.0, M, -30.0), (0.0, 0.0)),
 ]
 PADS = []
+PLAYER_CLIPS = [clips.box("HoodW", -HALF_X, -HOOD_X, -HALF_Z, HALF_Z, 11.0, LID_Y),        # clips.py
+                clips.box("HoodE", HOOD_X, HALF_X, -HALF_Z, HALF_Z, 11.0, LID_Y)]
 SHORTCUTS = [
     ("S1", (4.0, 10.5), (13.0, 10.5), "第二座天橋 5 m 缺口跳過去 (掉下去落到東巷)"),
     ("S2", (-2.0, -6.0), (-17.0, -6.0), "從天橋往下跳到側邊巷道 (6 m，不扣血)"),

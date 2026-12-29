@@ -6,6 +6,7 @@ extends SceneTree
 
 const PORT := 27987
 const Teleporter := preload("res://maps/teleporter.gd")
+const JumpPad := preload("res://maps/jump_pad.gd")
 const Hazard := preload("res://maps/hazard.gd")
 const VoidGuard := preload("res://maps/void_guard.gd")
 const U := 32.0
@@ -13,6 +14,7 @@ const GATE := Vector3(-40, 0, 65)
 const EXIT := Vector3(40, 0, 65)
 const LAVA := Vector3(0, 0, 52)        # Box center on the floor.
 const KILL := Vector3(14, 0, 52)
+const PAD := Vector3(-14, 0, 52)
 
 var game: Node
 var me: CharacterBody3D
@@ -206,6 +208,35 @@ func _run() -> void:
 	await frames(10)
 	check("Respawn after a hazard death stays alive", not game.roster[1].dead and game.roster[1].deaths == d0 + 1,
 			"dead=%s deaths %d -> %d" % [game.roster[1].dead, d0, game.roster[1].deaths])
+
+	# ---- Dying on a jump pad or in a gate must not launch or teleport the next life (the signal comes late).
+	var pad: Area3D = JumpPad.new()
+	pad.apex = PAD + Vector3(0, 8, -6)
+	game.map.add_child(pad)
+	pad.global_position = PAD
+	await place(me, PAD + Vector3(0, 0.05, 1.8))
+	me.velocity = Vector3(0, 0, -10)
+	var top := 0.0
+	for i in 60:
+		await physics_frame
+		top = maxf(top, me.velocity.y)
+	check("Jump pad launches", top > 15.0, "up=%.1f m/s" % top)
+	for spot: Vector3 in [PAD, GATE]:
+		await place(me, Vector3(0, 0.05, 30))
+		game._kill(1, 1, "rl")
+		await frames(3)
+		me.global_position = spot + Vector3(0, 0.05, 0)
+		await frames(90)
+		game.respawn_player(1)
+		var born := me.global_position
+		var fastest := 0.0
+		for i in 20:
+			await physics_frame
+			fastest = maxf(fastest, me.velocity.length() * U)
+		check("New life is not caught by the old %s" % ("pad" if spot == PAD else "gate"),
+				fastest < 320.0 and me.global_position.distance_to(born) < 2.0, "%.0f ups, moved %.1f m" % [
+				fastest, me.global_position.distance_to(born)])
+	pad.free()
 
 	# ---- Bot navigation: links and carving (navigation bakes when the first bot joins).
 	var bid: int = game.bots.add_bot(4)

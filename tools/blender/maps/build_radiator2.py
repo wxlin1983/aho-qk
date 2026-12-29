@@ -58,7 +58,6 @@ def tri_prism(k, group, mat, x0, x1, apex_y, z0, z1, base_y=0.0, collide_name=No
 
 # Side faces move back this far. Lip faces (the stair foot looks straight at them) move back past the
 # 2.5 m stair clearance. The walk slab (y -0.6..0) stays; the bottom of a lip notch keeps a floor.
-_NOTCH = 1.1
 _NOTCH_LIP = 2.6
 
 
@@ -86,38 +85,25 @@ def _subtract(rects, hole):
     return out
 
 
-def _notch_slope(k, pts):
-    """Wedge under the notch: steep enough that it is not a floor, low enough that the 0.7 m body ray misses it."""
-    k.solid("Floor", "floor", pts, "Floor")
-
-
 def _emit_deck(k, xa, xb, za, zb):
-    """Full deck cell, with notches where a trench ramp used to meet a vertical face."""
+    """Full deck cell, with a notch behind the foot of each trench stair. Beside the stair the deck face stays closed:
+    the widened foot reaches it, and a notch there was a pocket that held a player in the air (map_wedge HANG)."""
     holes = []
     if _near(za, -12.0) and xb > 0.4 and xa < 4.6:
-        holes.append((max(xa, 0.4), min(xb, 4.6), za, min(zb, za + _NOTCH_LIP), "z"))
+        holes.append((max(xa, 0.4), min(xb, 4.6), za, min(zb, za + _NOTCH_LIP)))
     if _near(zb, 12.0) and xb > -4.6 and xa < -0.4:
-        holes.append((max(xa, -4.6), min(xb, -0.4), max(za, zb - _NOTCH_LIP), zb, "z"))
-    if _near(xa, 4.0) and zb > -14.0 and za < -12.0:
-        holes.append((xa, min(xb, xa + _NOTCH), max(za, -14.0), min(zb, -12.0), "x"))
-    if _near(xb, -4.0) and zb > 12.0 and za < 14.0:
-        holes.append((max(xa, xb - _NOTCH), xb, max(za, 12.0), min(zb, 14.0), "x"))
+        holes.append((max(xa, -4.6), min(xb, -0.4), max(za, zb - _NOTCH_LIP), zb))
     rects = [(xa, xb, za, zb)]
-    for hx0, hx1, hz0, hz1, _axis in holes:
-        rects = _subtract(rects, (hx0, hx1, hz0, hz1))
+    for hole in holes:
+        rects = _subtract(rects, hole)
     for x0, x1, z0, z1 in rects:
         k.block("Floor", "floor", x0, x1, -4.5, L.G, z0, z1, bevel=0.0)
-    for x0, x1, z0, z1, axis in holes:
+    for x0, x1, z0, z1 in holes:
         if x1 - x0 < 1e-4 or z1 - z0 < 1e-4:
             continue
-        if axis == "z":
-            # Floor only, below the 0.7 m body ray, so the stair foot sees the back wall 2.6 m away
-            # and not a slope in front of it. A walkable wedge there was a 0.9 m STAIR block.
-            k.block("Floor", "floor", x0, x1, -4.5, -4.05, z0, z1, bevel=0.0)
-        else:
-            lip, back = (x0, x1) if _near(x0, 4.0) else (x1, x0)
-            pts = [(x, y, z) for z in (z0, z1) for x, top in ((lip, -4.35), (back, -3.15)) for y in (-4.5, top)]
-            _notch_slope(k, pts)
+        # Floor only, below the 0.7 m body ray, so the stair foot sees the back wall 2.6 m away
+        # and not a slope in front of it. A walkable wedge there was a 0.9 m STAIR block.
+        k.block("Floor", "floor", x0, x1, -4.5, -4.05, z0, z1, bevel=0.0)
         k.block("Floor", "floor", x0, x1, -0.6, L.G, z0, z1, bevel=0.0)
 
 
@@ -168,11 +154,6 @@ def ground(k):
         k.solid(f"UnderStair{i}", "stair", [(x, y, foot + up * d) for x in (inner, edge) for d, y in (
             (-0.3, L.UNDER_Y - 0.3 * rise - 0.05), (0.0, L.UNDER_Y), (L.TRENCH_FOOT, L.UNDER_Y + L.TRENCH_FOOT * rise),
             (L.TRENCH_FOOT, L.UNDER_Y - 0.25), (-0.3, L.UNDER_Y - 0.25))], "RampUnderStairFoot")
-        # A slanted bracket under the slab's corner eases whoever climbs on that strip inward, clear of the slab. It hangs
-        # at head height only, 2.5 m above the tunnel floor.
-        out = edge + (0.6 if edge > 0 else -0.6)
-        k.solid("HoodPost", "slate", [(x, y, foot + up * d) for y in (L.UNDER_Y + 2.5, -0.55)
-                                      for x, d in ((out, 1.0), (edge, L.TRENCH_FOOT), (out, L.TRENCH_FOOT))], "WallTrenchBracket")
     for x0, x1, z0, z1, dirn in L.STAIRWELLS:
         for x in (x0 - 0.06, x1 + 0.06):
             mapscene.edge_line(k, x, x, z0, z1, L.G)

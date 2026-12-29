@@ -18,6 +18,7 @@ bank. Cross it on two jump pads, by walking round over the end platforms, or wit
 sits on an island in the well, reached by a narrow railless bridge from the south bank or a jump from the runway.
 """
 import areas as A
+import clips
 
 HALF_X, HALF_Z = 38.0, 18.0
 G, M, U = 0.0, 3.0, 6.0
@@ -100,7 +101,7 @@ ITEMS = [
 SPAWNS = [
     ((-32.0, M, 2.0), (0.0, 0.0)), ((32.0, M, -2.0), (0.0, 0.0)), ((-26.0, G, -12.0), (-12.0, -11.5)),
     ((22.0, G, -11.5), (0.0, 0.0)), ((12.5, M, -21.8), (17.0, -20.3)), ((24.6, G, 7.0), (0.0, 0.0)),
-    ((42.0, U, -4.0), (0.0, 0.0)), ((-30.0, M, -21.0), (0.0, 0.0)), ((-12.0, M, -23.0), (0.0, -20.5)),
+    ((42.0, U, -4.0), (42.2, 14.0)), ((-30.0, M, -21.0), (-23.0, -20.5)), ((-12.0, M, -23.0), (0.0, -20.5)),
     ((2.0, G, -9.0), (0.0, 0.0)),
 ]
 # Jump pads on the runway edge, landing on the south bank: the stable, exposed crossing.
@@ -114,6 +115,7 @@ TELEPORTS = [
 ]
 # tools/map_stats.gd analysis box (no gameplay effect): the Mega island.
 STAT_ZONES = [("Mega", (ISLAND[0], ISLAND[1], ISLAND[4] - 0.5, ISLAND[4] + 2.5, ISLAND[2], ISLAND[3]))]
+PLAYER_CLIPS = [clips.box("Canopy", CANOPY[0], CANOPY[1], CANOPY[2], CANOPY[3], CANOPY[4] + 0.4, ROOF_Y)]   # clips.py
 SHORTCUTS = [
     ("S1", (-36.0, 0.0), (36.0, 0.0), "76 m 加速道 (兩端斜坡上 3 m 端台) strafe 衝刺"),
     ("S2", (16.0, -15.5), (31.0, -15.5), "北夾層東端 strafe 跳過 8 m 到東端台"),

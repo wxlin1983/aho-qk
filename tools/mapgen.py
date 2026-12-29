@@ -62,6 +62,9 @@ def planet_facts(planet, sun_dir, n=60):
     return math.degrees(math.acos(max(-1.0, min(1.0, cos)))) - planet["size"] / 2, lit / total
 
 
+PLAYER_CLIP_LAYER = 1 << 8       # Damage.CLIP_LAYER in weapons/damage.gd.
+
+
 class MapGen:
     def __init__(self, root_name):
         self.root_name = root_name
@@ -76,6 +79,7 @@ class MapGen:
         self.navlinks = []       # (start, end) links for bot upward jumps.
         self.teleporters = []    # (name, gate (x,y,z), gate yaw, exit (x,y,z), exit yaw); yaws in radians.
         self.hazards = []        # (name, kind, (x0, x1, y0, y1, z0, z1), clearance); maps/hazard.gd.
+        self.player_clips = []   # (name, [(x, z), ...], y0, y1); invisible walls for players only (layouts/clips.py).
         self.stat_zones = []     # (name, (x0, x1, y0, y1, z0, z1)); read only by tools/map_stats.gd.
         self.model = None        # res:// path of a Blender-built .glb placed under Level.
         self.sun_dir = (0.35, -0.9, 0.25)          # Direction of light travel.
@@ -151,6 +155,11 @@ class MapGen:
         scene so tests/map_test.gd checks the same number."""
         assert kind in ("kill", "lava"), kind
         self.hazards.append((name, kind, box, clearance))
+
+    def player_clip(self, name, footprint, y0, y1):
+        """Upright convex prism that only players collide with (tools/layouts/clips.py)."""
+        assert y1 > y0 and len(footprint) >= 3, name
+        self.player_clips.append((name, footprint, y0, y1))
 
     def stat_zone(self, name, box):
         """Analysis box for tools/map_stats.gd (visits, time, level changes, deaths inside); no gameplay
@@ -284,6 +293,10 @@ class MapGen:
                # Faint distance fog gives depth while preserving far-player visibility; exclude the sky to keep stars clear.
                'fog_enabled = true', f'fog_light_color = {col(self.fog_color)}',
                f'fog_density = {_f(float(self.fog_density))}', 'fog_sky_affect = 0.0', *self.env_extra, '',
+               *(line for name, footprint, y0, y1 in self.player_clips for line in (
+                   f'[sub_resource type="ConvexPolygonShape3D" id="clip_{name}"]',
+                   'points = PackedVector3Array(' + ', '.join(
+                       f'{_f(float(x))}, {_f(float(y))}, {_f(float(z))}' for y in (y0, y1) for x, z in footprint) + ')', '')),
                f'[node name="{self.root_name}" type="Node3D"]', 'script = ExtResource("1_base")',
                'palette = "station"', f'highlight_items = {"false" if self.layout else "true"}',
                *([f'layout = {json.dumps(self.layout)}'] if self.layout else []), '',
@@ -347,6 +360,12 @@ class MapGen:
                         f'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {_f((x0 + x1) / 2)}, {_f((y0 + y1) / 2)}, {_f((z0 + z1) / 2)})',
                         'script = ExtResource("8_hazard")', f'kind = "{kind}"', f'size = {vec((x1 - x0, y1 - y0, z1 - z0))}',
                         *([f'metadata/clearance = {_f(clear)}'] if clear != 8.0 else []), '']
+        if self.player_clips:
+            out += ['[node name="PlayerClips" type="StaticBody3D" parent="."]',
+                    f'collision_layer = {PLAYER_CLIP_LAYER}', 'collision_mask = 0', '']
+            for name, *_ in self.player_clips:
+                out += [f'[node name="{name}" type="CollisionShape3D" parent="PlayerClips"]',
+                        f'shape = SubResource("clip_{name}")', '']
         if self.stat_zones:
             out += ['[node name="StatZones" type="Node3D" parent="."]', '']
             for name, (x0, x1, y0, y1, z0, z1) in self.stat_zones:

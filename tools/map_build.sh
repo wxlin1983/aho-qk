@@ -81,6 +81,7 @@ done
 port=28600
 for id in "${ids[@]}"; do
     port=$((port + 1))
+    job "perch_$id" isolated "$GODOT_BIN" --headless --fixed-fps 120 -s tools/map_perch.gd -- "$id"
     job "toes_$id" isolated "$GODOT_BIN" --headless --fixed-fps 120 -s tools/map_toes.gd -- "$id"
     job "clip_$id" isolated "$GODOT_BIN" --headless -s tools/map_clip.gd -- "$id"
     job "headroom_$id" isolated "$GODOT_BIN" --headless -s tools/map_headroom.gd -- "$id"
@@ -90,9 +91,9 @@ done
 wait
 failed=0
 for id in "${ids[@]}"; do
-    for check in clip leaks wedge toes headroom passage routes map; do
+    for check in clip leaks wedge toes headroom passage perch routes map; do
         log=$logs/${check}_$id.log
-        bad=$(grep -E '^ +(CLIP|LEAK|WEDGE|TOE|HEAD|ROUTE|GAP|STAIR|DOOR|LOW|SNAG) |^FAIL|SCRIPT ERROR|(^|[[:space:]])ERROR:' "$log" | grep -v '\[')
+        bad=$(grep -E '^ +(CLIP|LEAK|WEDGE|PERCH|TOE|HEAD|ROUTE|GAP|STAIR|DOOR|LOW|SNAG) |^FAIL|SCRIPT ERROR|(^|[[:space:]])ERROR:' "$log" | grep -v '\[')
         status=$(cat "$logs/${check}_$id.status")
         if [[ $check == map ]]; then
             # Until the bake the lightmap cannot match a changed model; anything else counts.

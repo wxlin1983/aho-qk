@@ -7,6 +7,7 @@ extends SceneTree
 ##   a NOTE (not a failure) when the model changed since the bake (tools/lightmap_stamp.gd).
 ##   godot --headless -s tests/map_test.gd [-- <map id> ...]     (default: every map)
 
+const SPAWN_VIEW := 4.0                # Meters of free sight a fresh player needs (median of five rays ahead).
 const BotNav := preload("res://bots/bot_nav.gd")
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const Stamp := preload("res://tools/lightmap_stamp.gd")
@@ -125,6 +126,20 @@ func _check_map(info: Dictionary) -> void:
 			bad.append(it.name)
 	check("%s: valid grounded items" % info.id, bad.is_empty(), "items=%d invalid=%s" % [items.size(), bad])
 
+	# Most spawns look at the map center; in a corridor that is a wall right in front of the eyes.
+	var facing_wall := []
+	for s: Node3D in spawns:
+		var eye := s.global_position + Vector3.UP * 1.5
+		var ahead := []
+		for turn: float in [-25.0, -12.0, 0.0, 12.0, 25.0]:
+			var to := eye - s.global_basis.z.rotated(Vector3.UP, deg_to_rad(turn)) * 60.0
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, to, 1))
+			ahead.append(60.0 if hit.is_empty() else eye.distance_to(hit.position))
+		ahead.sort()
+		if ahead[2] < SPAWN_VIEW:
+			facing_wall.append("%s %.1f m" % [s.name, ahead[2]])
+	check("%s: spawns do not face a wall" % info.id, facing_wall.is_empty(), str(facing_wall))
+
 	# Require item/spawn connectivity and return routes to avoid trapping bots.
 	var nav: Node = BotNav.new()
 	root.add_child(nav)
@@ -156,6 +171,13 @@ func _check_map(info: Dictionary) -> void:
 			open_sky.append(n.name)
 	if info.id != "arena":
 		check("%s: roof/enclosure contains rocket jumps" % info.id, open_sky.is_empty(), str(open_sky))
+
+	# Which tops need a clip is up to tools/map_perch.gd; here only that it cannot stop shots.
+	var clips: CollisionObject3D = m.get_node_or_null("PlayerClips")
+	if clips:
+		check("%s: player clips stop only players" % info.id, clips.collision_layer == Damage.CLIP_LAYER
+				and clips.get_children().all(func(c: CollisionShape3D) -> bool: return c.shape.points.size() >= 6),
+				"layer=%d clips=%d" % [clips.collision_layer, clips.get_child_count()])
 
 	# Navigation leaves out authored links across a gap no running jump can cross (bot_nav.gd).
 	var authored: Node = m.get_node_or_null("NavLinks")

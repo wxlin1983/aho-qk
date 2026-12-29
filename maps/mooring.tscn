@@ -37,6 +37,18 @@ glow_intensity = 0.6
 glow_bloom = 0.05
 glow_hdr_threshold = 0.9
 
+[sub_resource type="ConvexPolygonShape3D" id="clip_BallastN"]
+points = PackedVector3Array(29.7, 11.5, -16.2629, 29.2889, 11.5, -15.2706, 28.5294, 11.5, -14.5111, 27.5371, 11.5, -14.1, 26.4629, 11.5, -14.1, 25.4706, 11.5, -14.5111, 24.7111, 11.5, -15.2706, 24.3, 11.5, -16.2629, 24.3, 11.5, -17.3371, 24.7111, 11.5, -18.3294, 25.4706, 11.5, -19.0889, 26.4629, 11.5, -19.5, 27.5371, 11.5, -19.5, 28.5294, 11.5, -19.0889, 29.2889, 11.5, -18.3294, 29.7, 11.5, -17.3371, 29.7, 18.8, -16.2629, 29.2889, 18.8, -15.2706, 28.5294, 18.8, -14.5111, 27.5371, 18.8, -14.1, 26.4629, 18.8, -14.1, 25.4706, 18.8, -14.5111, 24.7111, 18.8, -15.2706, 24.3, 18.8, -16.2629, 24.3, 18.8, -17.3371, 24.7111, 18.8, -18.3294, 25.4706, 18.8, -19.0889, 26.4629, 18.8, -19.5, 27.5371, 18.8, -19.5, 28.5294, 18.8, -19.0889, 29.2889, 18.8, -18.3294, 29.7, 18.8, -17.3371)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_BallastS"]
+points = PackedVector3Array(29.7, 9, -10.6629, 29.2889, 9, -9.6706, 28.5294, 9, -8.9111, 27.5371, 9, -8.5, 26.4629, 9, -8.5, 25.4706, 9, -8.9111, 24.7111, 9, -9.6706, 24.3, 9, -10.6629, 24.3, 9, -11.7371, 24.7111, 9, -12.7294, 25.4706, 9, -13.4889, 26.4629, 9, -13.9, 27.5371, 9, -13.9, 28.5294, 9, -13.4889, 29.2889, 9, -12.7294, 29.7, 9, -11.7371, 29.7, 18.8, -10.6629, 29.2889, 18.8, -9.6706, 28.5294, 18.8, -8.9111, 27.5371, 18.8, -8.5, 26.4629, 18.8, -8.5, 25.4706, 18.8, -8.9111, 24.7111, 18.8, -9.6706, 24.3, 18.8, -10.6629, 24.3, 18.8, -11.7371, 24.7111, 18.8, -12.7294, 25.4706, 18.8, -13.4889, 26.4629, 18.8, -13.9, 27.5371, 18.8, -13.9, 28.5294, 18.8, -13.4889, 29.2889, 18.8, -12.7294, 29.7, 18.8, -11.7371)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Cabin"]
+points = PackedVector3Array(-42, 6.5, 8.4, -38, 6.5, 8.4, -38, 6.5, 17.6, -42, 6.5, 17.6, -42, 18.8, 8.4, -38, 18.8, 8.4, -38, 18.8, 17.6, -42, 18.8, 17.6)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Derrick"]
+points = PackedVector3Array(-5, 9, 23.7, -2.6, 9, 23.7, -2.6, 9, 25.9, -5, 9, 25.9, -5, 18.8, 23.7, -2.6, 18.8, 23.7, -2.6, 18.8, 25.9, -5, 18.8, 25.9)
+
 [node name="Mooring" type="Node3D"]
 script = ExtResource("1_base")
 palette = "station"
@@ -153,6 +165,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -26, 0)
 script = ExtResource("8_hazard")
 kind = "kill"
 size = Vector3(84, 28, 72)
+
+[node name="PlayerClips" type="StaticBody3D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="BallastN" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_BallastN")
+
+[node name="BallastS" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_BallastS")
+
+[node name="Cabin" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Cabin")
+
+[node name="Derrick" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Derrick")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

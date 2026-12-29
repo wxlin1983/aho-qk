@@ -37,6 +37,12 @@ glow_intensity = 0.6
 glow_bloom = 0.05
 glow_hdr_threshold = 0.9
 
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy"]
+points = PackedVector3Array(-30, 6.4, 24, 12, 6.4, 24, 12, 6.4, 30, -30, 6.4, 30, -30, 20, 24, 12, 20, 24, 12, 20, 30, -30, 20, 30)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_TowerSkirt"]
+points = PackedVector3Array(7, 4, 2.8995, 2.8995, 4, 7, -2.8995, 4, 7, -7, 4, 2.8995, -7, 4, -2.8995, -2.8995, 4, -7, 2.8995, 4, -7, 7, 4, -2.8995, 7, 8.5, 2.8995, 2.8995, 8.5, 7, -2.8995, 8.5, 7, -7, 8.5, 2.8995, -7, 8.5, -2.8995, -2.8995, 8.5, -7, 2.8995, 8.5, -7, 7, 8.5, -2.8995)
+
 [node name="Foundry2" type="Node3D"]
 script = ExtResource("1_base")
 palette = "station"
@@ -166,6 +172,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -0.9, 46)
 script = ExtResource("8_hazard")
 kind = "lava"
 size = Vector3(13.5, 1.2, 2)
+
+[node name="PlayerClips" type="StaticBody3D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Canopy" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy")
+
+[node name="TowerSkirt" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_TowerSkirt")
 
 [node name="StatZones" type="Node3D" parent="."]
 

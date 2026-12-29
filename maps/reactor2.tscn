@@ -35,6 +35,102 @@ glow_intensity = 0.6
 glow_bloom = 0.05
 glow_hdr_threshold = 0.9
 
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy0"]
+points = PackedVector3Array(24.6185, 5.95, 0, 26.6282, 5.95, 0, 26.1166, 5.95, 5.1949, 24.1455, 5.95, 4.8028, 24.6185, 20, 0, 26.6282, 20, 0, 26.1166, 20, 5.1949, 24.1455, 20, 4.8028)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy1"]
+points = PackedVector3Array(24.1455, 5.95, 4.8028, 26.1166, 5.95, 5.1949, 24.6013, 5.95, 10.1902, 22.7446, 5.95, 9.4211, 24.1455, 20, 4.8028, 26.1166, 20, 5.1949, 24.6013, 20, 10.1902, 22.7446, 20, 9.4211)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy2"]
+points = PackedVector3Array(22.7446, 5.95, 9.4211, 24.6013, 5.95, 10.1902, 22.1406, 5.95, 14.7938, 20.4696, 5.95, 13.6773, 22.7446, 20, 9.4211, 24.6013, 20, 10.1902, 22.1406, 20, 14.7938, 20.4696, 20, 13.6773)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy3"]
+points = PackedVector3Array(20.4696, 5.95, 13.6773, 22.1406, 5.95, 14.7938, 18.829, 5.95, 18.829, 17.4079, 5.95, 17.4079, 20.4696, 20, 13.6773, 22.1406, 20, 14.7938, 18.829, 20, 18.829, 17.4079, 20, 17.4079)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy4"]
+points = PackedVector3Array(17.4079, 5.95, 17.4079, 18.829, 5.95, 18.829, 14.7938, 5.95, 22.1406, 13.6773, 5.95, 20.4696, 17.4079, 20, 17.4079, 18.829, 20, 18.829, 14.7938, 20, 22.1406, 13.6773, 20, 20.4696)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy5"]
+points = PackedVector3Array(13.6773, 5.95, 20.4696, 14.7938, 5.95, 22.1406, 10.1902, 5.95, 24.6013, 9.4211, 5.95, 22.7446, 13.6773, 20, 20.4696, 14.7938, 20, 22.1406, 10.1902, 20, 24.6013, 9.4211, 20, 22.7446)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy6"]
+points = PackedVector3Array(9.4211, 5.95, 22.7446, 10.1902, 5.95, 24.6013, 5.1949, 5.95, 26.1166, 4.8028, 5.95, 24.1455, 9.4211, 20, 22.7446, 10.1902, 20, 24.6013, 5.1949, 20, 26.1166, 4.8028, 20, 24.1455)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy7"]
+points = PackedVector3Array(4.8028, 5.95, 24.1455, 5.1949, 5.95, 26.1166, 0, 5.95, 26.6282, 0, 5.95, 24.6185, 4.8028, 20, 24.1455, 5.1949, 20, 26.1166, 0, 20, 26.6282, 0, 20, 24.6185)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy8"]
+points = PackedVector3Array(0, 5.95, 24.6185, 0, 5.95, 26.6282, -5.1949, 5.95, 26.1166, -4.8028, 5.95, 24.1455, 0, 20, 24.6185, 0, 20, 26.6282, -5.1949, 20, 26.1166, -4.8028, 20, 24.1455)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy9"]
+points = PackedVector3Array(-4.8028, 5.95, 24.1455, -5.1949, 5.95, 26.1166, -10.1902, 5.95, 24.6013, -9.4211, 5.95, 22.7446, -4.8028, 20, 24.1455, -5.1949, 20, 26.1166, -10.1902, 20, 24.6013, -9.4211, 20, 22.7446)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy10"]
+points = PackedVector3Array(-9.4211, 5.95, 22.7446, -10.1902, 5.95, 24.6013, -14.7938, 5.95, 22.1406, -13.6773, 5.95, 20.4696, -9.4211, 20, 22.7446, -10.1902, 20, 24.6013, -14.7938, 20, 22.1406, -13.6773, 20, 20.4696)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy11"]
+points = PackedVector3Array(-13.6773, 5.95, 20.4696, -14.7938, 5.95, 22.1406, -18.829, 5.95, 18.829, -17.4079, 5.95, 17.4079, -13.6773, 20, 20.4696, -14.7938, 20, 22.1406, -18.829, 20, 18.829, -17.4079, 20, 17.4079)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy12"]
+points = PackedVector3Array(-17.4079, 5.95, 17.4079, -18.829, 5.95, 18.829, -22.1406, 5.95, 14.7938, -20.4696, 5.95, 13.6773, -17.4079, 20, 17.4079, -18.829, 20, 18.829, -22.1406, 20, 14.7938, -20.4696, 20, 13.6773)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy13"]
+points = PackedVector3Array(-20.4696, 5.95, 13.6773, -22.1406, 5.95, 14.7938, -24.6013, 5.95, 10.1902, -22.7446, 5.95, 9.4211, -20.4696, 20, 13.6773, -22.1406, 20, 14.7938, -24.6013, 20, 10.1902, -22.7446, 20, 9.4211)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy14"]
+points = PackedVector3Array(-22.7446, 5.95, 9.4211, -24.6013, 5.95, 10.1902, -26.1166, 5.95, 5.1949, -24.1455, 5.95, 4.8028, -22.7446, 20, 9.4211, -24.6013, 20, 10.1902, -26.1166, 20, 5.1949, -24.1455, 20, 4.8028)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy15"]
+points = PackedVector3Array(-24.1455, 5.95, 4.8028, -26.1166, 5.95, 5.1949, -26.6282, 5.95, 0, -24.6185, 5.95, 0, -24.1455, 20, 4.8028, -26.1166, 20, 5.1949, -26.6282, 20, 0, -24.6185, 20, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy16"]
+points = PackedVector3Array(-24.6185, 5.95, 0, -26.6282, 5.95, 0, -26.1166, 5.95, -5.1949, -24.1455, 5.95, -4.8028, -24.6185, 20, 0, -26.6282, 20, 0, -26.1166, 20, -5.1949, -24.1455, 20, -4.8028)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy17"]
+points = PackedVector3Array(-24.1455, 5.95, -4.8028, -26.1166, 5.95, -5.1949, -24.6013, 5.95, -10.1902, -22.7446, 5.95, -9.4211, -24.1455, 20, -4.8028, -26.1166, 20, -5.1949, -24.6013, 20, -10.1902, -22.7446, 20, -9.4211)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy18"]
+points = PackedVector3Array(-22.7446, 5.95, -9.4211, -24.6013, 5.95, -10.1902, -22.1406, 5.95, -14.7938, -20.4696, 5.95, -13.6773, -22.7446, 20, -9.4211, -24.6013, 20, -10.1902, -22.1406, 20, -14.7938, -20.4696, 20, -13.6773)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy19"]
+points = PackedVector3Array(-20.4696, 5.95, -13.6773, -22.1406, 5.95, -14.7938, -18.829, 5.95, -18.829, -17.4079, 5.95, -17.4079, -20.4696, 20, -13.6773, -22.1406, 20, -14.7938, -18.829, 20, -18.829, -17.4079, 20, -17.4079)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy20"]
+points = PackedVector3Array(-17.4079, 5.95, -17.4079, -18.829, 5.95, -18.829, -14.7938, 5.95, -22.1406, -13.6773, 5.95, -20.4696, -17.4079, 20, -17.4079, -18.829, 20, -18.829, -14.7938, 20, -22.1406, -13.6773, 20, -20.4696)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy21"]
+points = PackedVector3Array(-13.6773, 5.95, -20.4696, -14.7938, 5.95, -22.1406, -10.1902, 5.95, -24.6013, -9.4211, 5.95, -22.7446, -13.6773, 20, -20.4696, -14.7938, 20, -22.1406, -10.1902, 20, -24.6013, -9.4211, 20, -22.7446)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy22"]
+points = PackedVector3Array(-9.4211, 5.95, -22.7446, -10.1902, 5.95, -24.6013, -5.1949, 5.95, -26.1166, -4.8028, 5.95, -24.1455, -9.4211, 20, -22.7446, -10.1902, 20, -24.6013, -5.1949, 20, -26.1166, -4.8028, 20, -24.1455)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy23"]
+points = PackedVector3Array(-4.8028, 5.95, -24.1455, -5.1949, 5.95, -26.1166, -0, 5.95, -26.6282, -0, 5.95, -24.6185, -4.8028, 20, -24.1455, -5.1949, 20, -26.1166, -0, 20, -26.6282, -0, 20, -24.6185)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy24"]
+points = PackedVector3Array(-0, 5.95, -24.6185, -0, 5.95, -26.6282, 5.1949, 5.95, -26.1166, 4.8028, 5.95, -24.1455, -0, 20, -24.6185, -0, 20, -26.6282, 5.1949, 20, -26.1166, 4.8028, 20, -24.1455)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy25"]
+points = PackedVector3Array(4.8028, 5.95, -24.1455, 5.1949, 5.95, -26.1166, 10.1902, 5.95, -24.6013, 9.4211, 5.95, -22.7446, 4.8028, 20, -24.1455, 5.1949, 20, -26.1166, 10.1902, 20, -24.6013, 9.4211, 20, -22.7446)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy26"]
+points = PackedVector3Array(9.4211, 5.95, -22.7446, 10.1902, 5.95, -24.6013, 14.7938, 5.95, -22.1406, 13.6773, 5.95, -20.4696, 9.4211, 20, -22.7446, 10.1902, 20, -24.6013, 14.7938, 20, -22.1406, 13.6773, 20, -20.4696)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy27"]
+points = PackedVector3Array(13.6773, 5.95, -20.4696, 14.7938, 5.95, -22.1406, 18.829, 5.95, -18.829, 17.4079, 5.95, -17.4079, 13.6773, 20, -20.4696, 14.7938, 20, -22.1406, 18.829, 20, -18.829, 17.4079, 20, -17.4079)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy28"]
+points = PackedVector3Array(17.4079, 5.95, -17.4079, 18.829, 5.95, -18.829, 22.1406, 5.95, -14.7938, 20.4696, 5.95, -13.6773, 17.4079, 20, -17.4079, 18.829, 20, -18.829, 22.1406, 20, -14.7938, 20.4696, 20, -13.6773)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy29"]
+points = PackedVector3Array(20.4696, 5.95, -13.6773, 22.1406, 5.95, -14.7938, 24.6013, 5.95, -10.1902, 22.7446, 5.95, -9.4211, 20.4696, 20, -13.6773, 22.1406, 20, -14.7938, 24.6013, 20, -10.1902, 22.7446, 20, -9.4211)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy30"]
+points = PackedVector3Array(22.7446, 5.95, -9.4211, 24.6013, 5.95, -10.1902, 26.1166, 5.95, -5.1949, 24.1455, 5.95, -4.8028, 22.7446, 20, -9.4211, 24.6013, 20, -10.1902, 26.1166, 20, -5.1949, 24.1455, 20, -4.8028)
+
+[sub_resource type="ConvexPolygonShape3D" id="clip_Canopy31"]
+points = PackedVector3Array(24.1455, 5.95, -4.8028, 26.1166, 5.95, -5.1949, 26.6282, 5.95, -0, 24.6185, 5.95, -0, 24.1455, 20, -4.8028, 26.1166, 20, -5.1949, 26.6282, 20, -0, 24.6185, 20, -0)
+
 [node name="Reactor2" type="Node3D"]
 script = ExtResource("1_base")
 palette = "station"
@@ -121,6 +217,106 @@ script = ExtResource("2_pad")
 apex = Vector3(-9.7272, 3.5, 5.6161)
 color = Color(1, 0.89, 0.72, 1)
 
+[node name="PlayerClips" type="StaticBody3D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Canopy0" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy0")
+
+[node name="Canopy1" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy1")
+
+[node name="Canopy2" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy2")
+
+[node name="Canopy3" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy3")
+
+[node name="Canopy4" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy4")
+
+[node name="Canopy5" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy5")
+
+[node name="Canopy6" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy6")
+
+[node name="Canopy7" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy7")
+
+[node name="Canopy8" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy8")
+
+[node name="Canopy9" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy9")
+
+[node name="Canopy10" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy10")
+
+[node name="Canopy11" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy11")
+
+[node name="Canopy12" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy12")
+
+[node name="Canopy13" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy13")
+
+[node name="Canopy14" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy14")
+
+[node name="Canopy15" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy15")
+
+[node name="Canopy16" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy16")
+
+[node name="Canopy17" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy17")
+
+[node name="Canopy18" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy18")
+
+[node name="Canopy19" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy19")
+
+[node name="Canopy20" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy20")
+
+[node name="Canopy21" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy21")
+
+[node name="Canopy22" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy22")
+
+[node name="Canopy23" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy23")
+
+[node name="Canopy24" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy24")
+
+[node name="Canopy25" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy25")
+
+[node name="Canopy26" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy26")
+
+[node name="Canopy27" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy27")
+
+[node name="Canopy28" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy28")
+
+[node name="Canopy29" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy29")
+
+[node name="Canopy30" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy30")
+
+[node name="Canopy31" type="CollisionShape3D" parent="PlayerClips"]
+shape = SubResource("clip_Canopy31")
+
 [node name="SpawnPoints" type="Node3D" parent="."]
 
 [node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
@@ -145,13 +341,13 @@ transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 19.918, 0.1, -
 transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 11, -3.9, 11)
 
 [node name="Spawn8" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(-0.3419, 0, -0.9397, 0, 1, 0, 0.9397, 0, -0.3419, -31.96, 3.1, -11.628)
+transform = Transform3D(0.8695, 0, -0.4939, 0, 1, 0, 0.4939, 0, 0.8695, -31.96, 3.1, -11.628)
 
 [node name="Spawn9" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 0, -3.9, -15.5)
 
 [node name="Spawn10" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 17, 3.1, 29.444)
+transform = Transform3D(-0.258, 0, 0.9662, 0, 1, 0, -0.9662, 0, -0.258, 17, 3.1, 29.444)
 
 [node name="Items" type="Node3D" parent="."]
 

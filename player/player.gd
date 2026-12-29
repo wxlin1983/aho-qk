@@ -165,6 +165,11 @@ func _ready() -> void:
 	floor_constant_speed = true           # Preserve horizontal speed across slopes.
 	floor_stop_on_slope = true
 	floor_block_on_wall = false
+	collision_mask |= Damage.CLIP_LAYER
+	# Godot carries a body along with what it stands on and adds that speed when it leaves. The only moving thing to
+	# stand on is another player, whose respawn or teleport then reads as thousands of ups. In Q3 nobody is carried.
+	platform_floor_layers = 0
+	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 	health = max_health
 	add_to_group("damageable")
 	head.rotation.y = spawn_yaw

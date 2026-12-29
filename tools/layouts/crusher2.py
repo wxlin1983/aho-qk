@@ -15,6 +15,7 @@ behind it. Each base is a two-storey building with a walkable roof; a tunnel und
 joins both trenches and both bases; the crusher throat beside the dais is a kill zone.
 """
 import areas as A
+import clips
 
 HALF_X, HALF_Z = 32.0, 26.0
 G, M, U = 0.0, 3.0, 6.0
@@ -143,6 +144,7 @@ NAVLINKS = [link for s in (-1, 1) for link in (
     ((s * 11.2, TRENCH_Y, _bzc), (s * 9.4, CLIMB_BOX[4], _bzc)),
     ((s * 8.9, CLIMB_BOX[4], _bzc), (s * 7.2, G, _bzc)),
 )]
+PLAYER_CLIPS = [clips.box("Crusher", -15.0, 15.0, CRUSHER_Z[0], CRUSHER_Z[1] - 0.2, 16.5, LID_Y)]     # clips.py
 SHORTCUTS = [
     ("S1", (9.5, -12.5), (17.0, -12.5), "東 catwalk 的 7.5 m 缺口：從西 catwalk 經高台助跑 27 m 再 strafe jump"),
     ("S2", (-11.0, 6.0), (-14.5, 6.0), "溝槽底火箭跳上側地面 (3 m)；東側鏡像"),
