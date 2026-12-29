@@ -66,7 +66,7 @@ items/                    物品定義、地圖上的物品、外型 (item_model
 audio/sfx.gd              音效播放；sounds/*.wav 由 tools/mix_sounds.py 混音
 
 maps/
-  map_list.gd             可選地圖登錄；新增方式寫在檔案開頭
+  map_list.gd             可選地圖登錄、玩法摘要 desc 與世界觀介紹 intro；新增方式寫在檔案開頭
   map_base.gd             地圖根節點：Arena 的格子材質、重要物品的台座和聚光燈
   void_guard.gd           死鬥圖底部位置保護：低於最低出生點 64 m 時走既有危險區死亡流程，避免漏過 Area3D 後無限墜落
   jump_pad.gd             Q3 跳台

@@ -1536,3 +1536,36 @@ msgstr "すべて後から「設定」で変更できます"
 
 msgid "Left/Right: Change"
 msgstr "左右 変更"
+
+msgid "Ore once became metal inside this smelting tower, then flowed south to the casting room. The crews are gone, but the furnace still stains the hall a deep red, like a heart that has yet to go cold."
+msgstr "かつて鉱石はこの製錬塔で金属となり、南の鋳造室へ流れていった。作業員が去った今も、炉の火は工場を暗い赤に染めている。まだ冷えきらない心臓のように。"
+
+msgid "This shaft once drew ore from deep inside the asteroid and sent it toward the station's furnaces. Now the great drill hangs above a sealed opening, surrounded by bare rock and tier upon tier of silent walkways."
+msgstr "この採掘坑は小惑星の奥深くから鉱石を掘り出し、ステーションの炉へ送り続けていた。今は巨大なドリルが閉ざされた坑口の上に吊られ、むき出しの岩壁と幾重もの通路が、止まった仕事を見守っている。"
+
+msgid "Cargo ships once came here to collect refined metal and deliver supplies. After the last ship departed, the overhead rails and freight were left behind; beyond the open bays, the planet kept drawing closer."
+msgstr "貨物船はここで精錬済みの金属を積み込み、ステーションを支える物資を運び込んでいた。最後の船が去ったあとも、吊りレールと貨物は残されたまま。開いた搬入口の向こうでは、惑星だけが近づき続けている。"
+
+msgid "Power from this reactor once reached every working part of ANVIL-7. The control rooms are empty now, and the bridges still lead toward the core, but no new shift will descend to the maintenance level."
+msgstr "この炉から生まれた電力は、ANVIL-7 のあらゆる作業区画へ送られていた。今や制御室に人影はなく、橋だけが炉心へ伸びている。その下の整備層に、次の勤務班が来ることはない。"
+
+msgid "Beneath the grow lights, these terraces once supplied fresh food to the station's crews. Evacuation left the crops and irrigation channels behind, along with a curved window framing a planet that grows larger by the day."
+msgstr "栽培灯に照らされた段々畑は、ステーションの人々に新鮮な食料を届けていた。避難のあとも作物と灌漑水路は残り、湾曲した大窓には、日ごとに大きくなる惑星が映っている。"
+
+msgid "Waste heat once travelled through these pipes and radiator fins before escaping into space. The maintenance sheds are empty, and the planet fills half the sky; there is less and less room left for the station to cool."
+msgstr "廃熱は配管と放熱板を通り、この区画から宇宙へ逃がされていた。今は整備小屋も空になり、惑星が空の半分を覆っている。ステーションに残された冷却の余地は、少しずつ失われつつある。"
+
+msgid "Across four floors, this tower once brought the station's machinery, communications, power and command together. The consoles still face the windows, but nobody remains here to correct ANVIL-7's course."
+msgstr "機械、通信、配電、そして指揮。この塔は四層の吹き抜けを通じて、ステーションの機能を結んでいた。コンソールは今も窓の外を向いているが、ANVIL-7 の進路を修正する者はもういない。"
+
+msgid "Raw ore once rode these conveyors to be crushed into pieces small enough for the furnaces. Evacuation stopped the line halfway through its work; the rust-red and steel-blue buildings still face each other, waiting for a shift bell that will never sound."
+msgstr "原鉱石はここでコンベヤーに載せられ、炉に入る大きさまで砕かれていた。避難によって作業は途中で止まり、錆びた赤と鋼の青の工場は中庭を挟んで向かい合ったまま、二度と鳴らない始業のベルを待っている。"
+
+msgid "Barges and workboats once moored beside these decks, with supplies stored in the cargo holds below. Now the platforms hang over the void, a few crates remain beneath the cranes, and the evacuation ships are long gone."
+msgstr "かつては艀や作業艇がこの甲板に横付けし、物資を下の船倉へ収めていた。今も係留デッキは虚空に吊られ、クレーンの下には貨物箱だけが残っている。避難の船団は、とうに去ってしまった。"
+
+msgid "New arrivals once learned to handle powered armor here, repeating jumps, turns and landings until they became instinct. The station's crews have left, but the training hall is still lit, as though another class might arrive at any moment."
+msgstr "新しく配属された人々は、ここで動力装甲の扱いを覚え、跳躍、旋回、着地を繰り返した。ステーションから人は去ったが、訓練区画にはまだ明かりが灯っている。次の受講者が今にも来るかのように。"
+
+msgid "This range once gave the station's personnel a place to test their weapons before a shift. Targets and firing lines remain in place, while the boards wait for the next shot, indifferent to the evacuation beyond these walls."
+msgstr "この射撃場では、ステーションの人々が出動前に武器の扱いを確かめていた。標的と射線は今もそのままで、計測盤は次の一発を待っている。壁の外で避難が行われたことなど、知らないかのように。"

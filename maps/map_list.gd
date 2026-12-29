@@ -18,23 +18,32 @@ class_name MapList
 const LIST := [
 	# The <id>2 suffix dates from the rebuild that replaced the CSG maps; geometry is models/maps/<id>.glb.
 	{"id": "foundry2", "name": "Foundry", "scene": "res://maps/foundry2.tscn", "players": "4~8",
-			"desc": "Smelting tower in the middle, ringed by channels and platforms on three sides\nService tunnels behind the walls; molten metal in the south casting room"},
+			"desc": "Smelting tower in the middle, ringed by channels and platforms on three sides\nService tunnels behind the walls; molten metal in the south casting room",
+			"intro": "Ore once became metal inside this smelting tower, then flowed south to the casting room. The crews are gone, but the furnace still stains the hall a deep red, like a heart that has yet to go cold."},
 	{"id": "mineshaft2", "name": "Mine Shaft", "scene": "res://maps/mineshaft2.tscn", "players": "4~8",
-			"desc": "Three ring walkways lead down around a drill hung in the pit\nBare rock on the east side, a lower corridor outside the pit floor"},
+			"desc": "Three ring walkways lead down around a drill hung in the pit\nBare rock on the east side, a lower corridor outside the pit floor",
+			"intro": "This shaft once drew ore from deep inside the asteroid and sent it toward the station's furnaces. Now the great drill hangs above a sealed opening, surrounded by bare rock and tier upon tier of silent walkways."},
 	{"id": "dock2", "name": "Cargo Dock", "scene": "res://maps/dock2.tscn", "players": "4~8",
-			"desc": "A 76 m runway beside a deadly drop\nJump pads cross the gap; teleporters link the control rooms at both ends"},
+			"desc": "A 76 m runway beside a deadly drop\nJump pads cross the gap; teleporters link the control rooms at both ends",
+			"intro": "Cargo ships once came here to collect refined metal and deliver supplies. After the last ship departed, the overhead rails and freight were left behind; beyond the open bays, the planet kept drawing closer."},
 	{"id": "reactor2", "name": "Reactor", "scene": "res://maps/reactor2.tscn", "players": "6~8",
-			"desc": "Six different bridges lead to the central reactor column\nJump pads on the level below reach the island; one broken bridge must be jumped"},
+			"desc": "Six different bridges lead to the central reactor column\nJump pads on the level below reach the island; one broken bridge must be jumped",
+			"intro": "Power from this reactor once reached every working part of ANVIL-7. The control rooms are empty now, and the bridges still lead toward the core, but no new shift will descend to the maintenance level."},
 	{"id": "hydro2", "name": "Hydroponics", "scene": "res://maps/hydro2.tscn", "players": "4~6",
-			"desc": "Four terraces; the crops grow taller with each level\nA long curved window to the east, a pump room and tunnel under the terraces"},
+			"desc": "Four terraces; the crops grow taller with each level\nA long curved window to the east, a pump room and tunnel under the terraces",
+			"intro": "Beneath the grow lights, these terraces once supplied fresh food to the station's crews. Evacuation left the crops and irrigation channels behind, along with a curved window framing a planet that grows larger by the day."},
 	{"id": "radiator2", "name": "Radiator Array", "scene": "res://maps/radiator2.tscn", "players": "4~8",
-			"desc": "Three open lanes; the ramps in the side lanes rise above eye level\nBridges without railings, gaps at both ends open into space"},
+			"desc": "Three open lanes; the ramps in the side lanes rise above eye level\nBridges without railings, gaps at both ends open into space",
+			"intro": "Waste heat once travelled through these pipes and radiator fins before escaping into space. The maintenance sheds are empty, and the planet fills half the sky; there is less and less room left for the station to cool."},
 	{"id": "tower2", "name": "Command Tower", "scene": "res://maps/tower2.tscn", "players": "4~6",
-			"desc": "An atrium through four floors, and a light well to climb on the north side\nThe shaft on 1F teleports to the open observation deck"},
+			"desc": "An atrium through four floors, and a light well to climb on the north side\nThe shaft on 1F teleports to the open observation deck",
+			"intro": "Across four floors, this tower once brought the station's machinery, communications, power and command together. The consoles still face the windows, but nobody remains here to correct ANVIL-7's course."},
 	{"id": "crusher2", "name": "Ore Crusher", "scene": "res://maps/crusher2.tscn", "players": "6~8",
-			"desc": "A rust-red and a steel-blue base with a courtyard between them\nTunnels teleport to the far side; do not get pushed into the crusher"},
+			"desc": "A rust-red and a steel-blue base with a courtyard between them\nTunnels teleport to the far side; do not get pushed into the crusher",
+			"intro": "Raw ore once rode these conveyors to be crushed into pieces small enough for the furnaces. Evacuation stopped the line halfway through its work; the rust-red and steel-blue buildings still face each other, waiting for a shift bell that will never sound."},
 	{"id": "mooring", "name": "Mooring Yard", "scene": "res://maps/mooring.tscn", "players": "4~8",
-			"desc": "Five platforms hang in space, linked by jump pads\nCargo holds lie under the deck; falling off is fatal"},
+			"desc": "Five platforms hang in space, linked by jump pads\nCargo holds lie under the deck; falling off is fatal",
+			"intro": "Barges and workboats once moored beside these decks, with supplies stored in the cargo holds below. Now the platforms hang over the void, a few crates remain beneath the cranes, and the evacuation ships are long gone."},
 ]
 ## Open test ground with fixed coordinates for the automated tests; servers can host it, menus do not list it.
 const TEST_MAPS := [
@@ -43,9 +52,11 @@ const TEST_MAPS := [
 ## Offline practice levels (docs/PRACTICE_LEVELS.md).
 const PRACTICE := [
 	{"id": "training", "name": "Training Ground", "scene": "res://maps/training.tscn",
-			"desc": "Stations for strafe jumps, rocket jumps, jump pads and basic movement\nAn endless straight at the end; cleared exercises light up"},
+			"desc": "Stations for strafe jumps, rocket jumps, jump pads and basic movement\nAn endless straight at the end; cleared exercises light up",
+			"intro": "New arrivals once learned to handle powered armor here, repeating jumps, turns and landings until they became instinct. The station's crews have left, but the training hall is still lit, as though another class might arrive at any moment."},
 	{"id": "gunrange", "name": "Gun Range", "scene": "res://maps/gunrange.tscn",
-			"desc": "Fixed and moving targets from 5 to 60 m\nEvery weapon with unlimited ammo; a board shows damage and accuracy"},
+			"desc": "Fixed and moving targets from 5 to 60 m\nEvery weapon with unlimited ammo; a board shows damage and accuracy",
+			"intro": "This range once gave the station's personnel a place to test their weapons before a shift. Targets and firing lines remain in place, while the boards wait for the next shot, indifferent to the evacuation beyond these walls."},
 ]
 const DEFAULT := "foundry2"
 
