@@ -105,6 +105,9 @@ func _circling(game: Node) -> void:
 ## The way out of the casting room turns round a post of the teleporter frame. Bots that cut the corner used to hang on
 ## the post, hopping, until they gave up the goal.
 func _round_the_gate_post(game: Node) -> void:
+	game.bots.remove_all()
+	await physics_frame
+	await physics_frame
 	var bot: CharacterBody3D = game.player_node(game.bots.add_bot(3))
 	var brain: Node = bot.get_node("Brain")
 	brain.forced_goal = Vector3(-13.9, 0.0, -11.8)
@@ -124,6 +127,9 @@ func _round_the_gate_post(game: Node) -> void:
 ## 4 m below the north edge of the deck lies a 4 m wide gallery, then the void. A bot at run speed flies over the gallery,
 ## one that walks lands on it; a hop that touches the deck's last half meter slides off as fast as it came.
 func _too_fast_for_the_ledge(game: Node) -> void:
+	game.bots.remove_all()                              # Alone: two bots would fight instead of following the path.
+	await physics_frame
+	await physics_frame
 	var bot: CharacterBody3D = game.player_node(game.bots.add_bot(3))
 	var brain: Node = bot.get_node("Brain")
 	brain.set_physics_process(false)
