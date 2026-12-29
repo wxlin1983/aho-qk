@@ -28,6 +28,7 @@ func check(name: String, ok: bool, detail := "") -> void:
 func _run() -> void:
 	# Back up user settings before persistence tests and restore afterward.
 	var backup := FileAccess.get_file_as_bytes(CFG) if FileAccess.file_exists(CFG) else PackedByteArray()
+	await _safety_checks()
 	await _flows()
 	# In windowed runs the last intermission cue can outlive the game scene.
 	var audio := root.get_node_or_null("Sfx")
@@ -73,6 +74,60 @@ func _shot(name: String) -> void:
 
 func _find(name: String) -> Node:
 	return menu.find_child(name, true, false)
+
+
+## Check rejected launch input, content-sized cards, and cancellation before the normal flow fixtures.
+func _safety_checks() -> void:
+	await _open()
+	menu.choose_mode("host")
+	menu.next()
+	menu.next()
+	var saved: Dictionary = menu._v.duplicate(true)
+	for sample in ["", "abc", "-1", "1.5", "10000"]:
+		menu._v.fraglimit = sample
+		check("Invalid frag limit rejected: " + sample, not menu._validate_match_options())
+	menu._v.fraglimit = "20"
+	for sample in ["", "abc", "-1", "nan", "inf", "1441"]:
+		menu._v.timelimit = sample
+		check("Invalid time limit rejected: " + sample, not menu._validate_match_options())
+	menu._v.timelimit = "1.5"
+	for sample in ["", "abc", "0", "65536", "1.5"]:
+		menu._v.port = sample
+		check("Invalid host port rejected: " + sample, not menu._validate_match_options())
+	menu._v.port = "65535"
+	check("Valid fractional minutes and boundary port accepted", menu._validate_match_options())
+	menu._v.fraglimit = "0"
+	menu._v.timelimit = "0"
+	check("Explicit free play remains available", menu._validate_match_options() and menu._rules().fraglimit == 0)
+	menu._v = saved
+	menu.choose_mode("practice")
+	await _frames(8)
+	for id in ["training", "gunrange"]:
+		var card := _find("Card_" + id) as Button
+		check("Practice card contains all description text: " + id,
+				card.get_global_rect().encloses(card.get_child(0).get_global_rect()))
+	menu.queue_free()
+	await _frames(2)
+	var game = load("res://game.tscn").instantiate()
+	root.add_child(game)
+	current_scene = game
+	check("Joining an absent server starts asynchronously", game.join("127.0.0.1", 27837, "UI test") == OK)
+	var progress = load("res://ui/connection_status.gd").new()
+	progress.game = game
+	progress.address = "127.0.0.1:27837"
+	game.add_child(progress)
+	game._status("測試連線狀態", "UI progress test")
+	check("Connection progress receives status", progress._status.text == "測試連線狀態")
+	game.multiplayer.multiplayer_peer.close()
+	check("Disconnected transport has no local player", game.get_local_player() == null)
+	progress._cancel()
+	game._on_connected()            # A cancelled connection must ignore a late transport callback.
+	check("Cancellation disables the welcome timeout", game._leaving and is_inf(game._welcome_by))
+	await _frames(4)
+	menu = current_scene
+	check("Cancellation returns to rooms with retry and address", menu.page() == "rooms"
+			and menu._v.ip == "127.0.0.1" and menu._v.port == "27837" and _find("RetryJoin") != null)
+	menu.back()
 
 
 func _check_footer() -> void:

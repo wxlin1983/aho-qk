@@ -30,6 +30,7 @@ signal killed(victim: int, attacker: int, weapon: String)
 
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const NetHud := preload("res://ui/net_hud.gd")
+const ConnectionStatus := preload("res://ui/connection_status.gd")
 const NetBody := preload("res://net/net_body.gd")
 const MatchFlow := preload("res://net/match_flow.gd")
 const ItemSync := preload("res://net/item_sync.gd")
@@ -104,6 +105,8 @@ var cpm := false
 var protocol := LanDiscovery.PROTOCOL
 var welcome_timeout := 8.0         # Client: seconds to wait for the server's map.
 var _welcome_by := INF             # Client deadline for _welcome.
+var _join_target := {}
+var _leaving := false
 var _register_by := {}             # Server: peer -> deadline for _register.
 
 var _port := DEFAULT_PORT
@@ -266,6 +269,12 @@ func host(port := DEFAULT_PORT, as_player := true, player_name := "", rules := {
 func join(address: String, port := DEFAULT_PORT, player_name := "", rules := {}) -> Error:
 	local_name = player_name
 	_configure_split(rules)
+	_join_target = {"ip": address, "port": port}
+	if DisplayServer.get_name() != "headless":
+		var progress := ConnectionStatus.new()
+		progress.game = self
+		progress.address = "%s:%d" % [address, port]
+		add_child(progress)
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(address, port)
 	if err != OK:
@@ -284,11 +293,23 @@ func join(address: String, port := DEFAULT_PORT, player_name := "", rules := {})
 
 ## Return to the main menu.
 func leave() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	_welcome_by = INF
 	Log.info("net", "Leaving game")
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	get_tree().change_scene_to_file("res://menu.tscn")
+
+
+## Close the transport before returning so late connection callbacks cannot restart a cancelled join.
+func cancel_join() -> void:
+	if _leaving:
+		return
+	get_tree().set_meta("menu_join_retry", _join_target.duplicate())
+	leave()
 
 
 ## False in offline or disconnected sessions.
@@ -300,6 +321,8 @@ func is_online() -> bool:
 
 ## Return 1P, or null on dedicated servers or before spawning.
 func get_local_player() -> Node:
+	if not is_online():
+		return null
 	return players.get_node_or_null(str(multiplayer.get_unique_id()))
 
 
@@ -387,7 +410,9 @@ func sender() -> int:
 # ---------------------------------------------------------------- Connection events
 
 func _on_connected() -> void:
-	_status(Lang.t("Connected as id %d, waiting for the map") % multiplayer.get_unique_id(),
+	if _leaving:
+		return
+	_status(Lang.t("Connected; fetching room information..."),
 			"Connected; awaiting map: peer=%d" % multiplayer.get_unique_id())
 	_welcome_by = now() + welcome_timeout
 
@@ -396,7 +421,7 @@ func _on_connected() -> void:
 ## Servers from before the version check send only the map, which leaves server_protocol at zero.
 @rpc("authority", "reliable")
 func _welcome(id: String, server_protocol := 0, room_cpm := false) -> void:
-	if map != null:
+	if _leaving or map != null:
 		return
 	_welcome_by = INF
 	if server_protocol != protocol:
@@ -405,12 +430,14 @@ func _welcome(id: String, server_protocol := 0, room_cpm := false) -> void:
 		_back_to_menu(Lang.t(VERSION_MESSAGE))
 		return
 	cpm = room_cpm
+	_status(Lang.t("Loading map: %s...") % MapList.name_of(id), "Loading server map: map=%s" % id)
 	if not _load_map(id):
 		Log.error("net", "Server map unavailable locally: map=%s" % id)
 		multiplayer.multiplayer_peer.close()
 		_back_to_menu(Lang.t("This computer does not have the server's map \"%s\" (different version?)") % id)
 		return
 	_register.rpc_id(1, local_name, local_character, guest_name if split else "", guest_character)
+	_status(Lang.t("Map ready; joining the match..."), "Map ready; awaiting local spawn: map=%s" % id)
 
 
 func _on_connection_failed() -> void:
@@ -424,6 +451,14 @@ func _on_server_disconnected() -> void:
 
 
 func _back_to_menu(message: String) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	_welcome_by = INF
+	if not _join_target.is_empty() and get_local_player() == null:
+		get_tree().set_meta("menu_join_retry", _join_target.duplicate())
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	get_tree().set_meta("menu_message", message)
 	get_tree().change_scene_to_file.call_deferred("res://menu.tscn")
@@ -905,6 +940,8 @@ func _send_knockback(victim: int, amount: float, dir: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	if _leaving:
+		return
 	_report_own_accuracy(delta)
 	if now() >= _welcome_by:
 		_welcome_by = INF

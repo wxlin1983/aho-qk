@@ -1085,10 +1085,6 @@ msgid "Connecting to %s:%d ..."
 msgstr "連線到 %s:%d ..."
 
 #: net_game.gd
-msgid "Connected as id %d, waiting for the map"
-msgstr "已連線，id %d，等伺服器告訴我地圖"
-
-#: net_game.gd
 msgid "This computer does not have the server's map \"%s\" (different version?)"
 msgstr "伺服器用的地圖「%s」這台電腦沒有 (版本不同？)"
 
@@ -1399,3 +1395,87 @@ msgstr "全部過關！"
 #: maps/training.gd
 msgid "Distance %d m"
 msgstr "距離 %d m"
+
+#: menu.gd
+msgid "Frag limit must be an integer from 0 to 9999"
+msgstr "殺數上限請填 0 到 9999 的整數"
+
+#: menu.gd
+msgid "Time limit must be a number from 0 to 1440 minutes"
+msgstr "時間請填 0 到 1440 分鐘的數字"
+
+#: menu.gd
+msgid "Retry connection: %s:%s"
+msgstr "重試上次連線：%s:%s"
+
+#: net_game.gd
+msgid "Connected; fetching room information..."
+msgstr "已連線，正在取得房間資訊…"
+
+#: net_game.gd
+msgid "Loading map: %s..."
+msgstr "正在載入地圖：%s…"
+
+#: net_game.gd
+msgid "Map ready; joining the match..."
+msgstr "地圖已就緒，正在加入對戰…"
+
+#: ui/connection_status.gd
+msgid "Connecting..."
+msgstr "正在連線…"
+
+#: ui/connection_status.gd
+msgid "Waiting for the server. Cancel to return to the room list."
+msgstr "正在等待伺服器回應，可取消後返回房間清單。"
+
+#: ui/connection_status.gd
+msgid "Cancel connection"
+msgstr "取消連線"
+
+#: ui/pause_menu.gd
+msgid "Leave the match?"
+msgstr "離開對戰？"
+
+#: ui/pause_menu.gd
+msgid "Cancel, stay in game"
+msgstr "取消，留在遊戲"
+
+#: ui/pause_menu.gd
+msgid "Confirm leave"
+msgstr "確定離開"
+
+#: ui/pause_menu.gd
+msgid "End this practice session and return to the main menu. Settings will be kept."
+msgstr "將結束本次練習並返回主選單。設定會保留。"
+
+#: ui/pause_menu.gd
+msgid "You are the host. Leaving closes the room and disconnects all players."
+msgstr "你是房主，離開會關閉房間，所有玩家都會中斷連線。"
+
+#: ui/pause_menu.gd
+msgid "Both 1P and 2P on this computer will leave. Other players keep playing."
+msgstr "這台電腦的 1P 與 2P 都會離開房間，其他玩家繼續對戰。"
+
+#: ui/pause_menu.gd
+msgid "You will leave the room. Other players keep playing."
+msgstr "你將離開房間，其他玩家繼續對戰。"
+
+#: ui/game_hud.gd
+msgid "Mouse L"
+msgstr "鼠左鍵"
+
+#: ui/game_hud.gd
+msgid "Mouse R"
+msgstr "鼠右鍵"
+
+#: ui/game_hud.gd
+msgid "Mouse M"
+msgstr "鼠中鍵"
+
+#: ui/game_hud.gd
+msgid "Side 1"
+msgstr "側鍵1"
+
+#: ui/game_hud.gd
+msgid "Side 2"
+msgstr "側鍵2"

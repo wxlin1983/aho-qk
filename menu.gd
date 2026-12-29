@@ -63,6 +63,8 @@ var _pad_hints: Label
 var _focus_by_page := {}
 var _shown_page := ""
 var _shown_lang := ""
+var _join_retry := {}
+var _validation_field := ""
 
 
 func _ready() -> void:
@@ -75,6 +77,12 @@ func _ready() -> void:
 	Settings.apply_display()
 	Settings.ensure_input()
 	_load_values()
+	if get_tree().has_meta("menu_join_retry"):
+		_join_retry = get_tree().get_meta("menu_join_retry")
+		get_tree().remove_meta("menu_join_retry")
+		_v.ip = _join_retry.ip
+		_v.port = str(_join_retry.port)
+		_mode = "join"
 	_build_frame()
 	Input.joy_connection_changed.connect(_on_pad_changed)
 	_show()
@@ -238,6 +246,8 @@ func _rules() -> Dictionary:
 
 
 func _host() -> void:
+	if not _validate_match_options():
+		return
 	var rules := _rules()
 	rules["bots"] = mini(int(_v.host_bots), 6 if _wants_split() else 7)
 	_launcher().host(_port(), _v.name, rules)
@@ -251,6 +261,8 @@ func _quick_match() -> void:
 
 ## Bot and split-screen matches host locally and remain joinable over LAN.
 func _local_match() -> void:
+	if not _validate_match_options():
+		return
 	var rules := _rules()
 	rules["bots"] = int(_v.split_bots if _mode == "split" else _v.bot_count)
 	rules["name"] = (Lang.t("%s's split-screen match") if _mode == "split" else Lang.t("%s's bot match")) % str(_v.name).strip_edges()
@@ -281,6 +293,34 @@ func _launcher() -> MatchLauncher:
 func _port() -> int:
 	var p := int(_v.port)
 	return p if p > 0 and p < 65536 else 27960
+
+
+## Reject invalid menu input before numeric conversion can silently select free play.
+func _validate_match_options() -> bool:
+	var errors := {}
+	var frags := str(_v.fraglimit).strip_edges()
+	var minutes := str(_v.timelimit).strip_edges()
+	if not frags.is_valid_int() or int(frags) < 0 or int(frags) > 9999:
+		errors.fraglimit = Lang.t("Frag limit must be an integer from 0 to 9999")
+	if not minutes.is_valid_float() or not is_finite(float(minutes)) or float(minutes) < 0.0 or float(minutes) > 1440.0:
+		errors.timelimit = Lang.t("Time limit must be a number from 0 to 1440 minutes")
+	var port := str(_v.port).strip_edges()
+	if _mode == "host" and (not port.is_valid_int() or int(port) < 1 or int(port) > 65535):
+		errors.port = Lang.t("The port must be a whole number from 1 to 65535")
+	if errors.is_empty():
+		return true
+	if page() != "confirm":
+		_step = FLOWS[_mode].find("confirm")
+		_show()
+	for key in errors:
+		var field := _page.find_child("Edit_" + key, true, false) as LineEdit
+		field.add_theme_color_override("font_color", C_WARNING)
+		field.tooltip_text = errors[key]
+	_status.text = errors.values()[0]
+	_validation_field = str(errors.keys()[0])
+	_status.add_theme_color_override("font_color", C_WARNING)
+	_page.find_child("Edit_" + str(errors.keys()[0]), true, false).grab_focus()
+	return false
 
 
 # ---------------------------------------------------------------- Persistence
@@ -347,6 +387,7 @@ func _build_frame() -> void:
 
 ## Rebuild the current page.
 func _show() -> void:
+	_validation_field = ""
 	var previous := get_viewport().gui_get_focus_owner()
 	if previous and _page.is_ancestor_of(previous) and not str(previous.name).begins_with("@"):
 		_focus_by_page[_shown_page] = previous.name
@@ -749,6 +790,13 @@ func _page_rooms() -> void:
 	rooms.problem.connect(func(message: String) -> void: _status.text = message)
 	W.align_labels(_page)
 	_page.add_child(rooms)
+	if not _join_retry.is_empty():
+		var retry := _button(Lang.t("Retry connection: %s:%s") % [_join_retry.ip, _join_retry.port],
+				_join.bind(str(_join_retry.ip), int(_join_retry.port)))
+		retry.name = "RetryJoin"
+		retry.clip_text = true
+		retry.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_page.add_child(retry)
 
 
 ## Select and redraw cards; a double click also advances.
@@ -785,11 +833,15 @@ func _big_button(title: String, desc: String, cb: Callable, selected := false) -
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 20
 	box.offset_right = -20
+	box.offset_top = 10
+	box.offset_bottom = -10
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 2)
 	b.add_child(box)
 	box.add_child(_title(title, selected))
 	box.add_child(_dim(desc))
+	box.minimum_size_changed.connect(func() -> void:
+		b.custom_minimum_size.y = maxf(76.0, box.get_combined_minimum_size().y + 20.0))
 	_ignore_mouse(box)
 	# A Button ignores its children's size: grow with descriptions that wrap in some languages.
 	var grow := func() -> void: b.custom_minimum_size.y = maxf(76.0, box.get_combined_minimum_size().y + 16.0)
@@ -854,7 +906,13 @@ func _edit_row(box: VBoxContainer, label: String, key: String) -> void:
 		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	e.text = str(_v[key])
 	e.custom_minimum_size = Vector2(120, 0)
-	e.text_changed.connect(func(t: String) -> void: _v[key] = t)
+	e.text_changed.connect(func(t: String) -> void:
+		_v[key] = t
+		if _validation_field == key:
+			_status.text = ""
+			_validation_field = ""
+		e.remove_theme_color_override("font_color")
+		e.tooltip_text = "")
 	row.add_child(e)
 	box.add_child(row)
 

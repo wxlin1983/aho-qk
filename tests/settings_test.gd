@@ -148,9 +148,18 @@ func _run() -> void:
 	p.pause_menu.open()
 	await process_frame
 	check("Offline Esc menu pauses game", paused and p.is_frozen(), "paused %s frozen %s" % [paused, p.is_frozen()])
+	p.pause_menu._request_leave()
+	check("Leaving requires confirmation while keeping gameplay paused", p.pause_menu._confirming and paused, "")
+	p.pause_menu.close()         # Esc/B/Start first dismisses confirmation, without resuming play.
+	check("Cancel leave keeps the pause menu open", not p.pause_menu._confirming and p.pause_menu.is_open() and paused, "")
 	p.pause_menu.close()
 	await process_frame
 	check("Closing menu resumes game", not paused and not p.is_frozen(), "")
+	Settings.bind("weapon_5", 0, "k:%d" % KEY_Z)
+	check("Weapon HUD follows remapped keyboard binding", p.game_hud.weapon_binding_hint(4) == "Z", "")
+	p.game_hud._using_pad = true
+	check("Weapon HUD follows gamepad bindings", p.game_hud.weapon_binding_hint(4) == Settings.pad_label_of(Settings.pad_binding_of("weapon_5")[0]), "")
+	check("Unbound gamepad weapon does not show a keyboard number", p.game_hud.weapon_binding_hint(0) == "—", "")
 
 	# Restore the user's original configuration.
 	if _had_file:

@@ -27,6 +27,7 @@ ui/
   menu_widgets.gd         選單共用的配色、標籤、按鈕和面板樣式 (靜態函式)
   room_list.gd            選單的加入頁：區網房間清單和手動 IP，用訊號回報要加入哪裡
   match_launcher.gd       從選單進遊戲：練習、開房、本機對戰、加入、專用伺服器，失敗時帶訊息回選單
+  connection_status.gd    加入房間時的進度與取消；失敗或取消後保留地址，返回房間清單重試
   menu_background.gd      選單背景：碼頭的靜態底圖，首頁前面即時畫出玩家選的角色；其他頁調暗並停止 3D
   menu_background.jpg     上面的底圖，由 tools/menu_background.gd 拍攝 (dock2 重建、重烘或換天空後要重拍)
   character_preview.gd    獨立世界的旋轉角色預覽，含燈光和武器模型

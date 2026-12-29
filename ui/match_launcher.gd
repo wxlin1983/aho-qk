@@ -69,6 +69,8 @@ func _enter_game() -> Node:
 func _return_with_error(game: Node, message: String) -> void:
 	Log.warn("menu", "Game launch failed; returning to menu: %s" % _context)
 	var tree := game.get_tree()
+	if not game._join_target.is_empty():
+		tree.set_meta("menu_join_retry", game._join_target.duplicate())
 	tree.set_meta("menu_message", message)
 	game.queue_free()
 	tree.change_scene_to_file.call_deferred(MENU_SCENE)

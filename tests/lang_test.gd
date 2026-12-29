@@ -169,6 +169,23 @@ func _pages() -> void:
 				menu.next()
 				await _frames()
 		menu.choose_mode("settings")
+		var saved: Dictionary = menu._v.duplicate(true)
+		menu.choose_mode("host")
+		menu.next()
+		menu.next()
+		menu._v.fraglimit = "abc"
+		menu._show()
+		await _frames()
+		check("%s invalid rules use the active language" % id, not menu._validate_match_options()
+				and menu._status.text == Lang.t("Frag limit must be an integer from 0 to 9999"))
+		await _frames()
+		_fits("%s invalid host rules" % id, menu)
+		var field := menu.find_child("Edit_fraglimit", true, false) as LineEdit
+		field.text = "20"
+		field.text_changed.emit("20")
+		check("%s editing the invalid field clears its error" % id, menu._status.text.is_empty())
+		menu._v = saved
+		menu.choose_mode("settings")
 		var list: OptionButton = menu.find_child("Language", true, false)
 		# Choose the next language through the list, as a player does.
 		var next: int = (Lang.LIST.keys().find(id) + 1) % Lang.LIST.size()
@@ -197,8 +214,44 @@ func _pages() -> void:
 		await _frames()
 		check("%s pause menu is rebuilt" % id, pause._resume.text == Lang.t("Resume"), pause._resume.text)
 		_fits("%s pause menu" % id, pause)
+		pause._request_leave()
+		await _frames()
+		check("%s leave confirmation is translated" % id, pause._keep_playing.text == Lang.t("Cancel, stay in game"))
+		_fits("%s leave confirmation" % id, pause)
+		var next_locale: String = Lang.LIST.keys()[(Lang.LIST.keys().find(id) + 1) % Lang.LIST.size()]
+		Lang.apply(next_locale)
+		await _frames()
+		check("%s confirmation survives a language change" % id, pause._confirming and pause._confirmation.visible
+				and pause._keep_playing.text == Lang.t("Cancel, stay in game")
+				and pause._leave_message.text == Lang.t("End this practice session and return to the main menu. Settings will be kept."))
+		pause.close()
 	pause.free()
 	player.free()
+	for id: String in Lang.LIST:
+		Lang.apply(id)
+		var connection := FakeConnection.new()
+		root.add_child(connection)
+		var progress = load("res://ui/connection_status.gd").new()
+		progress.game = connection
+		progress.address = "127.0.0.1:27960"
+		root.add_child(progress)
+		await _frames()
+		check("%s connection page is translated" % id, progress._status.text == Lang.t("Connecting...")
+				and progress.cancel_button.text == Lang.t("Cancel connection"))
+		_fits("%s connection page" % id, progress)
+		progress.free()
+		connection.free()
+	Lang.apply("zh_TW")
+
+
+class FakeConnection extends Node:
+	signal status_changed(text: String)
+
+	func get_local_player() -> Node:
+		return null
+
+	func cancel_join() -> void:
+		pass
 
 
 class FakePlayer extends Node:

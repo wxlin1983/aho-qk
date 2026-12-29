@@ -8,6 +8,11 @@ var player: Node
 var _panel: Control
 var _resume: Button
 var _pad_hint: Label
+var _settings: VBoxContainer
+var _confirmation: VBoxContainer
+var _leave_message: Label
+var _keep_playing: Button
+var _confirming := false
 var _shown_lang := ""
 
 
@@ -38,24 +43,33 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_pad_changed)
 
 
-## Rebuild in place when the settings rows change the language.
+## Preserve the confirmation state while rebuilding translated controls.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _shown_lang != "" and _shown_lang != Lang.current:
 		_rebuild.call_deferred()
 
 
 func _rebuild() -> void:
-	var box: VBoxContainer = _panel.get_child(0)
-	for c in box.get_children():
-		box.remove_child(c)
-		c.queue_free()
+	if not is_inside_tree() or _shown_lang == Lang.current:
+		return
+	var confirming := _confirming
+	for child in _panel.get_children():
+		_panel.remove_child(child)
+		child.queue_free()
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(440, 0)
+	box.add_theme_constant_override("separation", 10)
+	_panel.add_child(box)
 	_build(box)
-	if visible:
+	if confirming:
+		_request_leave()
+	elif visible:
 		(box.find_child("Language", true, false) as Control).grab_focus()
 
 
 func _build(v: VBoxContainer) -> void:
 	_shown_lang = Lang.current
+	_settings = v
 	var title := Label.new()
 	title.text = Lang.t("Paused") if player.online_game() == null else Lang.t("Menu (the match continues)")
 	title.add_theme_font_size_override("font_size", 26)
@@ -69,29 +83,69 @@ func _build(v: VBoxContainer) -> void:
 	back.custom_minimum_size = Vector2(0, 40)
 	W.style_button(back, false)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back.pressed.connect(func() -> void:
-		close()
-		player.call("_leave_game"))
+	back.pressed.connect(_request_leave)
 	row.add_child(back)
-	var resume := Button.new()
-	resume.text = Lang.t("Resume")
-	W.style_button(resume, false)
-	resume.custom_minimum_size = Vector2(0, 40)
+	var resume := W.primary_button(Lang.t("Resume"), close, Vector2(0, 40))
 	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	resume.pressed.connect(close)
 	row.add_child(resume)
 	_resume = resume
 	_pad_hint = W.dim(Lang.t("D-pad: Select    A: OK    B: Resume"))
 	_pad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_pad_hint)
+	_confirmation = VBoxContainer.new()
+	_confirmation.custom_minimum_size.x = 440
+	_confirmation.add_theme_constant_override("separation", 16)
+	_confirmation.visible = false
+	_panel.add_child(_confirmation)
+	_confirmation.add_child(W.title(Lang.t("Leave the match?"), false))
+	_leave_message = W.dim("")
+	_leave_message.custom_minimum_size.x = 440
+	_confirmation.add_child(_leave_message)
+	_keep_playing = W.button(Lang.t("Cancel, stay in game"), _cancel_leave)
+	_keep_playing.name = "CancelLeave"
+	_confirmation.add_child(_keep_playing)
+	var leave_button := W.button(Lang.t("Confirm leave"), _confirm_leave)
+	leave_button.name = "ConfirmLeave"
+	_confirmation.add_child(leave_button)
 	_on_pad_changed(0, false)
+
+
+## Describe the actual transport scope before ending a shared local session or a hosted room.
+func _request_leave() -> void:
+	var game: Node = player.online_game()
+	var message := Lang.t("End this practice session and return to the main menu. Settings will be kept.")
+	if game:
+		if game.multiplayer.is_server():
+			message = Lang.t("You are the host. Leaving closes the room and disconnects all players.")
+		elif game.split:
+			message = Lang.t("Both 1P and 2P on this computer will leave. Other players keep playing.")
+		else:
+			message = Lang.t("You will leave the room. Other players keep playing.")
+	_leave_message.text = message
+	_confirming = true
+	_settings.visible = false
+	_confirmation.visible = true
+	_keep_playing.grab_focus()
+
+
+func _cancel_leave() -> void:
+	_confirming = false
+	_confirmation.visible = false
+	_settings.visible = true
+	_resume.grab_focus()
+
+
+func _confirm_leave() -> void:
+	_cancel_leave()
+	close()
+	player.call("_leave_game")
 
 
 
 func _on_pad_changed(_device: int, connected: bool) -> void:
 	_pad_hint.visible = not Input.get_connected_joypads().is_empty()
 	if visible and connected and get_viewport().gui_get_focus_owner() == null:
-		_resume.grab_focus()
+		(_keep_playing if _confirming else _resume).grab_focus()
 
 
 ## Open, release the mouse, and pause offline play.
@@ -106,6 +160,9 @@ func open() -> void:
 
 ## Close and resume gameplay.
 func close() -> void:
+	if _confirming:
+		_cancel_leave()
+		return
 	visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

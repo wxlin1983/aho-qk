@@ -11,7 +11,7 @@ const COL_RED := Color(1.0, 0.35, 0.31)
 const COL_YELLOW := Color(1.0, 0.82, 0.4)
 const COL_STACKED := Color(0.62, 0.82, 1.0)
 const COL_DIM := Color(0.6, 0.63, 0.68)
-const SLOT := Vector2(58, 44)
+const SLOT := Vector2(58, 56)
 const ItemModels := preload("res://items/item_models.gd")
 const WEAPON_ICONS := preload("res://ui/weapon_icons.png")
 const ICON_SIZE := Vector2(48, 20)
@@ -19,6 +19,7 @@ const HELP_FONT_SIZE := 19
 
 var player: CharacterBody3D
 var weapons: Node
+var _using_pad := false
 
 var show_help := false
 var _font: Font
@@ -35,6 +36,7 @@ var _powerup_secs := {}            # Powerup ID -> last whole second shown, for 
 
 
 func _ready() -> void:
+	_using_pad = not player.keyboard
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = get_theme_default_font()
@@ -59,6 +61,35 @@ void fragment() {
 	mat.shader = sh
 	_vignette.material = mat
 	add_child(_vignette)
+
+
+## Track each seat's active input without accepting another seat's controller events.
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if player.pad == null or (player.pad.device != -1 and player.pad.device != event.device):
+			return
+		if (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+			_using_pad = true
+	elif player.keyboard and (event is InputEventKey or event is InputEventMouseButton or
+			(event is InputEventMouseMotion and event.relative.length_squared() > 0.0)):
+		_using_pad = false
+
+
+## Share the binding labels with help, using compact text only where the weapon slot is narrow.
+func weapon_binding_hint(index: int) -> String:
+	var action := "weapon_%d" % (index + 1)
+	var codes := Settings.pad_binding_of(action) if _using_pad else Settings.binding_of(action)
+	if codes.is_empty():
+		return "—"
+	var label := Settings.pad_label_of(codes[0]) if _using_pad else Settings.label_of(codes[0])
+	if not _using_pad:
+		match codes[0]:
+			"m:1": return Lang.t("Mouse L")
+			"m:2": return Lang.t("Mouse R")
+			"m:3": return Lang.t("Mouse M")
+			"m:8": return Lang.t("Side 1")
+			"m:9": return Lang.t("Side 2")
+	return label
 
 
 # ---------------------------------------------------------------- Public feedback API
@@ -182,7 +213,7 @@ func _health_color(v: float) -> Color:
 
 ## Health, armor, ammo: three groups of icons and 56 px values.
 func _draw_vitals(cx: float, h: float) -> void:
-	var base_y := h - 70.0
+	var base_y := h - 82.0
 	var groups := []
 	var hp := maxi(ceili(player.health), 0)
 	groups.append(["health", str(hp), _health_color(hp)])
@@ -234,7 +265,7 @@ func _icon_weapon(index: int, center: Vector2, color: Color) -> void:
 	draw_texture_rect_region(WEAPON_ICONS, Rect2(center - ICON_SIZE * 0.5, ICON_SIZE), source, color)
 
 
-## Eight weapon slots correspond to number keys.
+## Keep weapon selection, binding hints, and ammo on separate rows.
 func _draw_weapon_bar(cx: float, h: float) -> void:
 	if weapons == null or weapons.owned.is_empty():
 		return
@@ -255,11 +286,17 @@ func _draw_weapon_bar(cx: float, h: float) -> void:
 		if not owned:
 			col.a = 0.32
 		_icon_weapon(i, r.position + Vector2(SLOT.x * 0.5, 13), col)
-		_text(str(i + 1), r.position + Vector2(6, 38), Color(0.79, 0.81, 0.85, 1.0 if owned else 0.45), 13)
+		var hint := weapon_binding_hint(i)
+		var hint_size := 12
+		while hint_size > 10 and _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x > SLOT.x - 4:
+			hint_size -= 1
+		while hint.length() > 1 and _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x > SLOT.x - 4:
+			hint = hint.left(hint.length() - 2) + "…"
+		_text_c(hint, Vector2(r.get_center().x, r.position.y + 33), Color(0.79, 0.81, 0.85, 1.0 if owned else 0.45), hint_size)
 		if owned:
 			var a: int = weapons.ammo[i]
 			var t := "∞" if a < 0 else str(a)
-			_text_c(t, Vector2(r.get_center().x + 6.0, r.end.y - 6.0), COL_RED if a == 0 else COL_WHITE, 15, _bold)
+			_text_c(t, Vector2(r.get_center().x, r.end.y - 6.0), COL_RED if a == 0 else COL_WHITE, 15, _bold)
 
 
 func _draw_pickups(h: float) -> void:

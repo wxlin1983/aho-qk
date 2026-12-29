@@ -1085,10 +1085,6 @@ msgid "Connecting to %s:%d ..."
 msgstr "%s:%d に接続中 ..."
 
 #: net_game.gd
-msgid "Connected as id %d, waiting for the map"
-msgstr "接続しました（id %d）。マップの通知を待っています"
-
-#: net_game.gd
 msgid "This computer does not have the server's map \"%s\" (different version?)"
 msgstr "サーバーのマップ「%s」がこのPCにありません（バージョン違い？）"
 
@@ -1399,3 +1395,87 @@ msgstr "すべて達成！"
 #: maps/training.gd
 msgid "Distance %d m"
 msgstr "距離 %d m"
+
+#: menu.gd
+msgid "Frag limit must be an integer from 0 to 9999"
+msgstr "キル上限は 0〜9999 の整数で入力してください"
+
+#: menu.gd
+msgid "Time limit must be a number from 0 to 1440 minutes"
+msgstr "制限時間は 0〜1440 分の数値で入力してください"
+
+#: menu.gd
+msgid "Retry connection: %s:%s"
+msgstr "再接続：%s:%s"
+
+#: net_game.gd
+msgid "Connected; fetching room information..."
+msgstr "接続済み。ルーム情報を取得中…"
+
+#: net_game.gd
+msgid "Loading map: %s..."
+msgstr "マップを読み込み中：%s…"
+
+#: net_game.gd
+msgid "Map ready; joining the match..."
+msgstr "マップの準備完了。対戦に参加中…"
+
+#: ui/connection_status.gd
+msgid "Connecting..."
+msgstr "接続中…"
+
+#: ui/connection_status.gd
+msgid "Waiting for the server. Cancel to return to the room list."
+msgstr "サーバーの応答を待っています。キャンセルするとルーム一覧に戻ります。"
+
+#: ui/connection_status.gd
+msgid "Cancel connection"
+msgstr "接続をキャンセル"
+
+#: ui/pause_menu.gd
+msgid "Leave the match?"
+msgstr "対戦から退出しますか？"
+
+#: ui/pause_menu.gd
+msgid "Cancel, stay in game"
+msgstr "キャンセルしてゲームに戻る"
+
+#: ui/pause_menu.gd
+msgid "Confirm leave"
+msgstr "退出する"
+
+#: ui/pause_menu.gd
+msgid "End this practice session and return to the main menu. Settings will be kept."
+msgstr "練習を終了してメインメニューに戻ります。設定は保存されます。"
+
+#: ui/pause_menu.gd
+msgid "You are the host. Leaving closes the room and disconnects all players."
+msgstr "あなたはホストです。退出するとルームが閉じ、全プレイヤーの接続が切れます。"
+
+#: ui/pause_menu.gd
+msgid "Both 1P and 2P on this computer will leave. Other players keep playing."
+msgstr "この PC の 1P と 2P が退出します。他のプレイヤーは対戦を続けます。"
+
+#: ui/pause_menu.gd
+msgid "You will leave the room. Other players keep playing."
+msgstr "ルームから退出します。他のプレイヤーは対戦を続けます。"
+
+#: ui/game_hud.gd
+msgid "Mouse L"
+msgstr "マウス左"
+
+#: ui/game_hud.gd
+msgid "Mouse R"
+msgstr "マウス右"
+
+#: ui/game_hud.gd
+msgid "Mouse M"
+msgstr "マウス中"
+
+#: ui/game_hud.gd
+msgid "Side 1"
+msgstr "サイド1"
+
+#: ui/game_hud.gd
+msgid "Side 2"
+msgstr "サイド2"
