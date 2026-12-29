@@ -233,6 +233,8 @@ func _run() -> void:
 	print("Report: ", ProjectSettings.globalize_path(path))
 	var exit_code := 0 if BenchReport.publish("split", _scenarios) else 1
 	last.free()
+	for p in _pilots:                         # Their brains go with the players.
+		p.free()
 	root.remove_child(_game)
 	_game.free()
 	for i in 5:

@@ -31,8 +31,11 @@ def stop(process):
 
 def launch_godot(stack, godot, arguments, env, *, log=None):
     if log is None:
-        # Keep windowed output on the terminal. Redirecting it skews Windows frame timings.
-        process = subprocess.Popen([godot, *arguments], cwd=ROOT, env=env)
+        # A log line written to a file or pipe can block a frame for 2-40 ms on Windows. When the caller redirects
+        # this runner, give the game its own console. Engine errors are still in godot.log of the run's user data.
+        own = sys.platform == "win32" and not sys.stdout.isatty()
+        process = subprocess.Popen([godot, *arguments], cwd=ROOT, env=env,
+                                   creationflags=subprocess.CREATE_NEW_CONSOLE if own else 0)
     else:
         with log.open("wb") as stream:
             process = subprocess.Popen([godot, *arguments], cwd=ROOT, env=env,
