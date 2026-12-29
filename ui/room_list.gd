@@ -73,6 +73,8 @@ func _address_row() -> HBoxContainer:
 	addr.add_child(W.title("Port", false))
 	var port := LineEdit.new()
 	port.name = "Port"
+	port.set_meta("numeric_entry", true)
+	port.max_length = 5
 	port.text = _values.port
 	port.text_changed.connect(func(value: String) -> void: _values.port = value)
 	port.custom_minimum_size = Vector2(100, 0)

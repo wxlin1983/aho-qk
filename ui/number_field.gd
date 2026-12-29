@@ -10,6 +10,7 @@ var _hovered := 0                      # -1 or 1 while the mouse is over that ar
 
 
 func _init() -> void:
+	set_meta("numeric_entry", true)
 	custom_minimum_size = Vector2(220, 40)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	alignment = HORIZONTAL_ALIGNMENT_CENTER

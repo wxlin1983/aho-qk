@@ -14,6 +14,9 @@ var _leave_message: Label
 var _keep_playing: Button
 var _confirming := false
 var _shown_lang := ""
+var _opener: Node
+var _help_panel: VBoxContainer
+var _scope: Label
 
 
 func _ready() -> void:
@@ -53,6 +56,8 @@ func _rebuild() -> void:
 	if not is_inside_tree() or _shown_lang == Lang.current:
 		return
 	var confirming := _confirming
+	var helping := is_instance_valid(_help_panel) and _help_panel.visible
+	_help_panel = null
 	for child in _panel.get_children():
 		_panel.remove_child(child)
 		child.queue_free()
@@ -63,6 +68,8 @@ func _rebuild() -> void:
 	_build(box)
 	if confirming:
 		_request_leave()
+	elif helping:
+		_show_help()
 	elif visible:
 		(box.find_child("Language", true, false) as Control).grab_focus()
 
@@ -74,7 +81,14 @@ func _build(v: VBoxContainer) -> void:
 	title.text = Lang.t("Paused") if player.online_game() == null else Lang.t("Menu (the match continues)")
 	title.add_theme_font_size_override("font_size", 26)
 	v.add_child(title)
-	SettingsUI.build(v, func() -> void: player.apply_view_settings())
+	_scope = W.dim("")
+	_scope.custom_minimum_size.x = 440
+	v.add_child(_scope)
+	_update_scope()
+	SettingsUI.build(v, _apply_settings)
+	var help := W.button(Lang.t("Controls help"), _show_help)
+	help.name = "ControlsHelp"
+	v.add_child(help)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	v.add_child(row)
@@ -149,17 +163,30 @@ func _on_pad_changed(_device: int, connected: bool) -> void:
 
 
 ## Open, release the mouse, and pause offline play.
-func open() -> void:
+func open(opener: Node = null) -> void:
+	_opener = opener if opener else player
+	var nav := get_tree().get_first_node_in_group("pad_navigation")
+	if nav:
+		var device: int = _opener.pad.device if _opener.pad else -1
+		if device < 0:
+			for connected in Input.get_connected_joypads():
+				if Input.is_joy_button_pressed(connected, JOY_BUTTON_START):
+					device = connected
+					break
+		nav.claim(device)
+	_update_scope()
 	visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if player.online_game() == null:
 		get_tree().paused = true
-	if not Input.get_connected_joypads().is_empty():
-		_resume.grab_focus()           # Gamepad D-pad/left stick selects, A activates, B/Start closes.
+	_resume.grab_focus()           # Gamepad D-pad/left stick selects, A activates, B/Start closes.
 
 
 ## Close and resume gameplay.
 func close() -> void:
+	if is_instance_valid(_help_panel) and _help_panel.visible:
+		_close_help()
+		return
 	if _confirming:
 		_cancel_leave()
 		return
@@ -174,10 +201,86 @@ func is_open() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if not preload("res://ui/pad_nav.gd").accepts(self, event):
+		get_viewport().set_input_as_handled()
+		return
 	if get_tree().get_first_node_in_group("keybind_panel"):
 		return                         # Start must not resume play behind the open key panel.
 	if visible and (event.is_action_pressed("ui_cancel")
 			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
 				and get_tree().paused)):           # Online play is unpaused; player._pad_tick handles Start toggling.
 		get_viewport().set_input_as_handled()
+		if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START:
+			var nav := get_tree().get_first_node_in_group("pad_navigation")
+			if nav:
+				nav.consume_start(event.device)
 		close()
+
+
+func _update_scope() -> void:
+	_scope.text = Lang.t("Settings apply to both local players.") if get_tree().get_nodes_in_group("local_player").size() > 1 \
+			else Lang.t("Settings apply to this player.")
+
+
+## Display settings are global; keep all local cameras consistent, including split-screen 2P.
+func _apply_settings() -> void:
+	for local in get_tree().get_nodes_in_group("local_player"):
+		local.camera.fov = Settings.vertical_fov()
+	Settings.apply_display()
+
+
+## A controller-reachable help page for the player who opened the shared menu.
+func _show_help() -> void:
+	var nav := get_tree().get_first_node_in_group("pad_navigation")
+	if nav:
+		for local in get_tree().get_nodes_in_group("local_player"):
+			if local.pad and local.pad.device >= 0 and local.pad.device == nav.menu_device:
+				_opener = local
+	_settings.hide()
+	_help_panel = VBoxContainer.new()
+	_help_panel.custom_minimum_size.x = 440
+	_help_panel.add_theme_constant_override("separation", 10)
+	_panel.add_child(_help_panel)
+	_help_panel.add_child(W.title(Lang.t("Controls help"), false))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(440, 330)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_help_panel.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	for entry in preload("res://core/pad_input.gd").help():
+		var row := Label.new()
+		row.text = "%s  ·  %s" % [entry[0], entry[1]]
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.custom_minimum_size = Vector2(440, 30)
+		row.focus_mode = Control.FOCUS_ALL
+		rows.add_child(row)
+	if _opener and _opener.online_game() == null:
+		var hop := W.check_box(Lang.t("Auto-hop"), _opener.auto_bhop)
+		hop.toggled.connect(func(on: bool) -> void: _opener.auto_bhop = on)
+		rows.add_child(hop)
+		var damage := W.check_box(Lang.t("Self-damage (practice)"), _opener.self_damage)
+		damage.toggled.connect(func(on: bool) -> void: _opener.self_damage = on)
+		rows.add_child(damage)
+		rows.add_child(W.button(Lang.t("Trainer display"), func() -> void:
+			_opener.strafe_hud.cycle_mode()
+			_opener._toast([Lang.t("Trainer: full"), Lang.t("Trainer: angle bar only"), Lang.t("Trainer: off")][_opener.strafe_hud.mode])))
+		rows.add_child(W.button(Lang.t("Respawn (practice)"), func() -> void:
+			_opener.respawn()
+			_close_help()
+			close()))
+	var back := W.button(Lang.t("Back"), _close_help)
+	_help_panel.add_child(back)
+	rows.get_child(0).grab_focus()
+
+
+func _close_help() -> void:
+	_panel.remove_child(_help_panel)
+	_help_panel.queue_free()
+	_help_panel = null
+	_settings.show()
+	(_settings.find_child("ControlsHelp", true, false) as Control).grab_focus()

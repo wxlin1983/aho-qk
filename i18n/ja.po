@@ -804,8 +804,6 @@ msgid "[%s] Controls help   [Esc] Settings"
 msgstr "[%s] 操作説明　[Esc] 設定"
 
 #: ui/game_hud.gd
-msgid "[Start] Menu"
-msgstr "[Start] メニュー"
 
 #: ui/game_hud.gd
 msgid "Controller: "
@@ -1569,3 +1567,18 @@ msgstr "新しく配属された人々は、ここで動力装甲の扱いを覚
 
 msgid "This range once gave the station's personnel a place to test their weapons before a shift. Targets and firing lines remain in place, while the boards wait for the next shot, indifferent to the evacuation beyond these walls."
 msgstr "この射撃場では、ステーションの人々が出動前に武器の扱いを確かめていた。標的と射線は今もそのままで、計測盤は次の一発を待っている。壁の外で避難が行われたことなど、知らないかのように。"
+
+msgid "Controller %d in control · Other controller: Start to take over"
+msgstr "コントローラー %d が操作中 · 他のコントローラーは Start で交代"
+
+msgid "[Start] Menu / Controls help"
+msgstr "[Start] メニュー／操作説明"
+
+msgid "Settings apply to both local players."
+msgstr "設定はこの端末の両プレイヤーに適用されます。"
+
+msgid "Settings apply to this player."
+msgstr "設定は現在のプレイヤーに適用されます。"
+
+msgid "X: Delete    Y: Clear    Start: Done    B: Cancel"
+msgstr "X：削除　Y：消去　Start：完了　B：キャンセル"

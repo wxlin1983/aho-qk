@@ -30,6 +30,7 @@ func _run() -> void:
 	var backup := FileAccess.get_file_as_bytes(CFG) if FileAccess.file_exists(CFG) else PackedByteArray()
 	await _first_start()
 	await _pad_navigation()
+	await _controller_recovery()
 	await _safety_checks()
 	await _flows()
 	# In windowed runs the last intermission cue can outlive the game scene.
@@ -840,3 +841,87 @@ func _pad_navigation() -> void:
 	await create_timer(0.3).timeout
 	check("Holding down keeps moving, letting go stops", reached != _find("QuickPlay") and reached != _find("Mode_bot")
 			and root.gui_get_focus_owner() == reached, str(reached))
+
+
+## Two devices cannot accidentally share focus or activate the keyboard; takeover consumes Start.
+func _controller_recovery() -> void:
+	await _open()
+	var nav := get_first_node_in_group("pad_navigation")
+	_find("QuickPlay").grab_focus()
+	await _frames(2)
+	nav.claim(41)
+	_device_button(42, JOY_BUTTON_DPAD_DOWN, true)
+	_device_button(42, JOY_BUTTON_DPAD_DOWN, false)
+	check("Other controller cannot move the menu", root.gui_get_focus_owner() == _find("QuickPlay"))
+	_device_button(42, JOY_BUTTON_START, true)
+	check("Start takes control without advancing", nav.menu_device == 42 and menu.page() == "" and not nav.can_toggle(42))
+	_device_button(42, JOY_BUTTON_START, false)
+	check("Takeover Start must be released", nav.can_toggle(42))
+	_device_button(42, JOY_BUTTON_DPAD_DOWN, true)
+	Input.joy_connection_changed.emit(42, false)
+	var stopped := root.gui_get_focus_owner()
+	await create_timer(0.65).timeout
+	check("Disconnect stops a held direction", root.gui_get_focus_owner() == stopped and nav._held == -1 and nav.menu_device == -1)
+	_device_button(42, JOY_BUTTON_DPAD_DOWN, false)
+	# A deflected stick must return to neutral after application focus is lost.
+	nav.claim(41)
+	_find("QuickPlay").grab_focus()
+	_device_axis(41, JOY_AXIS_LEFT_Y, 0.9)
+	nav.reset_navigation()
+	stopped = root.gui_get_focus_owner()
+	_device_axis(41, JOY_AXIS_LEFT_Y, 0.8)
+	await create_timer(0.5).timeout
+	check("Held stick waits for neutral after focus loss", root.gui_get_focus_owner() == stopped and nav._held == -1)
+	_device_axis(41, JOY_AXIS_LEFT_Y, 0.0)
+	_find("QuickPlay").grab_focus()
+	_device_axis(41, JOY_AXIS_LEFT_Y, 0.9)
+	check("Neutral stick can navigate again", root.gui_get_focus_owner() != _find("QuickPlay"))
+	_device_axis(41, JOY_AXIS_LEFT_Y, 0.0)
+	_device_button(41, JOY_BUTTON_DPAD_DOWN, true)
+	menu.choose_mode("settings")
+	await _frames(3)
+	stopped = root.gui_get_focus_owner()
+	await create_timer(0.6).timeout
+	check("Changing pages cancels held navigation", nav._held == -1 and root.gui_get_focus_owner() == stopped)
+	_device_button(41, JOY_BUTTON_DPAD_DOWN, false)
+	nav.claim(-1)
+	menu.choose_mode("join")
+	await _frames(3)
+	var port: LineEdit = _find("Port")
+	port.grab_focus()
+	_device_button(41, JOY_BUTTON_A, true)
+	_device_button(41, JOY_BUTTON_A, false)
+	await _frames(3)
+	var entry := _find("PadTextEntry")
+	check("Port uses a ten-digit keypad", entry != null and entry._numeric and entry.find_children("*", "Button", true, false).size() == 14)
+	if entry:
+		entry._entry.text = "123"
+		entry._input(_button_event(41, JOY_BUTTON_X, true))
+		check("X deletes one digit", entry._entry.text == "12")
+		entry._input(_button_event(41, JOY_BUTTON_Y, true))
+		check("Y clears the keypad", entry._entry.text == "")
+		entry._append("2")
+		entry._input(_button_event(41, JOY_BUTTON_START, true))
+		await _frames(2)
+		check("Start applies keypad without joining a room", port.text == "2" and menu.page() == "rooms" and port.has_focus())
+	nav.claim(-1)
+
+
+func _button_event(device: int, button: JoyButton, pressed: bool) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.device = device
+	event.button_index = button
+	event.pressed = pressed
+	return event
+
+
+func _device_button(device: int, button: JoyButton, pressed: bool) -> void:
+	root.push_input(_button_event(device, button, pressed), true)
+
+
+func _device_axis(device: int, axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = device
+	event.axis = axis
+	event.axis_value = value
+	root.push_input(event, true)

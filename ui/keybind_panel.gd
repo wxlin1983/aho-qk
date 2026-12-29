@@ -110,6 +110,9 @@ func _tab_button(text: String, pad: bool) -> Button:
 
 ## Rebuild the binding grid when switching keyboard/mouse and gamepad pages.
 func _show_page(pad: bool) -> void:
+	var nav := get_tree().get_first_node_in_group("pad_navigation")
+	if nav:
+		nav.reset_navigation()
 	_pad = pad
 	_stop("")
 	_tab_keys.button_pressed = not pad
@@ -151,6 +154,9 @@ func _listen(action: String, slot: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not preload("res://ui/pad_nav.gd").accepts(self, event):
+		get_viewport().set_input_as_handled()
+		return
 	if _listen_action == "":
 		if _pad and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X:
 			var focused := get_viewport().gui_get_focus_owner()

@@ -26,7 +26,8 @@ ui/
   menu_values.gd          選單欄位讀寫，保留同一設定檔裡的其他設定
   stepper.gd              選項元件：左右箭頭加目前的值，取代下拉選單
   number_field.gd         數字元件：同樣有左右箭頭，也能直接打字
-  pad_nav.gd              手把操作選單：移動選取、長按連續移動、左右改數值、選取框
+  pad_nav.gd              手把操作選單：移動選取、長按連續移動、左右改數值、選取框、操作權與斷線清理
+  pad_text_entry.gd       手把文字輸入；數字欄位用數字鍵盤，X 刪除、Y 清空、Start 完成
   menu_widgets.gd         選單共用的配色、標籤、按鈕、地圖縮圖和面板樣式 (靜態函式)
   room_list.gd            選單的加入頁：區網房間清單和手動 IP，用訊號回報要加入哪裡
   match_launcher.gd       從選單進遊戲：練習、開房、本機對戰、加入、專用伺服器，失敗時帶訊息回選單
@@ -243,7 +244,9 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
   寫法 `"j:<JoyButton>"`、扳機 `"t:l"` / `"t:r"`；搖桿 (移動、視角) 和 Start (選單) 固定。按鈕的「剛按下」在每個物理步驟 `_pad_tick()` 判斷，視角在 `_process` 每張畫面轉 (`Settings.pad_speed` 度/秒，推到底一陣子加速)。
 - 類比移動：推一半就是半速 (PM_CmdScale)；很小的左右 / 前後分量當作 0，CPM 的「只按 A/D」空中加速才用得到。
 - 瞄準輔助 (`Settings.aim_assist`)：準星的線離敵人中心 1 m 以內、看得到，轉速降到 0.45 倍。不會自動拉準星。
-- 選單：A 確定、B 返回 (settings.gd 加到 `ui_accept` / `ui_cancel`)、Start 下一步；有手把時換頁會自動選一個按鈕。
+- 選單：A 確定、B 返回 (settings.gd 加到 `ui_accept` / `ui_cancel`)、Start 下一步；有手把時換頁會自動選一個按鈕。第一支操作的手把取得選單操作權，其他手把按 Start 接管；接管的那次 Start 只接管，不同時下一步或關閉。鍵盤滑鼠仍可操作。
+- 手把斷線、視窗失焦、頁面或彈出視窗切換會清除長按狀態；搖桿須回到中央才恢復導覽。斷線釋出選單操作權，重新連接不會自動接管。
+- 暫停選單可開「操作說明」，列出目前手把綁定；單機還能使用連跳、自傷、訓練器與重生工具。HUD 的武器提示和開場說明使用相同的目前輸入裝置判斷。
 
 **雙人分割畫面** (`rules.split`，本機模式及區網開房／加入皆可)：
 - 一條連線可操作兩個玩家，2P id 由 `guest_id(peer)` 計算，authority 是 owner peer。`GUEST_ID`（2_000_001）只表示開房端 2P；bot 與 owner=1 的 2P 才是 `is_server_local()`。客戶端 2P 讀本機手把（`seat=2`、`keyboard=false`），傷害、物品與重生回報送到 owner，再以玩家 id 選正確角色。
@@ -253,6 +256,7 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 - 畫面 (`ui/split_view.gd`)：整個視窗不畫 3D (`root.disable_3d`)，兩個 SubViewport 共用 World3D，各有一台跟隨鏡頭 (複製玩家 Camera3D，身體用插值後的位置)。
   每個人的 HUD 搬進自己那一半，多人 HUD (NetHud) 一人一個 (`me_id`)。分割畫面的計分板只顯示四欄，個人武器與物品統計在結算時顯示。
 - 互相看得到：第一人稱武器掛在自己的跟隨鏡頭下、畫在第 11 / 12 層；自己的角色模型 (含手上的武器、碎片) 畫在第 13 / 14 層，自己的鏡頭不畫。
+- 暫停選單由兩人共用，開啟者的手把取得操作權；設定頁標示套用範圍。目前 FOV、轉速等設定仍為全域共用，修改 FOV 會即時更新兩人的鏡頭。
 - 這台電腦的真人可能有兩個：`game.local_ids()`、群組 `local_player`；死因和重生等待用 `death_text(id)`、`respawn_wait(id)`。
 
 ## 要加東西時改哪裡

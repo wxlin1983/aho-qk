@@ -157,11 +157,16 @@ func _draw() -> void:
 	if show_help:
 		_draw_help(size_px)
 	elif _hint_time > 0.0:
-		var hk := Settings.binding_of("toggle_help")
-		var hint := Lang.t("[%s] Controls help   [Esc] Settings") % (Settings.label_of(hk[0]) if not hk.is_empty() else "—")
-		if not player.keyboard:
-			hint = Lang.t("[Start] Menu")
+		var hint := startup_hint()
 		_text(hint, Vector2(24, size_px.y - 24.0 - 150.0 - 110.0), Color(1, 1, 1, clampf(_hint_time, 0.0, 1.0) * 0.8), 16)
+
+
+## The same device choice drives weapon hints and the help/menu prompt.
+func startup_hint() -> String:
+	if _using_pad:
+		return Lang.t("[Start] Menu / Controls help")
+	var keys := Settings.binding_of("toggle_help")
+	return Lang.t("[%s] Controls help   [Esc] Settings") % (Settings.label_of(keys[0]) if not keys.is_empty() else "—")
 
 
 # ---------------------------------------------------------------- HUD regions

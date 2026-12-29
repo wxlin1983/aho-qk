@@ -804,8 +804,6 @@ msgid "[%s] Controls help   [Esc] Settings"
 msgstr "[%s] 按鍵說明　[Esc] 設定"
 
 #: ui/game_hud.gd
-msgid "[Start] Menu"
-msgstr "[Start] 選單"
 
 #: ui/game_hud.gd
 msgid "Controller: "
@@ -1569,3 +1567,18 @@ msgstr "新進人員曾在這裡學會駕馭動力裝甲，反覆練習跳躍、
 
 msgid "This range once gave the station's personnel a place to test their weapons before a shift. Targets and firing lines remain in place, while the boards wait for the next shot, indifferent to the evacuation beyond these walls."
 msgstr "這座靶場曾讓站上的人員在出勤前，熟悉手中的武器。靶架與射擊線仍留在原位，看板也還等著記下下一發子彈，彷彿牆外的撤離從未發生。"
+
+msgid "Controller %d in control · Other controller: Start to take over"
+msgstr "手把 %d 操作中 · 其他手把按 Start 接管"
+
+msgid "[Start] Menu / Controls help"
+msgstr "[Start] 選單／操作說明"
+
+msgid "Settings apply to both local players."
+msgstr "設定會套用到這台電腦的兩位玩家。"
+
+msgid "Settings apply to this player."
+msgstr "設定會套用到目前玩家。"
+
+msgid "X: Delete    Y: Clear    Start: Done    B: Cancel"
+msgstr "X：刪除　Y：清空　Start：完成　B：取消"

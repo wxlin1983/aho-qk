@@ -351,10 +351,19 @@ func _menu() -> CanvasLayer:
 func _open_menu() -> void:
 	var menu := _menu()
 	if menu:
+		var nav := get_tree().get_first_node_in_group("pad_navigation")
+		var device: int = pad.device if pad else -1
+		if device < 0:
+			for connected in Input.get_connected_joypads():
+				if Input.is_joy_button_pressed(connected, JOY_BUTTON_START):
+					device = connected
+					break
+		if nav and (nav.start_consumed(device) or (menu.is_open() and not nav.can_toggle(device))):
+			return
 		if menu.is_open():
 			menu.close()
 		else:
-			menu.open()
+			menu.open(self)
 
 
 ## Integrate gamepad look per rendered frame independently of movement physics.

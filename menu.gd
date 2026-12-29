@@ -179,6 +179,9 @@ func next() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not preload("res://ui/pad_nav.gd").accepts(self, event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
 		var field := get_viewport().gui_get_focus_owner() as LineEdit
 		if field and field.editable and _page.is_ancestor_of(field):
@@ -396,6 +399,9 @@ func _build_frame() -> void:
 
 ## Rebuild the current page.
 func _show() -> void:
+	var nav := get_tree().get_first_node_in_group("pad_navigation")
+	if nav:
+		nav.reset_navigation()
 	_validation_field = ""
 	var previous := get_viewport().gui_get_focus_owner()
 	if previous and _page.is_ancestor_of(previous) and not str(previous.name).begins_with("@"):

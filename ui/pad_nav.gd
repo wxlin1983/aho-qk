@@ -24,6 +24,103 @@ var _held := -1                        # Side held down, or -1.
 var _stick := {}                       # Device -> side its left stick points to.
 var _wait := 0.0
 var _repeats := 0
+var menu_device := -1                 # Device owning menu input; keyboard/mouse remain available.
+var _start_latch := -1                   # Start used by a menu must be released before gameplay can toggle pause.
+var _context: Node
+var _context_id := 0
+var _axes := {}
+var _neutral := {}
+var _owner_hint := Label.new()
+
+
+func _ready() -> void:
+	add_to_group("pad_navigation")
+	Input.joy_connection_changed.connect(_connection_changed)
+	get_tree().root.focus_exited.connect(reset_navigation)
+	_owner_hint.add_theme_font_size_override("font_size", 14)
+	_owner_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_owner_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_owner_hint)
+
+
+## Called before panel-specific input too, since those nodes receive _input before this autoload.
+static func accepts(node: Node, event: InputEvent) -> bool:
+	var nav := node.get_tree().get_first_node_in_group("pad_navigation")
+	return nav == null or nav.accept_event(event)
+
+
+func accept_event(event: InputEvent) -> bool:
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return true
+	if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START:
+		if not event.pressed and _start_latch == event.device:
+			_start_latch = -1
+			return false
+		if _start_latch == event.device:
+			return false
+		if event.pressed and menu_device >= 0 and menu_device != event.device:
+			claim(event.device)
+			_start_latch = event.device
+			return false
+	var active: bool = event.pressed if event is InputEventJoypadButton else absf(event.axis_value) > STICK_ON
+	if menu_device < 0 and active:
+		claim(event.device)
+	return menu_device < 0 or menu_device == event.device
+
+
+## Start can explicitly transfer ownership; it must not also close the newly acquired menu.
+func can_toggle(device: int) -> bool:
+	return (_start_latch < 0 or _start_latch != device) and (menu_device < 0 or device < 0 or menu_device == device)
+
+
+func consume_start(device: int) -> void:
+	_start_latch = device
+
+
+func start_consumed(device: int) -> bool:
+	return _start_latch >= 0 and _start_latch == device
+
+
+func claim(device: int) -> void:
+	reset_navigation()
+	menu_device = device
+
+
+func _connection_changed(device: int, connected: bool) -> void:
+	reset_navigation()
+	if not connected:
+		_axes.erase(device)
+		_neutral.erase(device)
+	if menu_device == device:
+		menu_device = -1
+	if _start_latch == device:
+		_start_latch = -1
+
+
+## Do not carry a held direction into another page, modal or application focus session.
+func reset_navigation() -> void:
+	_held = -1
+	_wait = FIRST_REPEAT
+	_repeats = 0
+	_stick.clear()
+	for device in Input.get_connected_joypads():
+		_axes[device] = Vector2(Input.get_joy_axis(device, JOY_AXIS_LEFT_X), Input.get_joy_axis(device, JOY_AXIS_LEFT_Y))
+	for device in _axes:
+		if _axes[device].length() >= STICK_OFF:
+			_neutral[device] = true
+
+
+func _sync_context() -> void:
+	var focus := get_tree().root.gui_get_focus_owner()
+	var context: Node = _top_of(focus) if focus and focus.is_visible_in_tree() else null
+	for window in get_tree().root.get_embedded_subwindows():
+		if window.visible:
+			context = window
+	var id := context.get_instance_id() if context else 0
+	if _context_id != id:
+		reset_navigation()
+		_context_id = id
+	_context = context
 
 
 func _init() -> void:
@@ -44,9 +141,19 @@ func _init() -> void:
 
 ## Panels further down the tree see input first, so capturing a new binding takes precedence.
 func _input(event: InputEvent) -> void:
+	_sync_context()
+	if _context == null:
+		menu_device = -1
+		if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and not event.pressed:
+			_start_latch = -1
+		return
+	if not accept_event(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouse or event is InputEventKey:
 		if not event is InputEventMouseMotion or event.relative.length() > 2.0:
 			_pad_used = false
+			reset_navigation()
 		return
 	var side := -1
 	if event is InputEventJoypadButton:
@@ -67,6 +174,17 @@ func _input(event: InputEvent) -> void:
 				_held = -1
 			return
 	elif event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var axes: Vector2 = _axes.get(event.device, Vector2.ZERO)
+		if event.axis == JOY_AXIS_LEFT_X:
+			axes.x = event.axis_value
+		else:
+			axes.y = event.axis_value
+		_axes[event.device] = axes
+		if _neutral.has(event.device):
+			if axes.length() < STICK_OFF:
+				_neutral.erase(event.device)
+			get_viewport().set_input_as_handled()
+			return
 		var pointed := _stick_side(event)
 		if pointed == -2:                      # Still where it was; Godot must not move the focus a second time.
 			if _target():
@@ -107,6 +225,11 @@ func _stick_side(event: InputEventJoypadMotion) -> int:
 
 
 func _process(delta: float) -> void:
+	_sync_context()
+	_owner_hint.visible = _context != null and menu_device >= 0
+	_owner_hint.text = Lang.t("Controller %d in control · Other controller: Start to take over") % (menu_device + 1)
+	_owner_hint.position = Vector2(16, 8)
+	_owner_hint.size.x = maxf(0, get_viewport().get_visible_rect().size.x - 32)
 	var focus := _target()
 	_frame.visible = _pad_used and focus != null
 	if focus == null:

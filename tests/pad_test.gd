@@ -147,6 +147,26 @@ func _single() -> void:
 	p.head.rotation.y += PI * 0.5
 	await frames(2)
 	check("Aim assist ends when looking away", not p.enemy_under_crosshair(), "")
+	p._open_menu()
+	check("Single-player ANY pad can open pause", p.pause_menu.visible, "")
+	p._open_menu()
+	check("Single-player ANY pad can resume", not p.pause_menu.visible, "")
+	p.pad.device = 41
+	p.pad.fake = {"ly": 0.0}
+	p._open_menu()
+	var resume := InputEventJoypadButton.new()
+	resume.device = 41
+	resume.button_index = JOY_BUTTON_START
+	resume.pressed = true
+	p.pad.fake = {JOY_BUTTON_START: true}
+	root.push_input(resume, true)
+	await frames(3)
+	check("Offline Start resumes without immediately reopening pause", not p.pause_menu.visible and not paused, "")
+	resume = resume.duplicate()
+	resume.pressed = false
+	root.push_input(resume, true)
+	p.pad.fake = {"ly": 0.0}
+	await frames(2)
 	scene.queue_free()
 	await frames(3)
 
@@ -176,6 +196,54 @@ func _split() -> void:
 	check("2P roster entry", game.roster[game.GUEST_ID].name == "二號" and not game.roster[game.GUEST_ID].bot, "")
 	game.bots.remove_all()
 	await frames(4)
+
+	# Opening the shared settings from 2P must update both global camera settings.
+	var old_fov: float = Settings.fov
+	p2._open_menu()
+	var pause: Node = p1.pause_menu
+	check("2P opens the shared pause menu as its opener", pause.visible and pause._opener == p2, "")
+	check("Shared settings scope includes both local players", pause._scope.text == Lang.t("Settings apply to both local players."), pause._scope.text)
+	var fov_slider: HSlider
+	for slider in pause.find_children("*", "HSlider", true, false):
+		if slider.max_value == Settings.FOV_MAX:
+			fov_slider = slider
+	fov_slider.value = old_fov - 5 if old_fov > Settings.FOV_MIN else old_fov + 5
+	check("Global FOV updates both local cameras", is_equal_approx(p1.camera.fov, Settings.vertical_fov())
+			and is_equal_approx(p2.camera.fov, Settings.vertical_fov()), "1P %.2f / 2P %.2f" % [p1.camera.fov, p2.camera.fov])
+	# A takeover Start is not also a request to resume the match.
+	var nav := get_first_node_in_group("pad_navigation")
+	p1.pad.device = 41
+	p2.pad.device = 42
+	nav.claim(42)
+	var start := InputEventJoypadButton.new()
+	start.device = 41
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	root.push_input(start, true)
+	p1._open_menu()
+	check("Other seat takes over without closing shared pause", nav.menu_device == 41 and pause.visible, "")
+	start = start.duplicate()
+	start.pressed = false
+	root.push_input(start, true)
+	nav.claim(42)
+	pause._show_help()
+	check("2P can reach controls help without a keyboard", pause._help_panel.visible and not pause._settings.visible, "")
+	pause.close()
+	check("B returns from help to settings", pause.visible and pause._settings.visible, "")
+	pause.close()
+	Settings.fov = old_fov
+	Settings.save_all()
+	pause._apply_settings()
+	var pad_event := InputEventJoypadButton.new()
+	pad_event.pressed = true
+	pad_event.button_index = JOY_BUTTON_A
+	p1.pad.device = PadInput.ANY
+	p1.game_hud._input(pad_event)
+	check("1P active controller gets controller help prompt", p1.game_hud.startup_hint() == Lang.t("[Start] Menu / Controls help"), p1.game_hud.startup_hint())
+	p1.game_hud._input(InputEventKey.new())
+	check("Keyboard restores keyboard help prompt", p1.game_hud.startup_hint().contains("Esc"), p1.game_hud.startup_hint())
+	p1.pad.device = PadInput.NONE
+	p2.pad.device = PadInput.NONE
 
 	# Move 2P with the gamepad.
 	p2.global_position = Vector3(0, 0.1, 30)
