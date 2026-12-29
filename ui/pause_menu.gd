@@ -8,6 +8,7 @@ var player: Node
 var _panel: Control
 var _resume: Button
 var _pad_hint: Label
+var _shown_lang := ""
 
 
 func _ready() -> void:
@@ -33,8 +34,30 @@ func _ready() -> void:
 	v.custom_minimum_size = Vector2(440, 0)
 	v.add_theme_constant_override("separation", 10)
 	_panel.add_child(v)
+	_build(v)
+	Input.joy_connection_changed.connect(_on_pad_changed)
+
+
+## Rebuild in place when the settings rows change the language.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _shown_lang != "" and _shown_lang != Lang.current:
+		_rebuild.call_deferred()
+
+
+func _rebuild() -> void:
+	var box: VBoxContainer = _panel.get_child(0)
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	_build(box)
+	if visible:
+		(box.find_child("Language", true, false) as Control).grab_focus()
+
+
+func _build(v: VBoxContainer) -> void:
+	_shown_lang = Lang.current
 	var title := Label.new()
-	title.text = "暫停" if player.online_game() == null else "選單（遊戲繼續進行）"
+	title.text = Lang.t("Paused") if player.online_game() == null else Lang.t("Menu (the match continues)")
 	title.add_theme_font_size_override("font_size", 26)
 	v.add_child(title)
 	SettingsUI.build(v, func() -> void: player.apply_view_settings())
@@ -42,7 +65,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 12)
 	v.add_child(row)
 	var back := Button.new()
-	back.text = "回主選單"
+	back.text = Lang.t("Quit to main menu")
 	back.custom_minimum_size = Vector2(0, 40)
 	W.style_button(back, false)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -51,17 +74,16 @@ func _ready() -> void:
 		player.call("_leave_game"))
 	row.add_child(back)
 	var resume := Button.new()
-	resume.text = "繼續遊戲"
+	resume.text = Lang.t("Resume")
 	W.style_button(resume, false)
 	resume.custom_minimum_size = Vector2(0, 40)
 	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	resume.pressed.connect(close)
 	row.add_child(resume)
 	_resume = resume
-	_pad_hint = W.dim("方向鍵 選擇    A 確定    B 繼續")
+	_pad_hint = W.dim(Lang.t("D-pad: Select    A: OK    B: Resume"))
 	_pad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_pad_hint)
-	Input.joy_connection_changed.connect(_on_pad_changed)
 	_on_pad_changed(0, false)
 
 

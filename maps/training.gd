@@ -7,6 +7,8 @@ extends "res://maps/map_base.gd"
 ## while distance labels keep counting.
 
 const STATIONS := ["1  strafe 跳遠", "2  火箭跳", "3  基本動作", "4  跳台", "5  無限直道"]
+## Interface names of the goals; the board on the wall keeps its own text in every language.
+const GOAL_NAMES := {"樓梯": "Stairs", "蹲走": "Crouch walk", "繞柱": "Slalom", "大平台": "Large platform", "小平台": "Small platform"}
 const TUBE_GOALS := [500.0, 700.0]     # ups
 const SLALOM_TIME := 4.0               # Seconds from the first post to the last.
 const COL_OPEN := Color(0.62, 0.64, 0.66)
@@ -135,10 +137,11 @@ func _complete(g: Dictionary) -> void:
 	g.label.modulate = COL_DONE
 	if g.has("light"):
 		g.light.material_override = Fx.glow_material(COL_DONE, 2.0)
+	var name_en: String = GOAL_NAMES.get(g.text, g.text)
 	var left := goals.filter(func(o: Dictionary) -> bool: return not o.done).size()
-	player.game_hud.toast("過關：%s" % g.text if left > 0 else "全部過關！")
+	player.game_hud.toast(Lang.t("Cleared: %s") % Lang.t(name_en) if left > 0 else Lang.t("All exercises cleared!"))
 	Sfx.play("frag" if left > 0 else "win")
-	Log.info("item", "Training goal completed: station=%d goal=%s remaining=%d" % [g.station + 1, g.text, left])
+	Log.info("item", "Training goal completed: station=%d goal=%s remaining=%d" % [g.station + 1, name_en, left])
 
 
 ## Live speed during the run-up; the take-off speed stays on the display after the jump.
@@ -232,7 +235,7 @@ func _run_tube() -> void:
 		player.reset_physics_interpolation()
 		laps += 1
 		_mark_distances()
-	_hud.text = "距離 %d m" % roundi(distance())
+	_hud.text = Lang.t("Distance %d m") % roundi(distance())
 
 
 func _mark_distances() -> void:

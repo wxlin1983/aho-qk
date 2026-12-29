@@ -49,6 +49,7 @@ bash tests/run_all.sh map net
 | 出生點選擇 | `spawn` | 視線、距離、隨機挑選、同時重生不重疊 |
 | 音效與日誌 | `sound log` | 播放事件、日誌格式與保存 |
 | 介面與輸入 | `settings menu pad` | 設定、選單流程、手把與分割畫面輸入 |
+| 介面語言 | `lang` | 譯文齊全、佔位符一致、沒有多餘的譯文、系統語言對應、切換後四種語言的選單不超出畫面 |
 | 地圖與邊界 | `map edge` | 出生點、物品、導航、跳台、火箭跳邊界與欄杆 |
 | Bot 與環境 | `bot bot_air bot_routes trigger` | 導航、戰鬥、空中控制、傳送門與危險區 |
 | 人物呈現 | `character` | 動作、持槍、玩家色、死亡碎片 |
@@ -62,6 +63,8 @@ bash tests/with_test_data.sh godot --headless -s tests/map_test.gd -- dock2
 bash tests/with_test_data.sh godot --headless --fixed-fps 120 -s tests/stair_test.gd
 bash tests/with_test_data.sh godot -s tests/menu_test.gd
 ```
+
+測試比對的是繁體中文介面，所以入口會設 `AHOQK_LANG=zh_TW` 取代系統語言。直接執行 Godot 時不會設，在英文系統上比對中文的項目會失敗。要看其他語言的畫面，在指令前面加 `AHOQK_LANG=ja`。
 
 最後一個指令需視窗，會另存選單截圖到 `art/menu_shots/`。其他畫面工具見各資產文件；效能量測使用 [BENCHMARKS.md](BENCHMARKS.md) 的入口，不混入功能測試。
 

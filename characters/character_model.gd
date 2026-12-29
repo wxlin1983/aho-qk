@@ -10,12 +10,12 @@ extends Node3D
 ## gib() scatters per-bone pieces from models/characters/<id>_gibs.glb on death.
 
 const LIST := [
-	{"id": "assault", "name": "突擊", "desc": "標準動力裝甲、大面罩、背後兩具推進器"},
-	{"id": "heavy", "name": "重裝", "desc": "巨大方肩甲、胸口反應爐、喇叭形護腿"},
-	{"id": "scout", "name": "斥候", "desc": "輕薄裝甲、窄面罩、小腿推進器"},
-	{"id": "engineer", "name": "工兵", "desc": "潛水頭盔、頭燈、背後氣瓶和扳手"},
-	{"id": "pilot", "name": "飛行員", "desc": "整片玻璃頭盔、氧氣管、噴射引擎和短翼"},
-	{"id": "robot", "name": "機械人", "desc": "骨架外露、單眼鏡頭、兩趾機械腳"},
+	{"id": "assault", "name": "Assault", "desc": "Standard power armor, wide visor, twin thrusters"},
+	{"id": "heavy", "name": "Heavy", "desc": "Square pauldrons, chest reactor, flared greaves"},
+	{"id": "scout", "name": "Scout", "desc": "Light armor, narrow visor, calf thrusters"},
+	{"id": "engineer", "name": "Engineer", "desc": "Diving helmet, headlamps, air tank and wrench"},
+	{"id": "pilot", "name": "Pilot", "desc": "Glass helmet, oxygen hoses, jet engine, wings"},
+	{"id": "robot", "name": "Robot", "desc": "Exposed frame, single camera eye, two-toed feet"},
 ]
 const DEFAULT := "assault"
 const MODEL_PATH := "res://models/characters/%s.glb"
@@ -61,7 +61,7 @@ static func find(id: String) -> Dictionary:
 
 static func name_of(id: String) -> String:
 	var c := find(id)
-	return c.name if not c.is_empty() else id
+	return Lang.t(c.name) if not c.is_empty() else id
 
 
 ## Build the model using the player's color.

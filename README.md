@@ -15,7 +15,7 @@
 
 ## 安裝
 
-Windows 和 Linux 都可以。目前沒有打包好的執行檔，要用 Godot 開啟專案。介面是繁體中文，電腦上要有中文字型。
+Windows 和 Linux 都可以。目前沒有打包好的執行檔，要用 Godot 開啟專案。介面有繁體中文、簡體中文、英文和日文，會跟隨系統語言，也可以在設定裡切換。電腦上要有中文字型。
 
 1. 安裝 **Godot 4.8**、**Git**，以及中文字型。
    - Windows：`winget install GodotEngine.GodotEngine Git.Git`。繁體中文 Windows 通常已有「Microsoft JhengHei UI」。

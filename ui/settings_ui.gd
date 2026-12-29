@@ -5,6 +5,7 @@ extends RefCounted
 ##   on_change applies updates immediately, e.g. player FOV.
 
 const KeybindPanel := preload("res://ui/keybind_panel.gd")
+const W := preload("res://ui/menu_widgets.gd")
 const LABEL_W := 100.0
 
 
@@ -16,8 +17,9 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 		if on_change.is_valid():
 			on_change.call()
 
+	_language_row(box)
 	# Sensitivity uses Q3/Quake Live units so existing player settings transfer directly.
-	_slider_row(box, "靈敏度", 0.5, 15.0, 0.1, Settings.sensitivity,
+	_slider_row(box, Lang.t("Sensitivity"), 0.5, 15.0, 0.1, Settings.sensitivity,
 			func(v: float) -> String: return "%.1f" % v,
 			func(v: float) -> void:
 				Settings.sensitivity = v
@@ -28,8 +30,8 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 			func(v: float) -> void:
 				Settings.fov = v
 				changed.call(),
-			"和 Quake Live 的 cg_fov 相同（4:3 的水平角度，寬螢幕往兩邊多看到）")
-	_slider_row(box, "音量", 0.0, 100.0, 5.0, Sfx.saved_volume(),
+			Lang.t("Same as cg_fov in Quake Live (horizontal angle at 4:3; wider screens see more at the sides)"))
+	_slider_row(box, Lang.t("Volume"), 0.0, 100.0, 5.0, Sfx.saved_volume(),
 			func(v: float) -> String: return "%d%%" % roundi(v),
 			func(v: float) -> void:
 				Sfx.set_volume(v)
@@ -41,21 +43,21 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 	var checks := HBoxContainer.new()
 	checks.add_theme_constant_override("separation", 18)
 	box.add_child(checks)
-	_check(checks, "滑鼠上下反轉", Settings.invert_y, func(on: bool) -> void:
+	_check(checks, Lang.t("Invert mouse Y"), Settings.invert_y, func(on: bool) -> void:
 		Settings.invert_y = on
 		changed.call())
-	_check(checks, "全螢幕", Settings.fullscreen, func(on: bool) -> void:
+	_check(checks, Lang.t("Fullscreen"), Settings.fullscreen, func(on: bool) -> void:
 		Settings.fullscreen = on
 		Settings.apply_display()
 		changed.call())
 
-	var fps_row := _row(box, "畫面更新")
+	var fps_row := _row(box, Lang.t("Frame rate"))
 	var opt := OptionButton.new()
 	for n in Settings.FPS_NAMES:
-		opt.add_item(n)
+		opt.add_item(Lang.t(n))
 	opt.selected = Settings.fps_mode
 	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	opt.tooltip_text = "120 fps：和 120Hz 物理一步對一張畫面（建議）"
+	opt.tooltip_text = Lang.t("120 fps: one frame per 120 Hz physics step (recommended)")
 	opt.item_selected.connect(func(i: int) -> void:
 		Settings.fps_mode = i as Settings.FpsMode
 		Settings.apply_display()
@@ -63,30 +65,47 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 	fps_row.add_child(opt)
 
 	# Full-stick gamepad angular speed in degrees/s.
-	_slider_row(box, "手把轉速", Settings.PAD_SPEED_MIN, Settings.PAD_SPEED_MAX, 10.0, Settings.pad_speed,
+	_slider_row(box, Lang.t("Controller speed"), Settings.PAD_SPEED_MIN, Settings.PAD_SPEED_MAX, 10.0, Settings.pad_speed,
 			func(v: float) -> String: return "%d°" % roundi(v),
 			func(v: float) -> void:
 				Settings.pad_speed = v
 				changed.call(),
-			"右搖桿推到底時每秒轉幾度（推到底一陣子會再加快，方便轉身）")
+			Lang.t("Degrees turned per second with the right stick fully tilted (it speeds up further when held, for turning around)"))
 	var pad_checks := HBoxContainer.new()
 	pad_checks.add_theme_constant_override("separation", 18)
 	box.add_child(pad_checks)
-	_check(pad_checks, "手把上下反轉", Settings.pad_invert_y, func(on: bool) -> void:
+	_check(pad_checks, Lang.t("Invert controller Y"), Settings.pad_invert_y, func(on: bool) -> void:
 		Settings.pad_invert_y = on
 		changed.call())
-	_check(pad_checks, "瞄準輔助", Settings.aim_assist, func(on: bool) -> void:
+	_check(pad_checks, Lang.t("Aim assist"), Settings.aim_assist, func(on: bool) -> void:
 		Settings.aim_assist = on
 		changed.call())
-	pad_checks.get_child(-1).tooltip_text = "手把的準星在敵人身上時轉速變慢（不會自動瞄準）"
+	pad_checks.get_child(-1).tooltip_text = Lang.t("Slows the controller while the crosshair is on an enemy (it never aims for you)")
 
 	var kb := Button.new()
-	kb.text = "按鍵設定…"
+	kb.text = Lang.t("Key bindings…")
 	kb.custom_minimum_size = Vector2(0, 36)
 	kb.pressed.connect(func() -> void:
 		var panel := KeybindPanel.new()
 		box.get_tree().root.add_child(panel))
 	box.add_child(kb)
+	W.align_labels(box)
+
+
+## The menu and the pause panel rebuild themselves when the language changes.
+static func _language_row(box: VBoxContainer) -> void:
+	var opt := OptionButton.new()
+	opt.name = "Language"
+	opt.add_item(Lang.t("System default"))
+	for id: String in Lang.LIST:
+		opt.add_item(Lang.LIST[id])
+	opt.selected = Lang.LIST.keys().find(Settings.language) + 1
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opt.item_selected.connect(func(i: int) -> void:
+		Settings.language = "" if i == 0 else Lang.LIST.keys()[i - 1]
+		Settings.save_all()
+		Lang.apply(Settings.language))
+	_row(box, Lang.t("Language")).add_child(opt)
 
 
 static func _row(box: VBoxContainer, label: String) -> HBoxContainer:

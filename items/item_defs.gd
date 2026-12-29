@@ -28,40 +28,40 @@ const LIST: Array[Dictionary] = [
 	{"id": "weapon_rg", "type": "weapon", "weapon": "rg", "amount": 10, "respawn": 5.0},
 	{"id": "weapon_pg", "type": "weapon", "weapon": "pg", "amount": 50, "respawn": 5.0},
 
-	{"id": "ammo_sg", "type": "ammo", "weapon": "sg", "amount": 10, "respawn": 40.0, "name": "霰彈"},
-	{"id": "ammo_mg", "type": "ammo", "weapon": "mg", "amount": 50, "respawn": 40.0, "name": "子彈"},
-	{"id": "ammo_gl", "type": "ammo", "weapon": "gl", "amount": 5, "respawn": 40.0, "name": "榴彈"},
-	{"id": "ammo_rl", "type": "ammo", "weapon": "rl", "amount": 5, "respawn": 40.0, "name": "火箭"},
-	{"id": "ammo_lg", "type": "ammo", "weapon": "lg", "amount": 60, "respawn": 40.0, "name": "電池"},
-	{"id": "ammo_rg", "type": "ammo", "weapon": "rg", "amount": 10, "respawn": 40.0, "name": "電軌彈"},
-	{"id": "ammo_pg", "type": "ammo", "weapon": "pg", "amount": 30, "respawn": 40.0, "name": "電漿彈"},
+	{"id": "ammo_sg", "type": "ammo", "weapon": "sg", "amount": 10, "respawn": 40.0, "name": "Shells"},
+	{"id": "ammo_mg", "type": "ammo", "weapon": "mg", "amount": 50, "respawn": 40.0, "name": "Bullets"},
+	{"id": "ammo_gl", "type": "ammo", "weapon": "gl", "amount": 5, "respawn": 40.0, "name": "Grenades"},
+	{"id": "ammo_rl", "type": "ammo", "weapon": "rl", "amount": 5, "respawn": 40.0, "name": "Rockets"},
+	{"id": "ammo_lg", "type": "ammo", "weapon": "lg", "amount": 60, "respawn": 40.0, "name": "Batteries"},
+	{"id": "ammo_rg", "type": "ammo", "weapon": "rg", "amount": 10, "respawn": 40.0, "name": "Slugs"},
+	{"id": "ammo_pg", "type": "ammo", "weapon": "pg", "amount": 30, "respawn": 40.0, "name": "Plasma cells"},
 
 	{"id": "health_small", "type": "health", "amount": 5, "cap": 200, "respawn": 35.0,
-			"name": "小血 +5", "color": Color(0.3, 0.9, 0.3), "size": 0.14},
+			"name": "Small health +5", "color": Color(0.3, 0.9, 0.3), "size": 0.14},
 	{"id": "health", "type": "health", "amount": 25, "cap": 100, "respawn": 35.0,
-			"name": "血 +25", "color": Color(1.0, 0.85, 0.2), "size": 0.22},
+			"name": "Health +25", "color": Color(1.0, 0.85, 0.2), "size": 0.22},
 	{"id": "health_large", "type": "health", "amount": 50, "cap": 100, "respawn": 35.0,
-			"name": "大血 +50", "color": Color(1.0, 0.55, 0.15), "size": 0.28},
+			"name": "Large health +50", "color": Color(1.0, 0.55, 0.15), "size": 0.28},
 	{"id": "health_mega", "type": "health", "amount": 100, "cap": 200, "respawn": 35.0,
 			"name": "Mega +100", "color": Color(0.3, 0.55, 1.0), "size": 0.36},
 
 	{"id": "armor_shard", "type": "armor", "amount": 5, "respawn": 25.0,
-			"name": "護甲碎片 +5", "color": Color(0.4, 0.9, 0.4), "size": 0.16},
+			"name": "Armor shard +5", "color": Color(0.4, 0.9, 0.4), "size": 0.16},
 	{"id": "armor_combat", "type": "armor", "amount": 50, "respawn": 25.0,
-			"name": "黃甲 +50", "color": Color(1.0, 0.85, 0.2), "size": 0.45},
+			"name": "Yellow armor +50", "color": Color(1.0, 0.85, 0.2), "size": 0.45},
 	{"id": "armor_body", "type": "armor", "amount": 100, "respawn": 25.0,
-			"name": "紅甲 +100", "color": Color(0.95, 0.2, 0.2), "size": 0.55},
+			"name": "Red armor +100", "color": Color(0.95, 0.2, 0.2), "size": 0.55},
 
 	{"id": "quad", "type": "powerup", "amount": 30, "respawn": 120.0,
-			"name": "三倍傷害", "color": Color(0.38, 0.32, 1.0)},
+			"name": "Triple damage", "color": Color(0.38, 0.32, 1.0)},
 	{"id": "haste", "type": "powerup", "amount": 30, "respawn": 120.0,
-			"name": "加速", "color": Color(1.0, 0.6, 0.12)},
+			"name": "Haste", "color": Color(1.0, 0.6, 0.12)},
 	{"id": "regen", "type": "powerup", "amount": 30, "respawn": 120.0,
-			"name": "快速回血", "color": Color(1.0, 0.22, 0.34)},
+			"name": "Regeneration", "color": Color(1.0, 0.22, 0.34)},
 	{"id": "battlesuit", "type": "powerup", "amount": 30, "respawn": 120.0,
-			"name": "防護力場", "color": Color(0.95, 0.85, 0.3)},
+			"name": "Battle suit", "color": Color(0.95, 0.85, 0.3)},
 	{"id": "invis", "type": "powerup", "amount": 30, "respawn": 120.0,
-			"name": "隱形", "color": Color(0.72, 0.92, 1.0)},
+			"name": "Invisibility", "color": Color(0.72, 0.92, 1.0)},
 ]
 
 
@@ -73,11 +73,11 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
-## Display name; weapons and ammo derive it from the weapon definition.
+## Translated display name; weapons and ammo derive it from the weapon definition.
 static func display_name(d: Dictionary) -> String:
 	if d.has("name"):
-		return d.name
-	return WeaponDefs.LIST[WeaponDefs.index_of(d.weapon)].name
+		return Lang.t(d.name)
+	return Lang.t(WeaponDefs.LIST[WeaponDefs.index_of(d.weapon)].name)
 
 
 ## Q3 CheckArmor absorbs 66%, rounded up and limited by armor; return [health loss, armor loss].

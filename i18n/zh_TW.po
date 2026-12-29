@@ -1,0 +1,1401 @@
+# Traditional Chinese interface text. msgid is the English text in the code; see "介面語言" in docs/ARCHITECTURE.md.
+msgid ""
+msgstr ""
+"Language: zh_TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: menu.gd
+msgid "Play vs bots"
+msgstr "和 Bot 對戰"
+
+#: menu.gd
+msgid "Choose the map, character, match rules and bot skill"
+msgstr "自訂關卡、角色、比賽規則和 Bot 難度"
+
+#: menu.gd
+msgid "Split screen"
+msgstr "雙人分割畫面"
+
+#: menu.gd
+msgid "Two players on this computer; needs at least one controller"
+msgstr "在這台電腦一起玩，至少需要一支手把"
+
+#: menu.gd
+msgid "Host a room"
+msgstr "開房間"
+
+#: menu.gd
+msgid "Open a LAN room for friends; bots can fill the empty slots"
+msgstr "開區網房間給朋友加入，可用 Bot 補人數"
+
+#: menu.gd
+msgid "Join a room"
+msgstr "加入房間"
+
+#: menu.gd
+msgid "Search for LAN rooms or enter an IP"
+msgstr "搜尋區網房間，或手動輸入 IP"
+
+#: menu.gd
+msgid "Practice"
+msgstr "練習"
+
+#: menu.gd
+msgid "Practice movement in the training level or weapons at the range"
+msgstr "到訓練場練移動，或到靶場試武器"
+
+#: menu.gd
+msgid "Choose practice"
+msgstr "選擇練習"
+
+#: menu.gd
+msgid "Choose map"
+msgstr "選擇關卡"
+
+#: menu.gd
+msgid "Choose character"
+msgstr "選擇角色"
+
+#: menu.gd
+msgid "Confirm"
+msgstr "確認"
+
+#: menu.gd
+msgid "Choose room"
+msgstr "選擇房間"
+
+#: menu.gd
+msgid "Player 2"
+msgstr "玩家 2"
+
+#: menu.gd
+msgid "%s's split-screen match"
+msgstr "%s 的雙人對戰"
+
+#: menu.gd
+msgid "%s's bot match"
+msgstr "%s 的 Bot 對戰"
+
+#: menu.gd
+msgid "Back"
+msgstr "返回"
+
+#: menu.gd
+msgid "Next"
+msgstr "下一步"
+
+#: menu.gd
+msgid "Back to room list"
+msgstr "回到房間清單"
+
+#: menu.gd
+msgid "Settings"
+msgstr "設定"
+
+#: menu.gd
+msgid "LAN deathmatch"
+msgstr "區網個人死鬥"
+
+#: menu.gd
+msgid "Quick play ▶"
+msgstr "快速開打 ▶"
+
+#: menu.gd
+msgid "Play against bots with the current options; friends on the LAN can join too"
+msgstr "用目前的設定和 Bot 對戰，區網上的朋友也能加入"
+
+#: menu.gd
+msgid "%s · Bots: %d · Skill %d · %s"
+msgstr "%s · %d 名 Bot · 難度 %d · %s"
+
+#: menu.gd
+msgid "Quit"
+msgstr "離開"
+
+#: menu.gd
+msgid "How to adjust"
+msgstr "調整方式"
+
+#: menu.gd
+msgid "Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text."
+msgstr "上下選擇設定，左右調整滑桿。按 A 開啟清單、切換開關或輸入文字。"
+
+#: menu.gd
+msgid "Suggested players: %s"
+msgstr "建議玩家數  %s 人"
+
+#: menu.gd
+msgid "The room assigns each player a different color in the match"
+msgstr "遊戲裡的顏色由房間分配 (每個玩家不同)"
+
+#: menu.gd
+msgid "Open room ▶"
+msgstr "開房 ▶"
+
+#: menu.gd
+msgid "Start ▶"
+msgstr "開始 ▶"
+
+#: menu.gd
+msgid "Map"
+msgstr "關卡"
+
+#: menu.gd
+msgid "Character"
+msgstr "角色"
+
+#: menu.gd
+msgid "1P character"
+msgstr "1P 角色"
+
+#: menu.gd
+msgid "2P character"
+msgstr "2P 角色"
+
+#: menu.gd
+msgid "Name"
+msgstr "名字"
+
+#: menu.gd
+msgid "1P name"
+msgstr "1P 名字"
+
+#: menu.gd
+msgid "2P name"
+msgstr "2P 名字"
+
+#: menu.gd
+msgid "Match rules"
+msgstr "比賽規則"
+
+#: menu.gd
+msgid "Frag limit"
+msgstr "殺數上限"
+
+#: menu.gd
+msgid "Time limit (min)"
+msgstr "時間（分鐘）"
+
+#: menu.gd
+msgid "Set both to 0 for free play (no warmup or match phases)"
+msgstr "兩個都填 0 = 自由模式（沒有熱身和比賽流程）"
+
+#: menu.gd
+msgid "Computer players"
+msgstr "電腦玩家"
+
+#: menu.gd
+msgid "Number of bots"
+msgstr "Bot 數量"
+
+#: menu.gd
+msgid "Bots leave when people join"
+msgstr "真人加入時 bot 會讓位"
+
+#: menu.gd
+msgid "Skill (1-5)"
+msgstr "難度 (1~5)"
+
+#: menu.gd
+msgid "Connection"
+msgstr "連線"
+
+#: menu.gd
+msgid "Others on the LAN see this room under \"Join a room\""
+msgstr "房間會出現在區網上別人的「加入房間」清單"
+
+#: menu.gd
+msgid "Movement mode"
+msgstr "移動模式"
+
+#: menu.gd
+msgid "VQ3 (original)"
+msgstr "VQ3（原版）"
+
+#: menu.gd
+msgid "CPM (air control)"
+msgstr "CPM（空中可轉向）"
+
+#: menu.gd
+msgid "Two players here"
+msgstr "這台兩人"
+
+#: menu.gd
+msgid "D-pad: Select"
+msgstr "方向鍵 選擇"
+
+#: menu.gd
+msgid "A: OK"
+msgstr "A 確定"
+
+#: menu.gd
+msgid "B: Back"
+msgstr "B 返回"
+
+#: menu.gd
+msgid "Connect at least one controller to start. 1P can use keyboard and mouse, 2P uses the controller."
+msgstr "請接上至少一支手把才能開始。1P 可用鍵盤滑鼠，2P 用手把。"
+
+#: menu.gd
+msgid "1P: keyboard and mouse      2P: %s"
+msgstr "1P　鍵盤滑鼠　　　2P　%s"
+
+#: menu.gd
+msgid "1P: first controller (%s)      2P: second controller (%s)"
+msgstr "1P　第一支手把（%s）　　　2P　第二支手把（%s）"
+
+#: menu.gd
+msgid "Selected"
+msgstr "已選"
+
+#: ui/room_list.gd
+msgid "Rooms on the LAN"
+msgstr "區網上的房間"
+
+#: ui/room_list.gd
+msgid "Change name and character"
+msgstr "更改名字與角色"
+
+#: ui/room_list.gd
+msgid "Join by address"
+msgstr "手動加入"
+
+#: ui/room_list.gd
+msgid "Server IP"
+msgstr "伺服器 IP"
+
+#: ui/room_list.gd
+msgid "Enter the server IP"
+msgstr "請輸入伺服器 IP"
+
+#: ui/room_list.gd
+msgid "The port must be a whole number from 1 to 65535"
+msgstr "Port 請填 1 到 65535 的整數"
+
+#: ui/room_list.gd
+msgid "Join"
+msgstr "加入"
+
+#: ui/room_list.gd
+msgid "Searching…"
+msgstr "搜尋中…"
+
+#: ui/room_list.gd
+msgid "Found: %d"
+msgstr "找到 %d 個"
+
+#: ui/room_list.gd
+msgid "None found yet. A new room shows up within 1 second."
+msgstr "還沒找到。房間開好後 1 秒內會出現。"
+
+#: ui/room_list.gd
+msgid "%d/%d players"
+msgstr "%d/%d 人"
+
+#: ui/room_list.gd
+msgid "Full"
+msgstr "已滿"
+
+#: ui/match_launcher.gd
+msgid "Cannot open the room: port %d may be in use"
+msgstr "無法開房：port %d 可能被占用"
+
+#: ui/match_launcher.gd
+msgid "Cannot open the room: all ports are in use"
+msgstr "無法開房：port 都被占用"
+
+#: ui/match_launcher.gd
+msgid "Cannot connect"
+msgstr "無法連線"
+
+#: ui/menu_values.gd
+msgid "Player%d"
+msgstr "玩家%d"
+
+#: core/pad_input.gd
+msgid "Left stick"
+msgstr "左搖桿"
+
+#: core/pad_input.gd
+msgid "Right stick"
+msgstr "右搖桿"
+
+#: core/pad_input.gd
+msgid "Move"
+msgstr "移動"
+
+#: core/pad_input.gd
+msgid "Look"
+msgstr "視角"
+
+#: core/pad_input.gd
+msgid "Menu"
+msgstr "選單"
+
+#: core/pad_input.gd
+msgid "Controller %d"
+msgstr "手把 %d"
+
+#: settings.gd
+msgid "Forward"
+msgstr "前進"
+
+#: settings.gd
+msgid "Backward"
+msgstr "後退"
+
+#: settings.gd
+msgid "Strafe left"
+msgstr "左移"
+
+#: settings.gd
+msgid "Strafe right"
+msgstr "右移"
+
+#: settings.gd
+msgid "Jump"
+msgstr "跳"
+
+#: settings.gd
+msgid "Crouch"
+msgstr "蹲"
+
+#: settings.gd
+msgid "Fire"
+msgstr "開火"
+
+#: settings.gd
+msgid "Last weapon"
+msgstr "上一把武器"
+
+#: settings.gd
+msgid "Scoreboard"
+msgstr "計分板"
+
+#: settings.gd
+msgid "Controls help"
+msgstr "按鍵說明"
+
+#: settings.gd
+msgid "Respawn (practice)"
+msgstr "回出生點（單機）"
+
+#: settings.gd
+msgid "Auto-hop"
+msgstr "自動連跳"
+
+#: settings.gd
+msgid "Trainer display"
+msgstr "訓練器顯示"
+
+#: settings.gd
+msgid "Self-damage (practice)"
+msgstr "自傷（單機）"
+
+#: settings.gd
+msgid "Main menu"
+msgstr "回選單"
+
+#: settings.gd
+msgid "Next weapon"
+msgstr "下一把武器"
+
+#: settings.gd
+msgid "Previous weapon"
+msgstr "上一把武器"
+
+#: settings.gd
+msgid "Last used weapon"
+msgstr "上一次用的武器"
+
+#: settings.gd
+msgid "Scoreboard (hold)"
+msgstr "計分板（按住）"
+
+#: settings.gd
+msgid "Match the screen"
+msgstr "跟螢幕同步"
+
+#: settings.gd
+msgid "Unlimited"
+msgstr "不限"
+
+#: settings.gd
+msgid "Press left stick"
+msgstr "按左搖桿"
+
+#: settings.gd
+msgid "Press right stick"
+msgstr "按右搖桿"
+
+#: settings.gd
+msgid "D-pad up"
+msgstr "十字鍵上"
+
+#: settings.gd
+msgid "D-pad down"
+msgstr "十字鍵下"
+
+#: settings.gd
+msgid "D-pad left"
+msgstr "十字鍵左"
+
+#: settings.gd
+msgid "D-pad right"
+msgstr "十字鍵右"
+
+#: settings.gd
+msgid "Share button"
+msgstr "分享鍵"
+
+#: settings.gd
+msgid "Paddle 1"
+msgstr "背鍵 1"
+
+#: settings.gd
+msgid "Paddle 2"
+msgstr "背鍵 2"
+
+#: settings.gd
+msgid "Paddle 3"
+msgstr "背鍵 3"
+
+#: settings.gd
+msgid "Paddle 4"
+msgstr "背鍵 4"
+
+#: settings.gd
+msgid "Touchpad"
+msgstr "觸控板"
+
+#: settings.gd
+msgid "Button %s"
+msgstr "按鈕 %s"
+
+#: settings.gd
+msgid "Left mouse button"
+msgstr "滑鼠左鍵"
+
+#: settings.gd
+msgid "Right mouse button"
+msgstr "滑鼠右鍵"
+
+#: settings.gd
+msgid "Middle mouse button"
+msgstr "滑鼠中鍵"
+
+#: settings.gd
+msgid "Wheel up"
+msgstr "滾輪上"
+
+#: settings.gd
+msgid "Wheel down"
+msgstr "滾輪下"
+
+#: settings.gd
+msgid "Mouse button 4"
+msgstr "滑鼠側鍵 1"
+
+#: settings.gd
+msgid "Mouse button 5"
+msgstr "滑鼠側鍵 2"
+
+#: settings.gd
+msgid "Mouse button %s"
+msgstr "滑鼠 %s"
+
+#: ui/settings_ui.gd
+msgid "Language"
+msgstr "語言 / Language"
+
+#: ui/settings_ui.gd
+msgid "System default"
+msgstr "跟隨系統"
+
+#: ui/settings_ui.gd
+msgid "Sensitivity"
+msgstr "靈敏度"
+
+#: ui/settings_ui.gd
+msgid "Same as cg_fov in Quake Live (horizontal angle at 4:3; wider screens see more at the sides)"
+msgstr "和 Quake Live 的 cg_fov 相同（4:3 的水平角度，寬螢幕往兩邊多看到）"
+
+#: ui/settings_ui.gd
+msgid "Volume"
+msgstr "音量"
+
+#: ui/settings_ui.gd
+msgid "Invert mouse Y"
+msgstr "滑鼠上下反轉"
+
+#: ui/settings_ui.gd
+msgid "Fullscreen"
+msgstr "全螢幕"
+
+#: ui/settings_ui.gd
+msgid "Frame rate"
+msgstr "畫面更新"
+
+#: ui/settings_ui.gd
+msgid "120 fps: one frame per 120 Hz physics step (recommended)"
+msgstr "120 fps：和 120Hz 物理一步對一張畫面（建議）"
+
+#: ui/settings_ui.gd
+msgid "Controller speed"
+msgstr "手把轉速"
+
+#: ui/settings_ui.gd
+msgid "Degrees turned per second with the right stick fully tilted (it speeds up further when held, for turning around)"
+msgstr "右搖桿推到底時每秒轉幾度（推到底一陣子會再加快，方便轉身）"
+
+#: ui/settings_ui.gd
+msgid "Invert controller Y"
+msgstr "手把上下反轉"
+
+#: ui/settings_ui.gd
+msgid "Aim assist"
+msgstr "瞄準輔助"
+
+#: ui/settings_ui.gd
+msgid "Slows the controller while the crosshair is on an enemy (it never aims for you)"
+msgstr "手把的準星在敵人身上時轉速變慢（不會自動瞄準）"
+
+#: ui/settings_ui.gd
+msgid "Key bindings…"
+msgstr "按鍵設定…"
+
+#: ui/keybind_panel.gd
+msgid "Key bindings"
+msgstr "按鍵設定"
+
+#: ui/keybind_panel.gd
+msgid "Keyboard and mouse"
+msgstr "鍵盤滑鼠"
+
+#: ui/keybind_panel.gd
+msgid "Controller"
+msgstr "手把"
+
+#: ui/keybind_panel.gd
+msgid "Restore all defaults"
+msgstr "全部恢復預設"
+
+#: ui/keybind_panel.gd
+msgid "Controller bindings restored to defaults"
+msgstr "已恢復預設的手把按鍵"
+
+#: ui/keybind_panel.gd
+msgid "Key bindings restored to defaults"
+msgstr "已恢復預設按鍵"
+
+#: ui/keybind_panel.gd
+msgid "Done"
+msgstr "完成"
+
+#: ui/keybind_panel.gd
+msgid "A: Change   ·   X: Clear   ·   B: Close   ·   Start cancels while waiting for a button"
+msgstr "A 選擇綁定　·　X 清除所選綁定　·　B 關閉　·　重新綁定時按 Start 取消"
+
+#: ui/keybind_panel.gd
+msgid "Click a slot, then press the new key or mouse button   ·   Esc: Cancel   ·   Backspace: Clear"
+msgstr "點一格再按新的鍵或滑鼠鍵　·　Esc 取消　·　Backspace 清除"
+
+#: ui/keybind_panel.gd
+msgid "A key already in use swaps with the other action"
+msgstr "已被使用的鍵會和原本的動作互換"
+
+#: ui/keybind_panel.gd
+msgid "Press a controller button…"
+msgstr "按下手把的按鈕…"
+
+#: ui/keybind_panel.gd
+msgid "Press a new key…"
+msgstr "按下新的鍵…"
+
+#: ui/keybind_panel.gd
+msgid "Cleared the selected binding of \"%s\""
+msgstr "已清除「%s」的所選綁定"
+
+#: ui/keybind_panel.gd
+msgid "The key of \"%s\" now belongs to \"%s\""
+msgstr "「%s」原本用的鍵改給「%s」"
+
+#: ui/keybind_panel.gd
+msgid "The button of \"%s\" now belongs to \"%s\""
+msgstr "「%s」原本用的按鈕改給「%s」"
+
+#: ui/keybind_panel.gd
+msgid "Cancelled"
+msgstr "取消"
+
+#: ui/pad_text_entry.gd
+msgid "Enter text"
+msgstr "輸入文字"
+
+#: ui/pad_text_entry.gd
+msgid "Space"
+msgstr "空格"
+
+#: ui/pad_text_entry.gd
+msgid "Delete"
+msgstr "刪除"
+
+#: ui/pad_text_entry.gd
+msgid "Clear"
+msgstr "清空"
+
+#: ui/pad_text_entry.gd
+msgid "Cancel"
+msgstr "取消"
+
+#: ui/pause_menu.gd
+msgid "Paused"
+msgstr "暫停"
+
+#: ui/pause_menu.gd
+msgid "Menu (the match continues)"
+msgstr "選單（遊戲繼續進行）"
+
+#: ui/pause_menu.gd
+msgid "Quit to main menu"
+msgstr "回主選單"
+
+#: ui/pause_menu.gd
+msgid "Resume"
+msgstr "繼續遊戲"
+
+#: ui/pause_menu.gd
+msgid "D-pad: Select    A: OK    B: Resume"
+msgstr "方向鍵 選擇    A 確定    B 繼續"
+
+#: ui/scoreboard.gd
+msgid "Deathmatch"
+msgstr "個人死鬥"
+
+#: ui/scoreboard.gd
+msgid "Final scores"
+msgstr "最終成績"
+
+#: ui/scoreboard.gd
+msgid "Rank"
+msgstr "名次"
+
+#: ui/scoreboard.gd
+msgid "Player"
+msgstr "玩家"
+
+#: ui/scoreboard.gd
+msgid "Kills"
+msgstr "擊殺"
+
+#: ui/scoreboard.gd
+msgid "Deaths"
+msgstr "死亡"
+
+#: ui/scoreboard.gd
+msgid "Accuracy"
+msgstr "命中率"
+
+#: ui/scoreboard.gd
+msgid "You"
+msgstr "你"
+
+#: ui/scoreboard.gd
+msgid " (dead)"
+msgstr "（死亡）"
+
+#: ui/scoreboard.gd
+msgid "%d player"
+msgid_plural "%d players"
+msgstr[0] "%d 人"
+
+#: ui/stats_panel.gd
+msgid "Kills %d · Hits %d/%d"
+msgstr "%d 殺 · 命中 %d/%d"
+
+#: ui/stats_panel.gd
+msgid "Items picked up: %d"
+msgstr "撿到 %d 個物品"
+
+#: ui/net_hud.gd
+msgid "fell to their death"
+msgstr "摔死了"
+
+#: ui/net_hud.gd
+msgid "fell into the lava"
+msgstr "掉進熔漿"
+
+#: ui/net_hud.gd
+msgid "was in the wrong place"
+msgstr "掉進危險區"
+
+#: ui/net_hud.gd
+msgid "was blown up by their own %s"
+msgstr "被自己的%s炸死"
+
+#: ui/net_hud.gd
+msgid "took their own life"
+msgstr "自殺"
+
+#: ui/net_hud.gd
+msgid "You fragged %s"
+msgstr "你擊殺了 %s"
+
+#: ui/net_hud.gd
+msgid "Rank %d · Kills %d"
+msgstr "第 %d 名，%d 殺"
+
+#: ui/net_hud.gd
+msgid "Tied %s"
+msgstr "同分 %s"
+
+#: ui/net_hud.gd
+msgid "2nd %s"
+msgstr "第二 %s"
+
+#: ui/net_hud.gd
+msgid "Leader %s"
+msgstr "領先 %s"
+
+#: ui/net_hud.gd
+msgid "Rank %d of %d"
+msgstr "第 %d 名 / %d 人"
+
+#: ui/net_hud.gd
+msgid "Respawn in %.1f s"
+msgstr "%.1f 秒後可以重生"
+
+#: ui/net_hud.gd
+msgid "Press fire to respawn"
+msgstr "按開火鍵重生"
+
+#: ui/net_hud.gd
+msgid "Waiting for players %d / %d"
+msgstr "等待玩家 %d / %d"
+
+#: ui/net_hud.gd
+msgid "The match is about to start"
+msgstr "比賽即將開始"
+
+#: ui/net_hud.gd
+msgid "Starts in %d s · warmup kills do not count"
+msgstr "%d 秒後開打 · 熱身的擊殺不計分"
+
+#: ui/net_hud.gd
+msgid "Sudden death"
+msgstr "驟死賽"
+
+#: ui/net_hud.gd
+msgid "You win!"
+msgstr "你贏了！"
+
+#: ui/net_hud.gd
+msgid "%s wins"
+msgstr "%s 獲勝"
+
+#: ui/net_hud.gd
+msgid "Next match in %d s"
+msgstr "下一場 %d 秒後開始"
+
+#: ui/game_hud.gd
+msgid "[%s] Controls help   [Esc] Settings"
+msgstr "[%s] 按鍵說明　[Esc] 設定"
+
+#: ui/game_hud.gd
+msgid "[Start] Menu"
+msgstr "[Start] 選單"
+
+#: ui/game_hud.gd
+msgid "Controller: "
+msgstr "手把："
+
+#: ui/game_hud.gd
+msgid "Now: %s · Auto-hop %s · Self-damage %s · Top speed %d ups"
+msgstr "目前：%s · 自動連跳 %s · 自傷 %s · 最高速 %d ups"
+
+#: ui/game_hud.gd
+msgid "on"
+msgstr "開"
+
+#: ui/game_hud.gd
+msgid "off"
+msgstr "關"
+
+#: ui/game_hud.gd
+msgid "Weapons"
+msgstr "武器"
+
+#: ui/game_hud.gd
+msgid "Scoreboard  %s (online)"
+msgstr "計分板  %s（多人）"
+
+#: ui/game_hud.gd
+msgid "Close help"
+msgstr "關閉說明"
+
+#: ui/strafe_hud.gd
+msgid "Hold a movement key in the air (W + A or W + D)"
+msgstr "空中要按住移動鍵 (W + A 或 W + D)"
+
+#: ui/strafe_hud.gd
+msgid "W alone gains no speed → add A or D and turn the mouse to the same side"
+msgstr "只按 W 不會加速 → 加按 A 或 D，並往同一邊轉滑鼠"
+
+#: ui/strafe_hud.gd
+msgid "Turning the wrong way: with D held, turn the mouse right"
+msgstr "滑鼠轉反了：按 D 時滑鼠要往右轉"
+
+#: ui/strafe_hud.gd
+msgid "Turning the wrong way: with A held, turn the mouse left"
+msgstr "滑鼠轉反了：按 A 時滑鼠要往左轉"
+
+#: ui/strafe_hud.gd
+msgid "Turned too far, losing speed → ease the mouse back left / turn slower"
+msgstr "轉過頭了，正在掉速 → 滑鼠往左回一點 / 轉慢一點"
+
+#: ui/strafe_hud.gd
+msgid "Turned too far, losing speed → ease the mouse back right / turn slower"
+msgstr "轉過頭了，正在掉速 → 滑鼠往右回一點 / 轉慢一點"
+
+#: ui/strafe_hud.gd
+msgid "Angle too small, off the cliff (0%% gain) → turn %.1f° more to the left; too much beats too little"
+msgstr "角度不夠，掉下懸崖 (0%% 加速) → 往左多轉 %.1f°，寧可多轉不要不夠"
+
+#: ui/strafe_hud.gd
+msgid "Angle too small, off the cliff (0%% gain) → turn %.1f° more to the right; too much beats too little"
+msgstr "角度不夠，掉下懸崖 (0%% 加速) → 往右多轉 %.1f°，寧可多轉不要不夠"
+
+#: ui/strafe_hud.gd
+msgid "On the ground for %d frames (%.0f ms), slowed by friction → jump the moment you land"
+msgstr "落地停了 %d 幀 (%.0f ms)，被摩擦力減速 → 落地瞬間就要跳"
+
+#: ui/strafe_hud.gd
+msgid "That jump lost speed (%d → %d)"
+msgstr "這一跳掉速了 (%d → %d)"
+
+#: ui/strafe_hud.gd
+msgid "● Good angle"
+msgstr "● 好位置"
+
+#: ui/strafe_hud.gd
+msgid "Cliff!"
+msgstr "懸崖！"
+
+#: ui/strafe_hud.gd
+msgid "Too close to the cliff"
+msgstr "太貼近懸崖"
+
+#: ui/strafe_hud.gd
+msgid "← left %.1f°"
+msgstr "← 往左 %.1f°"
+
+#: ui/strafe_hud.gd
+msgid "right %.1f° →"
+msgstr "往右 %.1f° →"
+
+#: ui/strafe_hud.gd
+msgid "Efficiency %d%%"
+msgstr "效率 %d%%"
+
+#: ui/strafe_hud.gd
+msgid "Turn rate: left %.0f°/s   target %.0f°/s"
+msgstr "轉速 左 %.0f°/s   建議 %.0f°/s"
+
+#: ui/strafe_hud.gd
+msgid "Turn rate: right %.0f°/s   target %.0f°/s"
+msgstr "轉速 右 %.0f°/s   建議 %.0f°/s"
+
+#: ui/strafe_hud.gd
+msgid "Recent jumps"
+msgstr "最近的跳躍"
+
+#: ui/strafe_hud.gd
+msgid "eff %3d%%  ground %s"
+msgstr "效率%3d%%  落地%s"
+
+#: player/player.gd
+msgid "The host set this room to %s"
+msgstr "這個房間用 %s，由房主決定"
+
+#: player/player.gd
+msgid "%s mode"
+msgstr "%s 模式"
+
+#: player/player.gd
+msgid "Auto-hop on"
+msgstr "自動連跳 開"
+
+#: player/player.gd
+msgid "Auto-hop off"
+msgstr "自動連跳 關"
+
+#: player/player.gd
+msgid "Self-damage on"
+msgstr "自傷 開"
+
+#: player/player.gd
+msgid "Self-damage off"
+msgstr "自傷 關"
+
+#: player/player.gd
+msgid "Trainer: full"
+msgstr "訓練器：完整"
+
+#: player/player.gd
+msgid "Trainer: angle bar only"
+msgstr "訓練器：只有橫條"
+
+#: player/player.gd
+msgid "Trainer: off"
+msgstr "訓練器：關"
+
+#: net/match_flow.gd
+msgid "Warmup"
+msgstr "熱身"
+
+#: net/match_flow.gd
+msgid "Starting"
+msgstr "即將開始"
+
+#: net/match_flow.gd
+msgid "In progress"
+msgstr "比賽中"
+
+#: net/match_flow.gd
+msgid "Results"
+msgstr "結算"
+
+#: net/match_flow.gd
+msgid "Free play"
+msgstr "自由模式"
+
+#: net/match_flow.gd
+msgid "Open play"
+msgstr "自由"
+
+#: net/match_flow.gd
+msgid "First to %d"
+msgstr "先到 %d 殺"
+
+#: net/match_flow.gd
+msgid "%d min"
+msgstr "%d 分鐘"
+
+#: net/match_flow.gd
+msgid "%d s"
+msgstr "%d 秒"
+
+#: net/match_flow.gd
+msgid "Not enough players, back to warmup"
+msgstr "人數不足，回到熱身"
+
+#: net/match_flow.gd
+msgid "Not enough players, match stopped"
+msgstr "人數不足，比賽中止"
+
+#: net/match_flow.gd
+msgid "1 minute left"
+msgstr "剩 1 分鐘"
+
+#: net/match_flow.gd
+msgid "Fight!"
+msgstr "開打！"
+
+#: net/match_flow.gd
+msgid "Sudden death! The next frag wins"
+msgstr "驟死賽！下一殺決勝負"
+
+#: net/match_flow.gd
+msgid "%d frag left"
+msgid_plural "%d frags left"
+msgstr[0] "剩 %d 殺"
+
+#: net/net_discovery.gd
+msgid "Cannot search the LAN (port %d is in use; another game window may be open)"
+msgstr "無法搜尋區網 (port %d 被占用，可能已經開了另一個遊戲視窗)"
+
+#: net_game.gd
+msgid "fall"
+msgstr "墜落"
+
+#: net_game.gd
+msgid "lava"
+msgstr "熔漿"
+
+#: net_game.gd
+msgid "hazard"
+msgstr "危險區"
+
+#: net_game.gd
+msgid "telefrag"
+msgstr "傳送殺"
+
+#: net_game.gd
+msgid "The server runs another version of the game; update both to the same one"
+msgstr "伺服器的遊戲版本不同，兩邊都要更新到同一版"
+
+#: net_game.gd
+msgid "You fell to your death"
+msgstr "你摔死了"
+
+#: net_game.gd
+msgid "You fell into the lava"
+msgstr "你掉進熔漿了"
+
+#: net_game.gd
+msgid "You were in the wrong place"
+msgstr "你掉進危險區了"
+
+#: net_game.gd
+msgid "You killed yourself"
+msgstr "你自殺了"
+
+#: net_game.gd
+msgid "Telefragged by %s"
+msgstr "被 %s 傳送殺"
+
+#: net_game.gd
+msgid "Killed by %s's %s"
+msgstr "被 %s 的%s擊殺"
+
+#: net_game.gd
+msgid "%s's room"
+msgstr "%s 的房間"
+
+#: net_game.gd
+msgid "Dedicated server (%s)"
+msgstr "專用伺服器 (%s)"
+
+#: net_game.gd
+msgid "Map not found: %s"
+msgstr "沒有這張地圖：%s"
+
+#: net_game.gd
+msgid "Cannot create the server (port %d may be in use): %s"
+msgstr "無法建立伺服器 (port %d 可能被占用)：%s"
+
+#: net_game.gd
+msgid "Cannot connect: %s"
+msgstr "無法連線：%s"
+
+#: net_game.gd
+msgid "Connecting to %s:%d ..."
+msgstr "連線到 %s:%d ..."
+
+#: net_game.gd
+msgid "Connected as id %d, waiting for the map"
+msgstr "已連線，id %d，等伺服器告訴我地圖"
+
+#: net_game.gd
+msgid "This computer does not have the server's map \"%s\" (different version?)"
+msgstr "伺服器用的地圖「%s」這台電腦沒有 (版本不同？)"
+
+#: net_game.gd
+msgid "Connection failed"
+msgstr "連線失敗"
+
+#: net_game.gd
+msgid "Connection failed: server not found"
+msgstr "連線失敗：找不到伺服器"
+
+#: net_game.gd
+msgid "Lost the connection to the server"
+msgstr "和伺服器的連線中斷"
+
+#: net_game.gd
+msgid "Only one slot was left: 1P joined, 2P did not"
+msgstr "只剩一個位子，已加入 1P；2P 未加入"
+
+#: net_game.gd
+msgid "Only one slot was left, 2P did not join"
+msgstr "只剩一個位子，2P 未加入"
+
+#: net_game.gd
+msgid "The room is full"
+msgstr "房間已滿"
+
+#: net_game.gd
+msgid "The server does not answer; it may run another version of the game"
+msgstr "伺服器沒有回應，可能是遊戲版本不同"
+
+#: weapons/weapon_defs.gd
+msgid "Gauntlet"
+msgstr "拳套"
+
+#: weapons/weapon_defs.gd
+msgid "Machine gun"
+msgstr "機槍"
+
+#: weapons/weapon_defs.gd
+msgid "Shotgun"
+msgstr "霰彈槍"
+
+#: weapons/weapon_defs.gd
+msgid "Grenade launcher"
+msgstr "榴彈"
+
+#: weapons/weapon_defs.gd
+msgid "Rocket launcher"
+msgstr "火箭筒"
+
+#: weapons/weapon_defs.gd
+msgid "Lightning gun"
+msgstr "閃電槍"
+
+#: weapons/weapon_defs.gd
+msgid "Railgun"
+msgstr "電軌槍"
+
+#: weapons/weapon_defs.gd
+msgid "Plasma gun"
+msgstr "電漿槍"
+
+#: items/item_defs.gd
+msgid "Shells"
+msgstr "霰彈"
+
+#: items/item_defs.gd
+msgid "Bullets"
+msgstr "子彈"
+
+#: items/item_defs.gd
+msgid "Grenades"
+msgstr "榴彈"
+
+#: items/item_defs.gd
+msgid "Rockets"
+msgstr "火箭"
+
+#: items/item_defs.gd
+msgid "Batteries"
+msgstr "電池"
+
+#: items/item_defs.gd
+msgid "Slugs"
+msgstr "電軌彈"
+
+#: items/item_defs.gd
+msgid "Plasma cells"
+msgstr "電漿彈"
+
+#: items/item_defs.gd
+msgid "Small health +5"
+msgstr "小血 +5"
+
+#: items/item_defs.gd
+msgid "Health +25"
+msgstr "血 +25"
+
+#: items/item_defs.gd
+msgid "Large health +50"
+msgstr "大血 +50"
+
+#: items/item_defs.gd
+msgid "Mega +100"
+msgstr "Mega +100"
+
+#: items/item_defs.gd
+msgid "Armor shard +5"
+msgstr "護甲碎片 +5"
+
+#: items/item_defs.gd
+msgid "Yellow armor +50"
+msgstr "黃甲 +50"
+
+#: items/item_defs.gd
+msgid "Red armor +100"
+msgstr "紅甲 +100"
+
+#: items/item_defs.gd
+msgid "Triple damage"
+msgstr "三倍傷害"
+
+#: items/item_defs.gd
+msgid "Haste"
+msgstr "加速"
+
+#: items/item_defs.gd
+msgid "Regeneration"
+msgstr "快速回血"
+
+#: items/item_defs.gd
+msgid "Battle suit"
+msgstr "防護力場"
+
+#: items/item_defs.gd
+msgid "Invisibility"
+msgstr "隱形"
+
+#: characters/character_model.gd
+msgid "Assault"
+msgstr "突擊"
+
+#: characters/character_model.gd
+msgid "Standard power armor, wide visor, twin thrusters"
+msgstr "標準動力裝甲、大面罩、背後兩具推進器"
+
+#: characters/character_model.gd
+msgid "Heavy"
+msgstr "重裝"
+
+#: characters/character_model.gd
+msgid "Square pauldrons, chest reactor, flared greaves"
+msgstr "巨大方肩甲、胸口反應爐、喇叭形護腿"
+
+#: characters/character_model.gd
+msgid "Scout"
+msgstr "斥候"
+
+#: characters/character_model.gd
+msgid "Light armor, narrow visor, calf thrusters"
+msgstr "輕薄裝甲、窄面罩、小腿推進器"
+
+#: characters/character_model.gd
+msgid "Engineer"
+msgstr "工兵"
+
+#: characters/character_model.gd
+msgid "Diving helmet, headlamps, air tank and wrench"
+msgstr "潛水頭盔、頭燈、背後氣瓶和扳手"
+
+#: characters/character_model.gd
+msgid "Pilot"
+msgstr "飛行員"
+
+#: characters/character_model.gd
+msgid "Glass helmet, oxygen hoses, jet engine, wings"
+msgstr "整片玻璃頭盔、氧氣管、噴射引擎和短翼"
+
+#: characters/character_model.gd
+msgid "Robot"
+msgstr "機械人"
+
+#: characters/character_model.gd
+msgid "Exposed frame, single camera eye, two-toed feet"
+msgstr "骨架外露、單眼鏡頭、兩趾機械腳"
+
+#: maps/map_list.gd
+msgid "Foundry"
+msgstr "熔爐"
+
+#: maps/map_list.gd
+msgid "Smelting tower in the middle, ringed by channels and platforms on three sides\nService tunnels behind the walls; molten metal in the south casting room"
+msgstr "中央熔煉塔，周圍是渠道和三面平台\n牆後維修道繞背，南側澆鑄室有熔漿"
+
+#: maps/map_list.gd
+msgid "Mine Shaft"
+msgstr "採掘井"
+
+#: maps/map_list.gd
+msgid "Three ring walkways lead down around a drill hung in the pit\nBare rock on the east side, a lower corridor outside the pit floor"
+msgstr "三圈環道往下，圍著吊在坑中的鑽頭\n東側是裸露岩壁，坑底外有下層走廊"
+
+#: maps/map_list.gd
+msgid "Cargo Dock"
+msgstr "貨運碼頭"
+
+#: maps/map_list.gd
+msgid "A 76 m runway beside a deadly drop\nJump pads cross the gap; teleporters link the control rooms at both ends"
+msgstr "76 公尺跑道，旁邊是會摔死的深谷\n跳台過谷，兩端控制室互傳"
+
+#: maps/map_list.gd
+msgid "Reactor"
+msgstr "反應爐"
+
+#: maps/map_list.gd
+msgid "Six different bridges lead to the central reactor column\nJump pads on the level below reach the island; one broken bridge must be jumped"
+msgstr "六座各不相同的橋通往中央反應柱\n橋下維修層用跳台上島，斷橋要跳"
+
+#: maps/map_list.gd
+msgid "Hydroponics"
+msgstr "水耕農場"
+
+#: maps/map_list.gd
+msgid "Four terraces; the crops grow taller with each level\nA long curved window to the east, a pump room and tunnel under the terraces"
+msgstr "四階梯田，作物由低到高分辨樓層\n東側弧形大窗，梯田下有泵浦室和隧道"
+
+#: maps/map_list.gd
+msgid "Radiator Array"
+msgstr "散熱陣列"
+
+#: maps/map_list.gd
+msgid "Three open lanes; the ramps in the side lanes rise above eye level\nBridges without railings, gaps at both ends open into space"
+msgstr "露天三巷，兩側巷道有高過視線的坡\n天橋沒有欄杆，兩端缺口通往太空"
+
+#: maps/map_list.gd
+msgid "Command Tower"
+msgstr "指揮塔"
+
+#: maps/map_list.gd
+msgid "An atrium through four floors, and a light well to climb on the north side\nThe shaft on 1F teleports to the open observation deck"
+msgstr "中庭貫穿四層，北側光井也能往上爬\n1F 豎井傳送到全開放的觀景台"
+
+#: maps/map_list.gd
+msgid "Ore Crusher"
+msgstr "碎礦場"
+
+#: maps/map_list.gd
+msgid "A rust-red and a steel-blue base with a courtyard between them\nTunnels teleport to the far side; do not get pushed into the crusher"
+msgstr "鏽紅、鋼藍兩座基地夾著中庭\n地下隧道傳送到對面，別被逼進碎礦機"
+
+#: maps/map_list.gd
+msgid "Mooring Yard"
+msgstr "繫泊場"
+
+#: maps/map_list.gd
+msgid "Five platforms hang in space, linked by jump pads\nCargo holds lie under the deck; falling off is fatal"
+msgstr "五座平台懸在太空，靠跳台來回\n甲板下有貨艙，掉下去就死"
+
+#: maps/map_list.gd
+msgid "Arena (test)"
+msgstr "Arena（測試場）"
+
+#: maps/map_list.gd
+msgid "Training Ground"
+msgstr "訓練場"
+
+#: maps/map_list.gd
+msgid "Stations for strafe jumps, rocket jumps, jump pads and basic movement\nAn endless straight at the end; cleared exercises light up"
+msgstr "分站練 strafe 跳遠、火箭跳、跳台和基本動作\n盡頭有無限直道，過關會亮燈"
+
+#: maps/map_list.gd
+msgid "Gun Range"
+msgstr "武器靶場"
+
+#: maps/map_list.gd
+msgid "Fixed and moving targets from 5 to 60 m\nEvery weapon with unlimited ammo; a board shows damage and accuracy"
+msgstr "5 到 60 公尺的固定靶和移動靶\n全部武器、無限彈藥，看板顯示傷害和命中率"
+
+#: maps/training.gd
+msgid "Stairs"
+msgstr "樓梯"
+
+#: maps/training.gd
+msgid "Crouch walk"
+msgstr "蹲走"
+
+#: maps/training.gd
+msgid "Slalom"
+msgstr "繞柱"
+
+#: maps/training.gd
+msgid "Large platform"
+msgstr "大平台"
+
+#: maps/training.gd
+msgid "Small platform"
+msgstr "小平台"
+
+#: maps/training.gd
+msgid "Cleared: %s"
+msgstr "過關：%s"
+
+#: maps/training.gd
+msgid "All exercises cleared!"
+msgstr "全部過關！"
+
+#: maps/training.gd
+msgid "Distance %d m"
+msgstr "距離 %d m"

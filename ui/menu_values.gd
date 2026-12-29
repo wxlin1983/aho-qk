@@ -10,7 +10,7 @@ static func load_values() -> Dictionary:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
 	var _v := {
-		"name": str(cfg.get_value("net", "name", "玩家%d" % (randi() % 1000))),
+		"name": str(cfg.get_value("net", "name", Lang.t("Player%d") % (randi() % 1000))),
 		"character": str(cfg.get_value("net", "character", CharacterModel.DEFAULT)),
 		"ip": str(cfg.get_value("net", "ip", "127.0.0.1")),
 		"port": str(cfg.get_value("net", "port", "27960")),
@@ -24,7 +24,7 @@ static func load_values() -> Dictionary:
 		"lan_split": bool(cfg.get_value("split", "lan", false)),
 		"split_bots": int(cfg.get_value("bots", "split_count", 2)),
 		"character2": str(cfg.get_value("split", "character", "")),
-		"name2": str(cfg.get_value("split", "name", "玩家 2")),
+		"name2": str(cfg.get_value("split", "name", Lang.t("Player 2"))),
 	}
 	if not MapList.LIST.any(func(m: Dictionary) -> bool: return m.id == _v.map):
 		_v.map = MapList.DEFAULT

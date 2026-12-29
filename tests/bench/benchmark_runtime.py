@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def isolated(directory):
     directory.mkdir(parents=True, exist_ok=True)
     key = "APPDATA" if os.name == "nt" else "XDG_DATA_HOME"
-    return {**os.environ, key: str(directory)}
+    return {**os.environ, key: str(directory), "AHOQK_LANG": "zh_TW"}   # The same text on every computer.
 
 
 def stop(process):

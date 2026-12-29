@@ -88,6 +88,7 @@ func _parse_args() -> bool:
 
 
 func _run() -> void:
+	Lang.apply("zh_TW")                 # The report is written in Traditional Chinese.
 	if not _parse_args():
 		quit(1)
 		return
@@ -641,7 +642,7 @@ func _write(accuracy: Dictionary) -> void:
 
 func _markdown(sm: Dictionary) -> String:
 	var L: Array[String] = []
-	L.append("# %s 地圖分析 (bot 對戰)" % MapList.find(map_id).name)
+	L.append("# %s 地圖分析 (bot 對戰)" % MapList.name_of(map_id))
 	L.append("")
 	L.append("%d 個 bot，等級 %d，%.0f 秒。數字來自一場 bot 對戰，有隨機性，比較時要用相同設定、最好跑多場。" % [sm.bots, sm.skill, sm.seconds])
 	L.append("")
@@ -670,7 +671,7 @@ func _markdown(sm: Dictionary) -> String:
 		var w: Dictionary = sm.weapons[wd.id]
 		if w.kills == 0 and w.losses == 0 and w.held == 0:
 			continue
-		L.append("| %s | %d | %.0f%% | %s | %s | %s | %.0f%% |" % [wd.name, w.kills, 100.0 * w.kills / maxf(sm.pvp, 1),
+		L.append("| %s | %d | %.0f%% | %s | %s | %s | %.0f%% |" % [Lang.t(wd.name), w.kills, 100.0 * w.kills / maxf(sm.pvp, 1),
 				"%.0f%%" % (100.0 * w.kills / (w.kills + w.losses)) if w.kills + w.losses > 0 else "-",
 				"%.1f m" % (w.dist / w.dist_n) if w.dist_n > 0 else "-",
 				"%.0f%%" % (100.0 * w.hits / w.shots) if w.shots > 0 else "-",

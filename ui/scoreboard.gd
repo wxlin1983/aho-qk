@@ -78,27 +78,28 @@ func _update(my_id: int, me: Node) -> void:
 	_scores = game.scores
 	var ending: bool = game.phase == game.Phase.INTERMISSION
 	offset_top = 132 if ending else 90
-	var title := "個人死鬥"
+	var title := Lang.t("Deathmatch")
 	if ending:
-		title = "最終成績"
+		title = Lang.t("Final scores")
 	elif game.phase in [game.Phase.WARMUP, game.Phase.COUNTDOWN]:
-		title = "熱身"
-	head.text = "%s　　%s · %d 人" % [title, MapList.name_of(game.map_id), _scores.size()]
+		title = Lang.t("Warmup")
+	head.text = "%s　　%s · %s" % [title, MapList.name_of(game.map_id),
+			Lang.n("%d player", "%d players", _scores.size()) % _scores.size()]
 	rules.text = game.rules_text()
 	rules.visible = not game.split or ending
 	_cells_used = 0
-	var header := ["名次", "玩家", "擊殺", "死亡"]
+	var header := [Lang.t("Rank"), Lang.t("Player"), Lang.t("Kills"), Lang.t("Deaths")]
 	if not game.split:
-		header.append_array(["K/D", "命中率", "ping"])
-	for h in header:
-		_cell(h, Color(0.6, 0.63, 0.68), 14, h != "玩家" and h != "名次")
+		header.append_array(["K/D", Lang.t("Accuracy"), "ping"])
+	for i in header.size():
+		_cell(header[i], Color(0.6, 0.63, 0.68), 14, i > 1)
 	for i in _scores.size():
 		var e: Dictionary = _scores[i]
 		var col: Color = NetBody.COLORS[int(e.color) % 8].lightened(0.3)
 		var mine: bool = e.id == my_id
 		var white := Color(1, 1, 1) if mine else Color(0.88, 0.9, 0.93)
-		_cell(str(i + 1) + ("  你" if mine else ""), Color(1, 0.84, 0.42) if mine else white, 20, false, mine)
-		_cell("● " + str(e.name) + ("（死亡）" if e.dead else ""), col, 20, false, mine)
+		_cell(str(i + 1) + ("  " + Lang.t("You") if mine else ""), Color(1, 0.84, 0.42) if mine else white, 20, false, mine)
+		_cell("● " + str(e.name) + (Lang.t(" (dead)") if e.dead else ""), col, 20, false, mine)
 		_cell(str(e.frags), white, 20, true, mine)
 		_cell(str(e.deaths), white, 20, true, mine)
 		if not game.split:

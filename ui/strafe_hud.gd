@@ -41,10 +41,32 @@ const COL_BAD := Color(1.0, 0.35, 0.3)
 const COL_TEXT := Color(0.95, 0.95, 0.95)
 const COL_DIM := Color(0.7, 0.7, 0.7)
 
-## Warmup glyph set extracted from this file's strings.
-## Draw it invisibly during startup to prepare glyphs before the first jump.
-const WARMUP_CHARS := "°←→▶●一下不並中了位住停力加動反只可右同回在地多夠太好寧就崖左幀度建往慢懸或按掉摩擦效時最會正減滑率的瞬移空置落被要角議貼跳躍轉近這速過邊鍵間頭點鼠！，：" \
-		+ "0123456789+-%.#/:()[] WASDfmsupt→"
+## Every translated text drawn here. The first frames draw their characters invisibly in the current language,
+## so the first jump does not pay for new glyphs; add new texts to TEXTS as well.
+const TEXT_HOLD := "Hold a movement key in the air (W + A or W + D)"
+const TEXT_W_ONLY := "W alone gains no speed → add A or D and turn the mouse to the same side"
+const TEXT_WRONG_D := "Turning the wrong way: with D held, turn the mouse right"
+const TEXT_WRONG_A := "Turning the wrong way: with A held, turn the mouse left"
+const TEXT_OVER_LEFT := "Turned too far, losing speed → ease the mouse back left / turn slower"
+const TEXT_OVER_RIGHT := "Turned too far, losing speed → ease the mouse back right / turn slower"
+const TEXT_CLIFF_LEFT := "Angle too small, off the cliff (0%% gain) → turn %.1f° more to the left; too much beats too little"
+const TEXT_CLIFF_RIGHT := "Angle too small, off the cliff (0%% gain) → turn %.1f° more to the right; too much beats too little"
+const TEXT_GROUND := "On the ground for %d frames (%.0f ms), slowed by friction → jump the moment you land"
+const TEXT_LOST := "That jump lost speed (%d → %d)"
+const TEXT_GOOD := "● Good angle"
+const TEXT_AT_CLIFF := "Cliff!"
+const TEXT_NEAR_CLIFF := "Too close to the cliff"
+const TEXT_LEFT := "← left %.1f°"
+const TEXT_RIGHT := "right %.1f° →"
+const TEXT_EFFICIENCY := "Efficiency %d%%"
+const TEXT_RATE_LEFT := "Turn rate: left %.0f°/s   target %.0f°/s"
+const TEXT_RATE_RIGHT := "Turn rate: right %.0f°/s   target %.0f°/s"
+const TEXT_RECENT := "Recent jumps"
+const TEXT_JUMP := "eff %3d%%  ground %s"
+const TEXTS := [TEXT_HOLD, TEXT_W_ONLY, TEXT_WRONG_D, TEXT_WRONG_A, TEXT_OVER_LEFT, TEXT_OVER_RIGHT, TEXT_CLIFF_LEFT,
+		TEXT_CLIFF_RIGHT, TEXT_GROUND, TEXT_LOST, TEXT_GOOD, TEXT_AT_CLIFF, TEXT_NEAR_CLIFF, TEXT_LEFT, TEXT_RIGHT,
+		TEXT_EFFICIENCY, TEXT_RATE_LEFT, TEXT_RATE_RIGHT, TEXT_RECENT, TEXT_JUMP]
+const WARMUP_BASE := "▶0123456789+-%.#/:()[] WASDfmsupt"
 const WARMUP_FRAMES := 3
 
 const HINT_HOLD := 0.8          # Minimum hint display duration in seconds.
@@ -83,7 +105,7 @@ var _sample_acc := 0.0
 
 
 func _ready() -> void:
-	_font = get_theme_default_font()   # Project Chinese-capable font from fonts/ui_font.tres.
+	_font = get_theme_default_font()   # fonts/ui_font.tres; Lang keeps its font names in step with the language.
 	if player and not player.is_local():
 		visible = false
 		set_process(false)
@@ -113,7 +135,7 @@ func _set_mode(value: Mode) -> void:
 func _on_air_tick() -> void:
 	if not player.hud_active:
 		if player.hud_fmove == 0.0 and player.hud_smove == 0.0 and _speed() > 50.0:
-			_set_hint("空中要按住移動鍵 (W + A 或 W + D)", COL_OK, 1)
+			_set_hint(Lang.t(TEXT_HOLD), COL_OK, 1)
 		return
 
 	var v: float = player.hud_speed
@@ -166,15 +188,15 @@ func _on_air_tick() -> void:
 		_wrong_turn_time += dt
 	else:
 		_wrong_turn_time = 0.0
-	var turn_dir := "右" if _turn_err_deg < 0.0 else "左"
+	var right := _turn_err_deg < 0.0
 	if not player.cpm and fm != 0.0 and sm == 0.0 and v >= w - a:
-		_set_hint("只按 W 不會加速 → 加按 A 或 D，並往同一邊轉滑鼠", COL_BAD, 5)
+		_set_hint(Lang.t(TEXT_W_ONLY), COL_BAD, 5)
 	elif _wrong_turn_time >= WRONG_TURN_MIN:
-		_set_hint("滑鼠轉反了：按 %s 時滑鼠要往%s轉" % ["D" if sm > 0.0 else "A", "右" if sm > 0.0 else "左"], COL_BAD, 4)
+		_set_hint(Lang.t(TEXT_WRONG_D if sm > 0.0 else TEXT_WRONG_A), COL_BAD, 4)
 	elif _zone == Zone.OVER:
-		_set_hint("轉過頭了，正在掉速 → 滑鼠往%s回一點 / 轉慢一點" % turn_dir, COL_BAD, 3)
+		_set_hint(Lang.t(TEXT_OVER_RIGHT if right else TEXT_OVER_LEFT), COL_BAD, 3)
 	elif _zone == Zone.CLIFF:
-		_set_hint("角度不夠，掉下懸崖 (0%% 加速) → 往%s多轉 %.1f°，寧可多轉不要不夠" % [turn_dir, absf(_turn_err_deg)], COL_BAD, 2)
+		_set_hint(Lang.t(TEXT_CLIFF_RIGHT if right else TEXT_CLIFF_LEFT) % absf(_turn_err_deg), COL_BAD, 2)
 
 
 ## Critical angles in radians relative to velocity.
@@ -203,7 +225,7 @@ func _on_jumped(ground_frames: int) -> void:
 	var v := _speed()
 	if ground_frames > 1:
 		var ms: float = ground_frames * player.hud_dt * 1000.0
-		_set_hint("落地停了 %d 幀 (%.0f ms)，被摩擦力減速 → 落地瞬間就要跳" % [ground_frames, ms], COL_OK, 3)
+		_set_hint(Lang.t(TEXT_GROUND) % [ground_frames, ms], COL_OK, 3)
 	_jump_count += 1
 	_cur = {"n": _jump_count, "v0": v, "v_end": v, "gain": 0.0, "max": 0.0, "ground": ground_frames}
 
@@ -218,7 +240,7 @@ func _finish_jump() -> void:
 	if _log.size() > LOG_SIZE:
 		_log.resize(LOG_SIZE)
 	if rec.v_end < rec.v0 - 5.0:
-		_set_hint("這一跳掉速了 (%d → %d)" % [roundi(rec.v0), roundi(rec.v_end)], COL_BAD, 2)
+		_set_hint(Lang.t(TEXT_LOST) % [roundi(rec.v0), roundi(rec.v_end)], COL_BAD, 2)
 	_cur = {}
 
 
@@ -338,13 +360,11 @@ func _draw_direction(cx: float, y: float) -> void:
 	var text: String
 	var col: Color = [COL_BAD, COL_OK, COL_GOOD, COL_OK, COL_BAD][_zone]
 	if _zone == Zone.GOOD:
-		text = "● 好位置"
+		text = Lang.t(TEXT_GOOD)
 	else:
-		var label := "懸崖！" if _zone == Zone.CLIFF else ("太貼近懸崖 " if _zone == Zone.EDGE else "")
-		if err > 0.0:
-			text = "%s← 往左 %.1f°" % [label, err]
-		else:
-			text = "%s往右 %.1f° →" % [label, -err]
+		text = Lang.t(TEXT_LEFT if err > 0.0 else TEXT_RIGHT) % absf(err)
+		if _zone == Zone.CLIFF or _zone == Zone.EDGE:
+			text = Lang.t(TEXT_AT_CLIFF if _zone == Zone.CLIFF else TEXT_NEAR_CLIFF) + " " + text
 	_text_centered(text, Vector2(cx, y), col, font_size)
 
 
@@ -356,22 +376,21 @@ func _draw_efficiency(cx: float, y: float) -> void:
 	draw_rect(Rect2(cx - w * 0.5, y, w, h), Color(0, 0, 0, 0.5))
 	draw_rect(Rect2(cx - w * 0.5, y, w * e, h), col)
 	draw_rect(Rect2(cx - w * 0.5, y, w, h), Color(1, 1, 1, 0.4), false, 1.0)
-	_text_centered("效率 %d%%" % roundi(_eff_smooth * 100.0), Vector2(cx, y + h + 20.0), col, font_size - 2)
+	_text_centered(Lang.t(TEXT_EFFICIENCY) % roundi(_eff_smooth * 100.0), Vector2(cx, y + h + 20.0), col, font_size - 2)
 
 
 func _draw_turn_rate(cx: float, y: float) -> void:
 	# Positive means left; display direction and magnitude separately.
 	var actual := absf(_actual_rate)
-	var dir := "左" if _actual_rate > 0.0 else "右"
 	var ratio := actual / _target_rate if _target_rate > 0.1 else 0.0
 	var col := COL_GOOD if ratio > 0.7 and ratio < 1.4 else COL_DIM
-	_text_centered("轉速 %s %.0f°/s   建議 %.0f°/s" % [dir, actual, _target_rate],
+	_text_centered(Lang.t(TEXT_RATE_LEFT if _actual_rate > 0.0 else TEXT_RATE_RIGHT) % [actual, _target_rate],
 			Vector2(cx, y), col, font_size - 4)
 
 
 ## Recent jumps: takeoff/landing speed, gain, mean efficiency, and grounded frames before takeoff.
 func _draw_log(pos: Vector2) -> void:
-	_text(pos, "最近的跳躍", COL_TEXT, font_size - 2)
+	_text(pos, Lang.t(TEXT_RECENT), COL_TEXT, font_size - 2)
 	var rows: Array[Dictionary] = _log.duplicate()
 	if not _cur.is_empty():
 		var live: Dictionary = _cur.duplicate()
@@ -387,8 +406,8 @@ func _draw_log(pos: Vector2) -> void:
 		if dv < -5.0:
 			col = COL_BAD
 		var ground := "%df" % r.ground
-		var line := "#%-3d %4d→%-4d %+4d  效率%3d%%  落地%s" % [
-			r.n, roundi(r.v0), roundi(r.v_end), roundi(dv), roundi(e * 100.0), ground]
+		var line := "#%-3d %4d→%-4d %+4d  " % [r.n, roundi(r.v0), roundi(r.v_end), roundi(dv)] \
+				+ Lang.t(TEXT_JUMP) % [roundi(e * 100.0), ground]
 		if r.get("live", false):
 			line = "▶ " + line
 			col = col.lightened(0.2)
@@ -422,12 +441,21 @@ func _draw_graph(r: Rect2) -> void:
 
 # ---------------------------------------------------------------- helpers
 
+## Each character of the translated texts once.
+static func warmup_chars() -> String:
+	var seen := {}
+	for c in WARMUP_BASE + "".join(TEXTS.map(func(text: String) -> String: return Lang.t(text))):
+		seen[c] = true
+	return "".join(seen.keys())
+
+
 ## Warm every font size and outline with transparent glyph drawing.
 func _draw_warmup() -> void:
 	var clear := Color(1, 1, 1, 0)
+	var chars := warmup_chars()
 	for size in [font_size + 4, font_size, font_size - 2, font_size - 4, font_size - 6]:
-		draw_string_outline(_font, Vector2(0, 100), WARMUP_CHARS, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, clear)
-		draw_string(_font, Vector2(0, 100), WARMUP_CHARS, HORIZONTAL_ALIGNMENT_LEFT, -1, size, clear)
+		draw_string_outline(_font, Vector2(0, 100), chars, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, clear)
+		draw_string(_font, Vector2(0, 100), chars, HORIZONTAL_ALIGNMENT_LEFT, -1, size, clear)
 
 
 func _band(x0: float, x1: float, y: float, col: Color, h := -1.0) -> void:

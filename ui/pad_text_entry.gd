@@ -10,7 +10,7 @@ var _first: Button
 func _init(field: LineEdit) -> void:
 	_field = field
 	name = "PadTextEntry"
-	title = "輸入文字"
+	title = Lang.t("Enter text")
 
 func open() -> void:
 	add_theme_stylebox_override("panel", W.panel_style(Color(0.09, 0.12, 0.17), W.C_ACCENT))
@@ -37,7 +37,7 @@ func open() -> void:
 	box.add_child(grid)
 	for character in "1234567890abcdefghijklmnopqrstuvwxyz.:-_ ":
 		var key := Button.new()
-		key.text = "空格" if character == " " else character
+		key.text = Lang.t("Space") if character == " " else character
 		key.custom_minimum_size = Vector2(56, 42)
 		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		key.add_theme_font_size_override("font_size", 22)
@@ -50,10 +50,10 @@ func open() -> void:
 	actions.add_theme_constant_override("separation", 8)
 	box.add_child(actions)
 	for action in [
-		["刪除", func() -> void: _entry.text = _entry.text.left(maxi(0, _entry.text.length()-1))],
-		["清空", func() -> void: _entry.clear()],
-		["取消", hide],
-		["完成", _apply],
+		[Lang.t("Delete"), func() -> void: _entry.text = _entry.text.left(maxi(0, _entry.text.length()-1))],
+		[Lang.t("Clear"), func() -> void: _entry.clear()],
+		[Lang.t("Cancel"), hide],
+		[Lang.t("Done"), _apply],
 	]:
 		var button := Button.new()
 		button.text = action[0]

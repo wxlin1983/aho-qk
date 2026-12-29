@@ -28,7 +28,7 @@ func host(port: int, player_name: String, rules: Dictionary) -> void:
 	var game := _enter_game()
 	Log.info("menu", "Host requested: port=%d rules=%s" % [port, rules])
 	if game.host(port, true, player_name, rules) != OK:
-		_return_with_error(game, "無法開房：port %d 可能被占用" % port)
+		_return_with_error(game, Lang.t("Cannot open the room: port %d may be in use") % port)
 
 
 ## Bot and split-screen matches host locally and remain joinable over LAN; try the next port if one is taken.
@@ -37,14 +37,14 @@ func local_match(port: int, player_name: String, rules: Dictionary) -> void:
 	for p in range(port, port + 10):
 		if game.host(p, true, player_name, rules) == OK:
 			return
-	_return_with_error(game, "無法開房：port 都被占用")
+	_return_with_error(game, Lang.t("Cannot open the room: all ports are in use"))
 
 
 func join(ip: String, port: int, player_name: String, rules := {}) -> void:
 	var game := _enter_game()
 	Log.info("menu", "Join requested: address=%s port=%d" % [ip, port])
 	if game.join(ip, port, player_name, rules) != OK:
-		_return_with_error(game, "無法連線")
+		_return_with_error(game, Lang.t("Cannot connect"))
 
 
 ## Headless server from the command line; quits with an error code when the port is taken.

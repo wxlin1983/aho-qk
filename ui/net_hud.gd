@@ -173,18 +173,22 @@ func _score_cell(bg: Color, fg: Color) -> Array:
 
 # ---------------------------------------------------------------- Events
 
-## Feed lines for environment deaths, keyed by NetGame.ENV_NAMES (CG_Obituary: cratered, back flip into
+## Feed lines for environment deaths, keyed by the cause that _died sends (CG_Obituary: cratered, back flip into
 ## the lava, was in the wrong place).
-const ENV_FEED := {"墜落": "摔死了", "熔漿": "掉進熔漿", "危險區": "掉進危險區"}
+const ENV_FEED := {"falling": "fell to their death", "lava": "fell into the lava", "hurt": "was in the wrong place"}
 
 
 ## Append a death to the feed and show local kill confirmation when appropriate.
-func on_kill(victim: int, attacker: int, wname: String) -> void:
+func on_kill(victim: int, attacker: int, weapon: String) -> void:
 	var vn := _tag(victim)
-	if attacker == victim and ENV_FEED.has(wname):
-		feed("%s [color=#d7dbe3]%s[/color]" % [vn, ENV_FEED[wname]])
-	elif attacker == victim:
-		feed("%s [color=#d7dbe3]被自己的%s炸死[/color]" % [vn, wname] if wname != "" else "%s [color=#d7dbe3]自殺[/color]" % vn)
+	var wname: String = game.weapon_name(weapon)
+	if attacker == victim:
+		var line := Lang.t("took their own life")
+		if ENV_FEED.has(weapon):
+			line = Lang.t(ENV_FEED[weapon])
+		elif wname != "":
+			line = Lang.t("was blown up by their own %s") % wname
+		feed("%s [color=#d7dbe3]%s[/color]" % [vn, line])
 	else:
 		# Avoid unsupported arrow glyphs; repeated system-font fallback can stall layout by about 30 ms.
 		feed("%s [color=#d7dbe3]→ %s →[/color] %s" % [_tag(attacker), wname, vn])
@@ -211,14 +215,14 @@ func feed(bbcode: String) -> void:
 
 
 ## Server announcement such as match start, remaining frags, or sudden death.
-func announce(text: String) -> void:
+func announce(text: String, event := "") -> void:
 	_announce_label.text = text
 	_announce_time = 2.5
 	if self != game.hud:
 		return                            # Both views share one audio output.
-	if text.begins_with("開打"):
+	if event == "match_started":
 		Sfx.play("beep_go")
-	elif text.begins_with("驟死"):
+	elif event == "sudden_death":
 		Sfx.play("overtime")
 	else:
 		Sfx.play("beep_alert")
@@ -257,27 +261,27 @@ func _process(delta: float) -> void:
 	_frag_label.visible = _frag_time > 0.0 and not show_board
 	_frag_sub.visible = _frag_label.visible and rank > 0
 	if _frag_time > 0.0:
-		_frag_label.text = "你擊殺了 %s" % _frag_name
-		_frag_sub.text = "第 %d 名，%d 殺" % [rank, frags]
+		_frag_label.text = Lang.t("You fragged %s") % _frag_name
+		_frag_sub.text = Lang.t("Rank %d · Kills %d") % [rank, frags]
 
 	# Compare the player with the leader, or runner-up if leading.
 	_score_box.get_parent().visible = rank > 0 and not show_board
 	if rank > 0 and not show_board:
-		_my_title.text = "你"
+		_my_title.text = Lang.t("You")
 		_my_score.text = str(frags)
 		var other: Dictionary = {}
 		if rank == 1 and game.scores.size() > 1:
 			other = game.scores[1]
-			_lead_title.text = ("同分 " if other.frags == frags else "第二 ") + str(other.name)
+			_lead_title.text = (Lang.t("Tied %s") if other.frags == frags else Lang.t("2nd %s")) % other.name
 		elif rank > 1:
 			other = game.scores[0]
-			_lead_title.text = ("同分 " if other.frags == frags else "領先 ") + str(other.name)
+			_lead_title.text = (Lang.t("Tied %s") if other.frags == frags else Lang.t("Leader %s")) % other.name
 		_lead_score.get_parent().get_parent().visible = not other.is_empty()
 		if not other.is_empty():
 			if game.split and _lead_title.text.length() > 11:
 				_lead_title.text = _lead_title.text.left(10) + "…"
 			_lead_score.text = str(other.frags)
-		_rank_label.text = "第 %d 名 / %d 人" % [rank, game.scores.size()]
+		_rank_label.text = Lang.t("Rank %d of %d") % [rank, game.scores.size()]
 
 	# Death overlay.
 	var dead: bool = me != null and me.dead and not ending
@@ -285,7 +289,7 @@ func _process(delta: float) -> void:
 	if dead:
 		var wait: float = game.respawn_wait(my_id)
 		_death_label.text = "%s\n%s" % [game.death_text(my_id),
-				"%.1f 秒後可以重生" % wait if wait > 0.0 else "按開火鍵重生"]
+				Lang.t("Respawn in %.1f s") % wait if wait > 0.0 else Lang.t("Press fire to respawn")]
 		var fire: bool = me.input_fire() and not me.is_frozen()     # Clicks in the pause menu are not a respawn request.
 		if wait <= 0.0 and fire and not _fire_was:
 			game.request_respawn(my_id)
@@ -314,25 +318,25 @@ func _update_match(delta: float, my_id: int) -> void:
 	match game.phase:
 		P.WARMUP:
 			_beeped = 0
-			_timer_label.text = "熱身"
-			_rules_label.text = "等待玩家 %d / %d　·　%s" % [game.scores.size(), game.MIN_PLAYERS, game.rules_text()]
+			_timer_label.text = Lang.t("Warmup")
+			_rules_label.text = Lang.t("Waiting for players %d / %d") % [game.scores.size(), game.MIN_PLAYERS] + "　·　" + game.rules_text()
 		P.COUNTDOWN:
-			_timer_label.text = "熱身"
+			_timer_label.text = Lang.t("Warmup")
 			var n := ceili(left)
 			_big_label.visible = not board.panel.visible
 			_big_sub.visible = not board.panel.visible
 			_center_band(_big_label, -130, -72)
 			_center_band(_big_sub, -72, -44)
-			_big_label.text = str(n) if n <= 5 else "比賽即將開始"
+			_big_label.text = str(n) if n <= 5 else Lang.t("The match is about to start")
 			if self == game.hud and n != _beeped and n <= 3 and n > 0:
 				Sfx.play("beep_count")
 			_beeped = n
-			_big_sub.text = "%d 秒後開打 · 熱身的擊殺不計分" % n
+			_big_sub.text = Lang.t("Starts in %d s · warmup kills do not count") % n
 			_big_label.add_theme_color_override("font_color", Color(1, 0.84, 0.42) if n <= 3 else Color.WHITE)
 		P.PLAYING:
 			_beeped = 0
 			if game.overtime:
-				_timer_label.text = "驟死賽"
+				_timer_label.text = Lang.t("Sudden death")
 				_timer_label.add_theme_color_override("font_color", Color(1, 0.45, 0.4))
 			elif game.timelimit > 0.0:
 				var sec := ceili(left)
@@ -350,9 +354,9 @@ func _update_match(delta: float, my_id: int) -> void:
 			if self == game.hud and _beeped != -100:
 				_beeped = -100
 				Sfx.play("win" if game.winner_id in game.local_ids() else "lose")
-			_big_label.text = "你贏了！" if won else "%s 獲勝" % game.match_flow.winner_name
+			_big_label.text = Lang.t("You win!") if won else Lang.t("%s wins") % game.match_flow.winner_name
 			_big_label.add_theme_color_override("font_color", Color(1, 0.84, 0.42) if won else Color.WHITE)
-			_big_sub.text = "下一場 %d 秒後開始" % ceili(left)
+			_big_sub.text = Lang.t("Next match in %d s") % ceili(left)
 
 
 func _me() -> int:

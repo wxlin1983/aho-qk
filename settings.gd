@@ -9,63 +9,64 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 
-## Rebindable [action, localized label, defaults...] using k:<physical keycode> or m:<mouse button>.
+## Rebindable [action, label for Lang.t, defaults...] using k:<physical keycode> or m:<mouse button>.
 const ACTIONS := [
-	["move_forward", "前進", "k:%d" % KEY_W],
-	["move_back", "後退", "k:%d" % KEY_S],
-	["move_left", "左移", "k:%d" % KEY_A],
-	["move_right", "右移", "k:%d" % KEY_D],
-	["jump", "跳", "k:%d" % KEY_SPACE, "m:%d" % MOUSE_BUTTON_WHEEL_DOWN],
-	["crouch", "蹲", "k:%d" % KEY_C, "k:%d" % KEY_CTRL],
-	["fire", "開火", "m:%d" % MOUSE_BUTTON_LEFT],
-	["weapon_1", "拳套", "k:%d" % KEY_1],
-	["weapon_2", "機槍", "k:%d" % KEY_2],
-	["weapon_3", "霰彈槍", "k:%d" % KEY_3],
-	["weapon_4", "榴彈", "k:%d" % KEY_4],
-	["weapon_5", "火箭筒", "k:%d" % KEY_5],
-	["weapon_6", "閃電槍", "k:%d" % KEY_6],
-	["weapon_7", "電軌槍", "k:%d" % KEY_7],
-	["weapon_8", "電漿槍", "k:%d" % KEY_8],
-	["weapon_last", "上一把武器", "k:%d" % KEY_Q],
-	["scoreboard", "計分板", "k:%d" % KEY_TAB],
-	["toggle_help", "按鍵說明", "k:%d" % KEY_H],
-	["reset", "回出生點（單機）", "k:%d" % KEY_R],
+	["move_forward", "Forward", "k:%d" % KEY_W],
+	["move_back", "Backward", "k:%d" % KEY_S],
+	["move_left", "Strafe left", "k:%d" % KEY_A],
+	["move_right", "Strafe right", "k:%d" % KEY_D],
+	["jump", "Jump", "k:%d" % KEY_SPACE, "m:%d" % MOUSE_BUTTON_WHEEL_DOWN],
+	["crouch", "Crouch", "k:%d" % KEY_C, "k:%d" % KEY_CTRL],
+	["fire", "Fire", "m:%d" % MOUSE_BUTTON_LEFT],
+	["weapon_1", "Gauntlet", "k:%d" % KEY_1],
+	["weapon_2", "Machine gun", "k:%d" % KEY_2],
+	["weapon_3", "Shotgun", "k:%d" % KEY_3],
+	["weapon_4", "Grenade launcher", "k:%d" % KEY_4],
+	["weapon_5", "Rocket launcher", "k:%d" % KEY_5],
+	["weapon_6", "Lightning gun", "k:%d" % KEY_6],
+	["weapon_7", "Railgun", "k:%d" % KEY_7],
+	["weapon_8", "Plasma gun", "k:%d" % KEY_8],
+	["weapon_last", "Last weapon", "k:%d" % KEY_Q],
+	["scoreboard", "Scoreboard", "k:%d" % KEY_TAB],
+	["toggle_help", "Controls help", "k:%d" % KEY_H],
+	["reset", "Respawn (practice)", "k:%d" % KEY_R],
 	["toggle_cpm", "VQ3 / CPM", "k:%d" % KEY_F1],
-	["toggle_autohop", "自動連跳", "k:%d" % KEY_F2],
-	["toggle_strafe_hud", "訓練器顯示", "k:%d" % KEY_F3],
-	["toggle_self_damage", "自傷（單機）", "k:%d" % KEY_F4],
-	["leave_game", "回選單", "k:%d" % KEY_F10],
+	["toggle_autohop", "Auto-hop", "k:%d" % KEY_F2],
+	["toggle_strafe_hud", "Trainer display", "k:%d" % KEY_F3],
+	["toggle_self_damage", "Self-damage (practice)", "k:%d" % KEY_F4],
+	["leave_game", "Main menu", "k:%d" % KEY_F10],
 ]
 
-## Gamepad [action, localized label, defaults...] uses j:<JoyButton> or trigger t:l / t:r.
+## Gamepad [action, label for Lang.t, defaults...] uses j:<JoyButton> or trigger t:l / t:r.
 ## Stick axes and Start are fixed; Start cancels rebinding so pad users cannot become trapped.
 const PAD_ACTIONS := [
-	["fire", "開火", "t:r"],
-	["jump", "跳", "t:l", "j:%d" % JOY_BUTTON_A],
-	["crouch", "蹲", "j:%d" % JOY_BUTTON_B, "j:%d" % JOY_BUTTON_RIGHT_STICK],
-	["weapon_next", "下一把武器", "j:%d" % JOY_BUTTON_RIGHT_SHOULDER],
-	["weapon_prev", "上一把武器", "j:%d" % JOY_BUTTON_LEFT_SHOULDER],
-	["weapon_last", "上一次用的武器", "j:%d" % JOY_BUTTON_Y],
-	["weapon_1", "拳套", ],
-	["weapon_2", "機槍", ],
-	["weapon_3", "霰彈槍", "j:%d" % JOY_BUTTON_DPAD_DOWN],
-	["weapon_4", "榴彈", ],
-	["weapon_5", "火箭筒", "j:%d" % JOY_BUTTON_DPAD_UP],
-	["weapon_6", "閃電槍", "j:%d" % JOY_BUTTON_DPAD_LEFT],
-	["weapon_7", "電軌槍", "j:%d" % JOY_BUTTON_DPAD_RIGHT],
-	["weapon_8", "電漿槍", ],
-	["scoreboard", "計分板（按住）", "j:%d" % JOY_BUTTON_BACK],
+	["fire", "Fire", "t:r"],
+	["jump", "Jump", "t:l", "j:%d" % JOY_BUTTON_A],
+	["crouch", "Crouch", "j:%d" % JOY_BUTTON_B, "j:%d" % JOY_BUTTON_RIGHT_STICK],
+	["weapon_next", "Next weapon", "j:%d" % JOY_BUTTON_RIGHT_SHOULDER],
+	["weapon_prev", "Previous weapon", "j:%d" % JOY_BUTTON_LEFT_SHOULDER],
+	["weapon_last", "Last used weapon", "j:%d" % JOY_BUTTON_Y],
+	["weapon_1", "Gauntlet", ],
+	["weapon_2", "Machine gun", ],
+	["weapon_3", "Shotgun", "j:%d" % JOY_BUTTON_DPAD_DOWN],
+	["weapon_4", "Grenade launcher", ],
+	["weapon_5", "Rocket launcher", "j:%d" % JOY_BUTTON_DPAD_UP],
+	["weapon_6", "Lightning gun", "j:%d" % JOY_BUTTON_DPAD_LEFT],
+	["weapon_7", "Railgun", "j:%d" % JOY_BUTTON_DPAD_RIGHT],
+	["weapon_8", "Plasma gun", ],
+	["scoreboard", "Scoreboard (hold)", "j:%d" % JOY_BUTTON_BACK],
 ]
 const PAD_FIXED := "j:%d" % JOY_BUTTON_START      # Menu button, not rebindable.
 
 enum FpsMode { CAP_120, VSYNC, UNLIMITED }
-const FPS_NAMES := ["120 fps", "跟螢幕同步", "不限"]
+const FPS_NAMES := ["120 fps", "Match the screen", "Unlimited"]
 
 const FOV_MIN := 80.0
 const FOV_MAX := 130.0
 
 ## Quake sensitivity: each mouse count rotates sensitivity * 0.022 degrees.
 static var sensitivity := 3.0
+static var language := ""               # Key of Lang.LIST; "" follows the system.
 ## Quake Live cg_fov is 4:3 horizontal FOV; wider screens extend horizontally (Hor+).
 static var fov := 115.0
 static var invert_y := false
@@ -98,6 +99,7 @@ static func load_all(force := false) -> void:
 	var cfg := ConfigFile.new()
 	var err := cfg.load(PATH)
 	sensitivity = clampf(float(cfg.get_value("mouse", "sensitivity", 3.0)), 0.1, 30.0)
+	language = str(cfg.get_value("ui", "language", ""))
 	invert_y = bool(cfg.get_value("mouse", "invert_y", false))
 	fov = clampf(float(cfg.get_value("video", "fov", 115.0)), FOV_MIN, FOV_MAX)
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
@@ -125,6 +127,7 @@ static func load_all(force := false) -> void:
 static func save_all() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)                              # Preserve unrelated menu settings.
+	cfg.set_value("ui", "language", language)
 	cfg.set_value("mouse", "sensitivity", sensitivity)
 	cfg.set_value("mouse", "invert_y", invert_y)
 	cfg.set_value("video", "fov", fov)
@@ -305,7 +308,7 @@ static func reset_pad_bindings() -> void:
 static func pad_action_label(action: String) -> String:
 	for a in PAD_ACTIONS:
 		if a[0] == action:
-			return a[1]
+			return Lang.t(a[1])
 	return action
 
 
@@ -321,15 +324,18 @@ static func pad_encode(ev: InputEvent) -> String:
 	return ""
 
 
-const PAD_BUTTON_NAMES := {
+## Letters and words printed on the pad stay the same in every language.
+const PAD_BUTTON_MARKS := {
 	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_BACK: "Back", JOY_BUTTON_GUIDE: "Guide", JOY_BUTTON_START: "Start",
-	JOY_BUTTON_LEFT_STICK: "按左搖桿", JOY_BUTTON_RIGHT_STICK: "按右搖桿",
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
-	JOY_BUTTON_DPAD_UP: "十字鍵上", JOY_BUTTON_DPAD_DOWN: "十字鍵下",
-	JOY_BUTTON_DPAD_LEFT: "十字鍵左", JOY_BUTTON_DPAD_RIGHT: "十字鍵右",
-	JOY_BUTTON_MISC1: "分享鍵", JOY_BUTTON_PADDLE1: "背鍵 1", JOY_BUTTON_PADDLE2: "背鍵 2",
-	JOY_BUTTON_PADDLE3: "背鍵 3", JOY_BUTTON_PADDLE4: "背鍵 4", JOY_BUTTON_TOUCHPAD: "觸控板",
+}
+const PAD_BUTTON_NAMES := {
+	JOY_BUTTON_LEFT_STICK: "Press left stick", JOY_BUTTON_RIGHT_STICK: "Press right stick",
+	JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_DPAD_DOWN: "D-pad down",
+	JOY_BUTTON_DPAD_LEFT: "D-pad left", JOY_BUTTON_DPAD_RIGHT: "D-pad right",
+	JOY_BUTTON_MISC1: "Share button", JOY_BUTTON_PADDLE1: "Paddle 1", JOY_BUTTON_PADDLE2: "Paddle 2",
+	JOY_BUTTON_PADDLE3: "Paddle 3", JOY_BUTTON_PADDLE4: "Paddle 4", JOY_BUTTON_TOUCHPAD: "Touchpad",
 }
 
 
@@ -341,7 +347,10 @@ static func pad_label_of(code: String) -> String:
 	var parts := code.split(":")
 	if parts.size() != 2 or parts[0] != "j":
 		return "—"
-	return PAD_BUTTON_NAMES.get(int(parts[1]), "按鈕 %s" % parts[1])
+	var button := int(parts[1])
+	if PAD_BUTTON_MARKS.has(button):
+		return PAD_BUTTON_MARKS[button]
+	return Lang.t(PAD_BUTTON_NAMES[button]) if PAD_BUTTON_NAMES.has(button) else Lang.t("Button %s") % parts[1]
 
 
 ## Clear a binding slot.
@@ -360,8 +369,8 @@ static func reset_bindings() -> void:
 
 ## English diagnostic settings summary.
 static func summary() -> String:
-	return "sensitivity=%.2f fov=%d invert_y=%s fullscreen=%s fps_mode=%s custom_bindings=%d pad_speed=%d pad_invert_y=%s aim_assist=%s" % [
-			sensitivity, roundi(fov), invert_y, fullscreen, ["cap_120", "vsync", "unlimited"][fps_mode],
+	return "language=%s sensitivity=%.2f fov=%d invert_y=%s fullscreen=%s fps_mode=%s custom_bindings=%d pad_speed=%d pad_invert_y=%s aim_assist=%s" % [
+			language if language != "" else "system", sensitivity, roundi(fov), invert_y, fullscreen, ["cap_120", "vsync", "unlimited"][fps_mode],
 			bindings.size() + pad_bindings.size(), roundi(pad_speed), pad_invert_y, aim_assist]
 
 
@@ -399,11 +408,11 @@ static func label_of(code: String) -> String:
 	if parts[0] == "k":
 		return OS.get_keycode_string(int(parts[1]))
 	match int(parts[1]):
-		MOUSE_BUTTON_LEFT: return "滑鼠左鍵"
-		MOUSE_BUTTON_RIGHT: return "滑鼠右鍵"
-		MOUSE_BUTTON_MIDDLE: return "滑鼠中鍵"
-		MOUSE_BUTTON_WHEEL_UP: return "滾輪上"
-		MOUSE_BUTTON_WHEEL_DOWN: return "滾輪下"
-		MOUSE_BUTTON_XBUTTON1: return "滑鼠側鍵 1"
-		MOUSE_BUTTON_XBUTTON2: return "滑鼠側鍵 2"
-	return "滑鼠 %s" % parts[1]
+		MOUSE_BUTTON_LEFT: return Lang.t("Left mouse button")
+		MOUSE_BUTTON_RIGHT: return Lang.t("Right mouse button")
+		MOUSE_BUTTON_MIDDLE: return Lang.t("Middle mouse button")
+		MOUSE_BUTTON_WHEEL_UP: return Lang.t("Wheel up")
+		MOUSE_BUTTON_WHEEL_DOWN: return Lang.t("Wheel down")
+		MOUSE_BUTTON_XBUTTON1: return Lang.t("Mouse button 4")
+		MOUSE_BUTTON_XBUTTON2: return Lang.t("Mouse button 5")
+	return Lang.t("Mouse button %s") % parts[1]

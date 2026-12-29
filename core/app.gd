@@ -24,10 +24,14 @@ var _summary_timer := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 1000           # Measure after other nodes process.
+	# Interface code translates explicitly with Lang; names and map signs must never be translated by accident.
+	get_tree().root.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	Log.info("app", "Startup: godot=%s os=%s display=%s screen=%s args=%s" % [Engine.get_version_info().string,
 			OS.get_name(), DisplayServer.get_name(), _screen_text(), " ".join(OS.get_cmdline_user_args())])
 	if Log.file_path() != "":
 		Log.info("app", "Log file: path=%s" % Log.file_path())
+	Settings.load_all()
+	Lang.apply(Settings.language)
 	if DisplayServer.get_name() == "headless":
 		set_process(false)
 

@@ -14,13 +14,13 @@ signal servers_changed
 const DISCOVERY_PORT := 27950
 const INTERVAL := 1.0
 const EXPIRE := 3.5                       # Remove rooms after this many seconds without advertisements.
-const PROTOCOL := 3                       # Raise when an RPC signature changes: rooms of other versions are not listed or joined.
+const PROTOCOL := 4                       # Raise when an RPC signature changes: rooms of other versions are not listed or joined.
 
 enum Role { ANNOUNCE, LISTEN }
 
 var role := Role.LISTEN
 var info: Callable                        # Server callback returning the advertisement dictionary.
-var servers := {}                         # Listener ID -> {ip, port, name, players, max, map, rules, phase, seen}.
+var servers := {}                         # Listener ID -> {ip, port, name, players, max, map, fraglimit, timelimit, cpm, phase, seen}.
 var error := ""                           # Localized listener bind error for menu display.
 var _udp := PacketPeerUDP.new()
 var _timer := 0.0
@@ -52,7 +52,7 @@ func _ready() -> void:
 	else:
 		var err := _udp.bind(DISCOVERY_PORT)
 		if err != OK:
-			error = "無法搜尋區網 (port %d 被占用，可能已經開了另一個遊戲視窗)" % DISCOVERY_PORT
+			error = Lang.t("Cannot search the LAN (port %d is in use; another game window may be open)") % DISCOVERY_PORT
 			Log.warn("lan", "LAN listener bind failed: port=%d error=%s" % [DISCOVERY_PORT, error_string(err)])
 
 
@@ -82,7 +82,7 @@ func _announce() -> void:
 		_udp.put_packet(bytes)
 
 
-## Read one advertisement as {id, port, name, players, bots, max, map, rules, phase}, or {} for anything else:
+## Read one advertisement as {id, port, name, players, bots, max, map, fraglimit, timelimit, cpm, phase}, or {} for anything else:
 ## any program on the LAN can send to this port, so no field can be trusted to have the right type.
 static func parse(bytes: PackedByteArray) -> Dictionary:
 	var json := JSON.new()                  # JSON.parse_string would print an engine error for other traffic.
@@ -94,7 +94,8 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		return {}
 	return {"id": str(d.get("id", "")), "port": port, "name": str(d.get("name", "?")),
 			"players": _number(d, "players", 0), "bots": _number(d, "bots", 0), "max": _number(d, "max", 8),
-			"map": str(d.get("map", "")), "rules": str(d.get("rules", "")), "phase": str(d.get("phase", ""))}
+			"map": str(d.get("map", "")), "fraglimit": _number(d, "fraglimit", 0), "timelimit": _number(d, "timelimit", 0),
+			"cpm": d.get("cpm") is bool and d.cpm, "phase": str(d.get("phase", ""))}
 
 
 static func _number(d: Dictionary, key: String, fallback: int) -> int:
@@ -121,7 +122,7 @@ func _receive() -> void:
 		e.ip = ip
 		e.seen = now
 		var same := not old.is_empty()
-		for k in ["ip", "port", "name", "players", "bots", "max", "map", "rules", "phase"]:
+		for k in ["ip", "port", "name", "players", "bots", "max", "map", "fraglimit", "timelimit", "cpm", "phase"]:
 			if same and old[k] != e[k]:
 				same = false
 		servers[id] = e

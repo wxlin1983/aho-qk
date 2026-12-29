@@ -22,11 +22,11 @@ const RoomList := preload("res://ui/room_list.gd")
 const MatchLauncher := preload("res://ui/match_launcher.gd")
 
 const MODES := [
-	{"id": "bot", "name": "和 Bot 對戰", "desc": "自訂關卡、角色、比賽規則和 Bot 難度"},
-	{"id": "split", "name": "雙人分割畫面", "desc": "在這台電腦一起玩，至少需要一支手把"},
-	{"id": "host", "name": "開房間", "desc": "開區網房間給朋友加入，可用 Bot 補人數"},
-	{"id": "join", "name": "加入房間", "desc": "搜尋區網房間，或手動輸入 IP"},
-	{"id": "practice", "name": "練習", "desc": "到訓練場練移動，或到靶場試武器"},
+	{"id": "bot", "name": "Play vs bots", "desc": "Choose the map, character, match rules and bot skill"},
+	{"id": "split", "name": "Split screen", "desc": "Two players on this computer; needs at least one controller"},
+	{"id": "host", "name": "Host a room", "desc": "Open a LAN room for friends; bots can fill the empty slots"},
+	{"id": "join", "name": "Join a room", "desc": "Search for LAN rooms or enter an IP"},
+	{"id": "practice", "name": "Practice", "desc": "Practice movement in the training level or weapons at the range"},
 ]
 ## Page sequence for each mode.
 const FLOWS := {
@@ -36,8 +36,8 @@ const FLOWS := {
 	"host": ["map", "character", "confirm"],
 	"join": ["rooms", "character"],
 }
-const STEP_NAMES := {"practice": "選擇練習", "map": "選擇關卡", "character": "選擇角色",
-		"confirm": "確認", "rooms": "選擇房間"}
+const STEP_NAMES := {"practice": "Choose practice", "map": "Choose map", "character": "Choose character",
+		"confirm": "Confirm", "rooms": "Choose room"}
 
 const C_DIM := W.C_DIM
 const C_ACCENT := W.C_ACCENT
@@ -62,6 +62,7 @@ var _pad_hint_panel: PanelContainer
 var _pad_hints: Label
 var _focus_by_page := {}
 var _shown_page := ""
+var _shown_lang := ""
 
 
 func _ready() -> void:
@@ -80,6 +81,13 @@ func _ready() -> void:
 	if get_tree().has_meta("menu_message"):
 		_status.text = get_tree().get_meta("menu_message")
 		get_tree().remove_meta("menu_message")
+
+
+## Rebuild after the page's own language list finishes handling the click that changed the language.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _shown_lang != "" and _shown_lang != Lang.current:
+		_status.text = ""
+		_show.call_deferred()
 
 
 func _arg_port(args: PackedStringArray) -> int:
@@ -223,7 +231,7 @@ func _rules() -> Dictionary:
 			"cpm": bool(_v.cpm)}
 	if _wants_split():
 		r["split"] = true
-		r["guest_name"] = str(_v.name2).strip_edges() if not str(_v.name2).strip_edges().is_empty() else "玩家 2"
+		r["guest_name"] = str(_v.name2).strip_edges() if not str(_v.name2).strip_edges().is_empty() else Lang.t("Player 2")
 		r["guest_character"] = _v.character2
 		r["pads"] = _split_pads
 	return r
@@ -245,7 +253,7 @@ func _quick_match() -> void:
 func _local_match() -> void:
 	var rules := _rules()
 	rules["bots"] = int(_v.split_bots if _mode == "split" else _v.bot_count)
-	rules["name"] = ("%s 的雙人對戰" if _mode == "split" else "%s 的 Bot 對戰") % str(_v.name).strip_edges()
+	rules["name"] = (Lang.t("%s's split-screen match") if _mode == "split" else Lang.t("%s's bot match")) % str(_v.name).strip_edges()
 	Log.info("menu", "Local match requested: mode=%s bots=%d skill=%d map=%s" % [_mode, rules.bots, rules.botskill, _v.map])
 	_launcher().local_match(_port(), _v.name, rules)
 
@@ -314,7 +322,7 @@ func _build_frame() -> void:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 16)
 	outer.add_child(foot)
-	_back_btn = _button("返回", back, Vector2(160, 46))
+	_back_btn = _button(Lang.t("Back"), back, Vector2(160, 46))
 	foot.add_child(_back_btn)
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", C_WARNING)
@@ -323,7 +331,7 @@ func _build_frame() -> void:
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(_status)
-	_next_btn = _primary_button("下一步", next, Vector2(200, 46))
+	_next_btn = _primary_button(Lang.t("Next"), next, Vector2(200, 46))
 	foot.add_child(_next_btn)
 	_pad_hint_panel = PanelContainer.new()
 	_pad_hint_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -358,17 +366,19 @@ func _show() -> void:
 	_next_btn.disabled = false
 	_next_btn.focus_neighbor_top = NodePath()
 	_next_btn.focus_neighbor_left = NodePath()
-	_next_btn.text = "回到房間清單" if _mode == "join" else "下一步"
+	_next_btn.text = Lang.t("Back to room list") if _mode == "join" else Lang.t("Next")
 	_header.visible = p != ""
+	_shown_lang = Lang.current
+	_back_btn.text = Lang.t("Back")
 	_background.show_page(p == "", _v.character)
 	_header.text = ""
 	_status.add_theme_color_override("font_color", C_WARNING)
 	if p == "settings":
-		_header.text = "設定"
+		_header.text = Lang.t("Settings")
 	elif p != "":
 		var flow: Array = FLOWS[_mode]
-		var mode_name: String = MODES.filter(func(m): return m.id == _mode)[0].name
-		_header.text = "%s　›　%s" % [mode_name, STEP_NAMES[p]] + \
+		var mode_name := Lang.t(MODES.filter(func(m): return m.id == _mode)[0].name)
+		_header.text = "%s　›　%s" % [mode_name, Lang.t(STEP_NAMES[p])] + \
 				("　(%d/%d)" % [_step + 1, flow.size()] if flow.size() > 1 and _mode != "join" else "")
 	match p:
 		"": _page_main()
@@ -401,30 +411,30 @@ func _page_main() -> void:
 	title.text = "aho qk"
 	title.add_theme_font_size_override("font_size", 76)
 	column.add_child(title)
-	column.add_child(_section("區網個人死鬥"))
+	column.add_child(_section(Lang.t("LAN deathmatch")))
 	column.add_child(_spacer(12))
-	var play := _primary_button("快速開打 ▶", _quick_match, Vector2(0, 66))
+	var play := _primary_button(Lang.t("Quick play ▶"), _quick_match, Vector2(0, 66))
 	play.name = "QuickPlay"
-	play.tooltip_text = "用目前的設定和 Bot 對戰，區網上的朋友也能加入"
+	play.tooltip_text = Lang.t("Play against bots with the current options; friends on the LAN can join too")
 	column.add_child(play)
 	var rules := _rules()
-	var summary := _dim("%s · %d 名 Bot · 難度 %d · %s" % [MapList.name_of(_v.map), _v.bot_count, rules.botskill,
+	var summary := _dim(Lang.t("%s · Bots: %d · Skill %d · %s") % [MapList.name_of(_v.map), _v.bot_count, rules.botskill,
 			MatchFlow.format_rules(rules.fraglimit, rules.timelimit, rules.cpm)])
 	summary.name = "QuickSummary"
 	column.add_child(summary)
 	column.add_child(_spacer(8))
 	for m in MODES:
-		var b := _button(m.name, choose_mode.bind(m.id), Vector2(0, 54))
+		var b := _button(Lang.t(m.name), choose_mode.bind(m.id), Vector2(0, 54))
 		b.name = "Mode_" + m.id
-		b.tooltip_text = m.desc
+		b.tooltip_text = Lang.t(m.desc)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 22)
 		_style_button(b, false)
 		column.add_child(b)
 	column.add_child(_spacer(8))
-	var settings := _button("設定", choose_mode.bind("settings"), Vector2(0, 48))
+	var settings := _button(Lang.t("Settings"), choose_mode.bind("settings"), Vector2(0, 48))
 	settings.name = "Mode_settings"
-	var quit := _button("離開", get_tree().quit, Vector2(0, 48))
+	var quit := _button(Lang.t("Quit"), get_tree().quit, Vector2(0, 48))
 	quit.name = "Quit"
 	for button in [settings, quit]:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -468,8 +478,8 @@ func _page_settings() -> void:
 	var details := VBoxContainer.new()
 	details.add_theme_constant_override("separation", 12)
 	panel.add_child(details)
-	details.add_child(_section("調整方式"))
-	details.add_child(_dim("上下選擇設定，左右調整滑桿。按 A 開啟清單、切換開關或輸入文字。"))
+	details.add_child(_section(Lang.t("How to adjust")))
+	details.add_child(_dim(Lang.t("Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text.")))
 	var tip := _dim("")
 	details.add_child(tip)
 	for control: Control in box.find_children("*", "Control", true, false):
@@ -485,7 +495,7 @@ func _page_practice() -> void:
 	list.add_theme_constant_override("separation", 12)
 	_page.add_child(list)
 	for p in MapList.PRACTICE:
-		var button := _big_button(p.name, p.desc, _practice.bind(p.scene))
+		var button := _big_button(Lang.t(p.name), Lang.t(p.desc), _practice.bind(p.scene))
 		button.name = "Card_" + p.id
 		list.add_child(button)
 
@@ -526,18 +536,18 @@ func _page_map() -> void:
 	preview.add_child(players)
 	var show_map := func(m: Dictionary) -> void:
 		shot.texture = load(THUMB % m.id) if ResourceLoader.exists(THUMB % m.id) else null
-		title.text = m.name
-		description.text = m.desc
-		players.text = "建議玩家數  " + str(m.get("players", ""))
+		title.text = Lang.t(m.name)
+		description.text = Lang.t(m.desc)
+		players.text = Lang.t("Suggested players: %s") % m.get("players", "")
 		panel.set_meta("map_id", m.id)
 
 	var buttons: Array[Button] = []
 	for m in MapList.LIST:
-		var button := _button(m.name, _pick.bind("map", m.id), Vector2(0, 54))
+		var button := _button(Lang.t(m.name), _pick.bind("map", m.id), Vector2(0, 54))
 		button.name = "Card_" + m.id
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 22)
-		button.set_meta("map_name", m.name)
+		button.set_meta("map_name", Lang.t(m.name))
 		_mark_map(button, m.id == _v.map)
 		button.pressed.connect(show_map.bind(m))
 		button.focus_entered.connect(func() -> void:
@@ -572,18 +582,18 @@ func _page_character() -> void:
 	_name_field(left)
 	left.add_child(_spacer(8))
 	for c in CharacterModel.LIST:
-		var b := _big_button(c.name, c.desc, _pick.bind("character", c.id), c.id == _v.character)
+		var b := _big_button(Lang.t(c.name), Lang.t(c.desc), _pick.bind("character", c.id), c.id == _v.character)
 		b.name = "Char_" + c.id
-		b.custom_minimum_size = Vector2(440, 76)
+		b.custom_minimum_size.x = 440
 		left.add_child(b)
-	left.add_child(_dim("遊戲裡的顏色由房間分配 (每個玩家不同)"))
+	left.add_child(_dim(Lang.t("The room assigns each player a different color in the match")))
 	row.add_child(CharacterPreview.new(_v.character))
 
 
 ## Confirmation: editable rules on the left, selected map and players on the right.
 ## Fields update _v immediately and persist on launch.
 func _page_confirm() -> void:
-	_next_btn.text = "開房 ▶" if _mode == "host" else "開始 ▶"
+	_next_btn.text = Lang.t("Open room ▶") if _mode == "host" else Lang.t("Start ▶")
 	var center := CenterContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page.add_child(center)
@@ -595,9 +605,9 @@ func _page_confirm() -> void:
 	left.add_theme_constant_override("separation", 10)
 	row.add_child(left)
 	left.add_child(_thumb(_v.map, Vector2(420, 236)))
-	left.add_child(_kv("關卡", MapList.name_of(_v.map)))
-	left.add_child(_kv("1P 角色" if _wants_split() else "角色", CharacterModel.name_of(_v.character)))
-	left.add_child(_kv("1P 名字" if _wants_split() else "名字", _v.name))
+	left.add_child(_kv(Lang.t("Map"), MapList.name_of(_v.map)))
+	left.add_child(_kv(Lang.t("1P character") if _wants_split() else Lang.t("Character"), CharacterModel.name_of(_v.character)))
+	left.add_child(_kv(Lang.t("1P name") if _wants_split() else Lang.t("Name"), _v.name))
 	# Match rules.
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 12)
@@ -608,38 +618,40 @@ func _page_confirm() -> void:
 		_split_toggle(right)
 	if _wants_split():
 		_second_player_rows(right)
-	right.add_child(_section("比賽規則"))
-	_edit_row(right, "殺數上限", "fraglimit")
-	_edit_row(right, "時間（分鐘）", "timelimit")
-	right.add_child(_dim("兩個都填 0 = 自由模式（沒有熱身和比賽流程）"))
+	right.add_child(_section(Lang.t("Match rules")))
+	_edit_row(right, Lang.t("Frag limit"), "fraglimit")
+	_edit_row(right, Lang.t("Time limit (min)"), "timelimit")
+	right.add_child(_dim(Lang.t("Set both to 0 for free play (no warmup or match phases)")))
 	_movement_row(right)
-	right.add_child(_section("電腦玩家"))
+	right.add_child(_section(Lang.t("Computer players")))
 	if _mode == "bot":
-		_spin_row(right, "Bot 數量", "bot_count", 1, 7)
+		_spin_row(right, Lang.t("Number of bots"), "bot_count", 1, 7)
 	elif _mode == "split":
-		_spin_row(right, "Bot 數量", "split_bots", 0, 6)     # Two of the eight slots are the local players.
+		_spin_row(right, Lang.t("Number of bots"), "split_bots", 0, 6)     # Two of the eight slots are the local players.
 	else:
-		_spin_row(right, "Bot 數量", "host_bots", 0, 6 if _wants_split() else 7)
-		right.add_child(_dim("真人加入時 bot 會讓位"))
-	_spin_row(right, "難度 (1~5)", "bot_skill", 1, 5)
+		_spin_row(right, Lang.t("Number of bots"), "host_bots", 0, 6 if _wants_split() else 7)
+		right.add_child(_dim(Lang.t("Bots leave when people join")))
+	_spin_row(right, Lang.t("Skill (1-5)"), "bot_skill", 1, 5)
 	if _mode == "host":
-		right.add_child(_section("連線"))
+		right.add_child(_section(Lang.t("Connection")))
 		_edit_row(right, "Port", "port")
-		right.add_child(_dim("房間會出現在區網上別人的「加入房間」清單"))
+		right.add_child(_dim(Lang.t("Others on the LAN see this room under \"Join a room\"")))
+	W.align_labels(left)
+	W.align_labels(right)
 
 
 ## Movement mode for everyone in the room; F1 only switches it in practice.
 func _movement_row(box: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	var l := Label.new()
-	l.text = "移動模式"
+	l.text = Lang.t("Movement mode")
 	l.custom_minimum_size = Vector2(160, 0)
 	row.add_child(l)
 	var opt := OptionButton.new()
 	opt.name = "MoveMode"
 	opt.custom_minimum_size = Vector2(200, 0)
-	opt.add_item("VQ3（原版）")
-	opt.add_item("CPM（空中可轉向）")
+	opt.add_item(Lang.t("VQ3 (original)"))
+	opt.add_item(Lang.t("CPM (air control)"))
 	opt.selected = 1 if bool(_v.cpm) else 0
 	opt.item_selected.connect(func(i: int) -> void: _v.cpm = i == 1)
 	row.add_child(opt)
@@ -654,7 +666,7 @@ func _wants_split() -> bool:
 func _split_toggle(box: VBoxContainer) -> void:
 	var toggle := CheckButton.new()
 	toggle.name = "LanSplit"
-	toggle.text = "這台兩人"
+	toggle.text = Lang.t("Two players here")
 	toggle.button_pressed = bool(_v.get("lan_split", false))
 	toggle.toggled.connect(func(enabled: bool) -> void:
 		_v.lan_split = enabled
@@ -665,11 +677,11 @@ func _split_toggle(box: VBoxContainer) -> void:
 
 ## Split-screen 2P name and character.
 func _second_player_rows(box: VBoxContainer) -> void:
-	box.add_child(_section("玩家 2"))
-	_edit_row(box, "2P 名字", "name2")
+	box.add_child(_section(Lang.t("Player 2")))
+	_edit_row(box, Lang.t("2P name"), "name2")
 	var row := HBoxContainer.new()
 	var l := Label.new()
-	l.text = "2P 角色"
+	l.text = Lang.t("2P character")
 	l.custom_minimum_size = Vector2(160, 0)
 	row.add_child(l)
 	var opt := OptionButton.new()
@@ -677,7 +689,7 @@ func _second_player_rows(box: VBoxContainer) -> void:
 	opt.custom_minimum_size = Vector2(200, 0)
 	var pick := 0
 	for i in CharacterModel.LIST.size():
-		opt.add_item(CharacterModel.LIST[i].name)
+		opt.add_item(Lang.t(CharacterModel.LIST[i].name))
 		if CharacterModel.LIST[i].id == _v.character2:
 			pick = i
 		elif _v.character2 == "" and CharacterModel.LIST[i].id != _v.character and pick == 0:
@@ -699,9 +711,9 @@ func _on_pad_changed(_device: int, connected: bool) -> void:
 
 func _update_pad_hints() -> void:
 	_pad_hint_panel.visible = not Input.get_connected_joypads().is_empty()
-	var labels := ["方向鍵 選擇", "A 確定"]
+	var labels := [Lang.t("D-pad: Select"), Lang.t("A: OK")]
 	if _back_btn.visible:
-		labels.append("B 返回")
+		labels.append(Lang.t("B: Back"))
 	if _next_btn.visible:
 		labels.append("Start " + _next_btn.text)
 	_pad_hints.text = "     ".join(labels)
@@ -714,11 +726,11 @@ func _refresh_split(pads: Array[int]) -> void:
 	_next_btn.disabled = page() == "confirm" and not ready_to_play
 	_status.add_theme_color_override("font_color", C_ACCENT if ready_to_play else C_WARNING)
 	if not ready_to_play:
-		_status.text = "請接上至少一支手把才能開始。1P 可用鍵盤滑鼠，2P 用手把。"
+		_status.text = Lang.t("Connect at least one controller to start. 1P can use keyboard and mouse, 2P uses the controller.")
 	elif pads[0] == PadInput.NONE:
-		_status.text = "1P　鍵盤滑鼠　　　2P　%s" % PadInput.pad_name(pads[1]).left(24)
+		_status.text = Lang.t("1P: keyboard and mouse      2P: %s") % PadInput.pad_name(pads[1]).left(24)
 	else:
-		_status.text = "1P　第一支手把（%s）　　　2P　第二支手把（%s）" % [
+		_status.text = Lang.t("1P: first controller (%s)      2P: second controller (%s)") % [
 				PadInput.pad_name(pads[0]).left(24), PadInput.pad_name(pads[1]).left(24)]
 
 
@@ -735,6 +747,7 @@ func _page_rooms() -> void:
 	rooms.join_requested.connect(_join)
 	rooms.identity_requested.connect(next)
 	rooms.problem.connect(func(message: String) -> void: _status.text = message)
+	W.align_labels(_page)
 	_page.add_child(rooms)
 
 
@@ -753,7 +766,7 @@ func _pick(key: String, id: String) -> void:
 
 ## Keep the confirmed map legible even while another row is focused for preview.
 func _mark_map(button: Button, selected: bool) -> void:
-	button.text = str(button.get_meta("map_name")) + ("   已選" if selected else "")
+	button.text = str(button.get_meta("map_name")) + ("   " + Lang.t("Selected") if selected else "")
 	_style_button(button, selected)
 
 
@@ -778,6 +791,9 @@ func _big_button(title: String, desc: String, cb: Callable, selected := false) -
 	box.add_child(_title(title, selected))
 	box.add_child(_dim(desc))
 	_ignore_mouse(box)
+	# A Button ignores its children's size: grow with descriptions that wrap in some languages.
+	var grow := func() -> void: b.custom_minimum_size.y = maxf(76.0, box.get_combined_minimum_size().y + 16.0)
+	box.minimum_size_changed.connect(grow)
 	return b
 
 
@@ -811,7 +827,7 @@ func _panel_style(bg: Color, border: Color) -> StyleBoxFlat:
 func _name_field(box: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	var l := Label.new()
-	l.text = "名字"
+	l.text = Lang.t("Name")
 	l.custom_minimum_size = Vector2(100, 0)
 	row.add_child(l)
 	var e := LineEdit.new()
@@ -865,6 +881,7 @@ func _spin_row(box: VBoxContainer, label: String, key: String, lo: int, hi: int)
 func _kv(k: String, v: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var a := _dim(k)
+	a.autowrap_mode = TextServer.AUTOWRAP_OFF        # Its width sets the column; see W.align_labels.
 	a.custom_minimum_size = Vector2(80, 0)
 	row.add_child(a)
 	var b := Label.new()

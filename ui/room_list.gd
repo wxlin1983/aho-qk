@@ -4,6 +4,7 @@ extends VBoxContainer
 ## and the saved values; this page only reports what the player asked for through its signals.
 
 const W := preload("res://ui/menu_widgets.gd")
+const MatchFlow := preload("res://net/match_flow.gd")
 
 signal join_requested(ip: String, port: int)
 signal identity_requested                # "Change name and character".
@@ -25,13 +26,13 @@ func setup(values: Dictionary, discovery: LanDiscovery) -> void:
 	add_theme_constant_override("separation", 14)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
-	head.add_child(W.section("區網上的房間"))
+	head.add_child(W.section(Lang.t("Rooms on the LAN")))
 	_hint = W.dim("")
 	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_hint)
 	head.add_child(W.section("%s　·　%s" % [values.name, CharacterModel.name_of(values.character)]))
-	var change := W.button("更改名字與角色", func() -> void: identity_requested.emit(), Vector2(166, 42))
+	var change := W.button(Lang.t("Change name and character"), func() -> void: identity_requested.emit(), Vector2(166, 42))
 	change.name = "ChangeCharacter"
 	head.add_child(change)
 	add_child(head)
@@ -51,7 +52,7 @@ func setup(values: Dictionary, discovery: LanDiscovery) -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
-	add_child(W.section("手動加入"))
+	add_child(W.section(Lang.t("Join by address")))
 	add_child(_address_row())
 	_discovery.servers_changed.connect(refresh)
 	refresh()
@@ -65,7 +66,7 @@ func _address_row() -> HBoxContainer:
 	var ip := LineEdit.new()
 	ip.name = "Ip"
 	ip.text = _values.ip
-	ip.placeholder_text = "伺服器 IP"
+	ip.placeholder_text = Lang.t("Server IP")
 	ip.text_changed.connect(func(value: String) -> void: _values.ip = value)
 	ip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	addr.add_child(ip)
@@ -80,16 +81,16 @@ func _address_row() -> HBoxContainer:
 		var address := ip.text.strip_edges()
 		var number := port.text.strip_edges()
 		if address.is_empty():
-			problem.emit("請輸入伺服器 IP")
+			problem.emit(Lang.t("Enter the server IP"))
 			ip.grab_focus()
 		elif not number.is_valid_int() or int(number) < 1 or int(number) > 65535:
-			problem.emit("Port 請填 1 到 65535 的整數")
+			problem.emit(Lang.t("The port must be a whole number from 1 to 65535"))
 			port.grab_focus()
 		else:
 			join_requested.emit(address, int(number))
 	ip.text_submitted.connect(submit)
 	port.text_submitted.connect(submit)
-	addr.add_child(W.primary_button("加入", submit, Vector2(120, 44)))
+	addr.add_child(W.primary_button(Lang.t("Join"), submit, Vector2(120, 44)))
 	return addr
 
 
@@ -106,9 +107,9 @@ func refresh() -> void:
 		list.add_child(W.dim(_discovery.error))
 		return
 	var rooms := _discovery.sorted()
-	_hint.text = "搜尋中…" if rooms.is_empty() else "找到 %d 個" % rooms.size()
+	_hint.text = Lang.t("Searching…") if rooms.is_empty() else Lang.t("Found: %d") % rooms.size()
 	if rooms.is_empty():
-		list.add_child(W.dim("還沒找到。房間開好後 1 秒內會出現。"))
+		list.add_child(W.dim(Lang.t("None found yet. A new room shows up within 1 second.")))
 		return
 	for e in rooms:
 		var b := Button.new()
@@ -116,10 +117,11 @@ func refresh() -> void:
 		var bots: int = e.get("bots", 0)
 		var address := "%s:%d" % [e.ip, e.port]
 		b.set_meta("address", address)
-		b.text = "%s　　%s　　%d/%d 人%s · %s · %s　　%s" % [e.name, e.get("map", ""), e.players, e.max,
-				" + %d Bot" % bots if bots > 0 else "", e.rules, e.phase, address]
+		b.text = "%s　　%s　　%s%s · %s · %s　　%s" % [e.name, MapList.name_of(e.map), Lang.t("%d/%d players") % [e.players, e.max],
+				" + %d Bot" % bots if bots > 0 else "", MatchFlow.format_rules(e.fraglimit, e.timelimit, e.cpm),
+				MatchFlow.phase_text(e.phase), address]
 		if full:
-			b.text = "已滿　" + b.text
+			b.text = Lang.t("Full") + "　" + b.text
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.custom_minimum_size = Vector2(0, 44)

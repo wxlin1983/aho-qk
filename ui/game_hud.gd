@@ -127,9 +127,9 @@ func _draw() -> void:
 		_draw_help(size_px)
 	elif _hint_time > 0.0:
 		var hk := Settings.binding_of("toggle_help")
-		var hint := "[%s] 按鍵說明　[Esc] 設定" % (Settings.label_of(hk[0]) if not hk.is_empty() else "—")
+		var hint := Lang.t("[%s] Controls help   [Esc] Settings") % (Settings.label_of(hk[0]) if not hk.is_empty() else "—")
 		if not player.keyboard:
-			hint = "[Start] 選單"
+			hint = Lang.t("[Start] Menu")
 		_text(hint, Vector2(24, size_px.y - 24.0 - 150.0 - 110.0), Color(1, 1, 1, clampf(_hint_time, 0.0, 1.0) * 0.8), 16)
 
 
@@ -303,7 +303,7 @@ func _draw_powerups(size_px: Vector2) -> void:
 			for i in range(0, shape.size(), 2):
 				pts.append(c + Vector2(shape[i], -shape[i + 1]) * 44.0)
 			draw_colored_polygon(pts, col)
-		var text: String = ItemDefs.find(a[1]).name
+		var text := ItemDefs.display_name(ItemDefs.find(a[1]))
 		_text(text, Vector2(size_px.x - 28.0 - _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, y + 20.0), col, 16)
 		y -= 76.0
 
@@ -329,7 +329,7 @@ func _help_lines(width: float) -> Array[String]:
 	var groups := []
 	if player.pad and (player.pad.connected() or not player.keyboard):
 		var pl: Array = player.PadInput.help().map(func(h): return "%s %s" % [h[0], h[1]])
-		pl[0] = "手把：" + pl[0]
+		pl[0] = Lang.t("Controller: ") + pl[0]
 		groups.append(pl)
 	if player.keyboard:
 		groups.append_array(_key_help(k))
@@ -346,23 +346,28 @@ func _help_lines(width: float) -> Array[String]:
 		lines.append(line)
 	lines.append_array([
 		"",
-		"目前：%s · 自動連跳 %s · 自傷 %s · 最高速 %d ups" % [
-			"CPM" if player.cpm else "VQ3", "開" if player.auto_bhop else "關",
-			"開" if player.self_damage or player.online_game() else "關", roundi(player._top_speed)],
+		Lang.t("Now: %s · Auto-hop %s · Self-damage %s · Top speed %d ups") % [
+			"CPM" if player.cpm else "VQ3", Lang.t("on") if player.auto_bhop else Lang.t("off"),
+			Lang.t("on") if player.self_damage or player.online_game() else Lang.t("off"), roundi(player._top_speed)],
 	])
 	return lines
 
 
+static func _pair(a: String, b: String) -> String:
+	return a + "  " + b
+
+
 func _key_help(k: Callable) -> Array:
 	return [
-		["移動  %s %s %s %s" % [k.call("move_forward"), k.call("move_left"), k.call("move_back"), k.call("move_right")],
-				"跳  %s" % k.call("jump"), "蹲  %s" % k.call("crouch"), "開火  %s" % k.call("fire")],
-		["武器  %s–%s" % [k.call("weapon_1"), k.call("weapon_8")], "上一把  %s" % k.call("weapon_last"),
-				"計分板  %s（多人）" % k.call("scoreboard"), "選單  Esc / %s" % k.call("leave_game")],
-		["%s  VQ3 / CPM" % k.call("toggle_cpm"), "%s  自動連跳" % k.call("toggle_autohop"),
-				"%s  訓練器顯示" % k.call("toggle_strafe_hud")],
-		["%s  自傷（單機）" % k.call("toggle_self_damage"), "%s  回出生點（單機）" % k.call("reset"),
-				"%s  關閉說明" % k.call("toggle_help")],
+		["%s  %s %s %s %s" % [Lang.t("Move"), k.call("move_forward"), k.call("move_left"), k.call("move_back"), k.call("move_right")],
+				_pair(Lang.t("Jump"), k.call("jump")), _pair(Lang.t("Crouch"), k.call("crouch")),
+				_pair(Lang.t("Fire"), k.call("fire"))],
+		["%s  %s–%s" % [Lang.t("Weapons"), k.call("weapon_1"), k.call("weapon_8")], _pair(Lang.t("Last weapon"), k.call("weapon_last")),
+				Lang.t("Scoreboard  %s (online)") % k.call("scoreboard"), _pair(Lang.t("Menu"), "Esc / " + k.call("leave_game"))],
+		["%s  VQ3 / CPM" % k.call("toggle_cpm"), _pair(k.call("toggle_autohop"), Lang.t("Auto-hop")),
+				_pair(k.call("toggle_strafe_hud"), Lang.t("Trainer display"))],
+		[_pair(k.call("toggle_self_damage"), Lang.t("Self-damage (practice)")), _pair(k.call("reset"), Lang.t("Respawn (practice)")),
+				_pair(k.call("toggle_help"), Lang.t("Close help"))],
 	]
 
 

@@ -1,0 +1,1401 @@
+# Japanese interface text. msgid is the English text in the code; see "介面語言" in docs/ARCHITECTURE.md.
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: menu.gd
+msgid "Play vs bots"
+msgstr "Bot と対戦"
+
+#: menu.gd
+msgid "Choose the map, character, match rules and bot skill"
+msgstr "マップ、キャラ、ルール、Bot の強さを選ぶ"
+
+#: menu.gd
+msgid "Split screen"
+msgstr "2人分割画面"
+
+#: menu.gd
+msgid "Two players on this computer; needs at least one controller"
+msgstr "このPCで一緒に遊ぶ。コントローラーが1台以上必要"
+
+#: menu.gd
+msgid "Host a room"
+msgstr "ルームを作る"
+
+#: menu.gd
+msgid "Open a LAN room for friends; bots can fill the empty slots"
+msgstr "LANルームを開く。空きはBotで補充できる"
+
+#: menu.gd
+msgid "Join a room"
+msgstr "ルームに参加"
+
+#: menu.gd
+msgid "Search for LAN rooms or enter an IP"
+msgstr "LANのルームを探すか、IPを入力する"
+
+#: menu.gd
+msgid "Practice"
+msgstr "練習"
+
+#: menu.gd
+msgid "Practice movement in the training level or weapons at the range"
+msgstr "訓練場で移動を、射撃場で武器を練習する"
+
+#: menu.gd
+msgid "Choose practice"
+msgstr "練習を選択"
+
+#: menu.gd
+msgid "Choose map"
+msgstr "マップを選択"
+
+#: menu.gd
+msgid "Choose character"
+msgstr "キャラを選択"
+
+#: menu.gd
+msgid "Confirm"
+msgstr "確認"
+
+#: menu.gd
+msgid "Choose room"
+msgstr "ルームを選択"
+
+#: menu.gd
+msgid "Player 2"
+msgstr "プレイヤー2"
+
+#: menu.gd
+msgid "%s's split-screen match"
+msgstr "%s の2人対戦"
+
+#: menu.gd
+msgid "%s's bot match"
+msgstr "%s の Bot 戦"
+
+#: menu.gd
+msgid "Back"
+msgstr "戻る"
+
+#: menu.gd
+msgid "Next"
+msgstr "次へ"
+
+#: menu.gd
+msgid "Back to room list"
+msgstr "ルーム一覧に戻る"
+
+#: menu.gd
+msgid "Settings"
+msgstr "設定"
+
+#: menu.gd
+msgid "LAN deathmatch"
+msgstr "LAN デスマッチ"
+
+#: menu.gd
+msgid "Quick play ▶"
+msgstr "すぐに対戦 ▶"
+
+#: menu.gd
+msgid "Play against bots with the current options; friends on the LAN can join too"
+msgstr "今の設定でBotと対戦する。LANの友達も参加できる"
+
+#: menu.gd
+msgid "%s · Bots: %d · Skill %d · %s"
+msgstr "%s · Bot %d体 · 強さ %d · %s"
+
+#: menu.gd
+msgid "Quit"
+msgstr "終了"
+
+#: menu.gd
+msgid "How to adjust"
+msgstr "操作方法"
+
+#: menu.gd
+msgid "Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text."
+msgstr "上下で項目を選び、左右でスライダーを動かす。A でリストを開く、切り替える、文字を入力する。"
+
+#: menu.gd
+msgid "Suggested players: %s"
+msgstr "推奨人数  %s人"
+
+#: menu.gd
+msgid "The room assigns each player a different color in the match"
+msgstr "試合中の色はルームが割り当てる（全員違う色）"
+
+#: menu.gd
+msgid "Open room ▶"
+msgstr "ルームを開く ▶"
+
+#: menu.gd
+msgid "Start ▶"
+msgstr "開始 ▶"
+
+#: menu.gd
+msgid "Map"
+msgstr "マップ"
+
+#: menu.gd
+msgid "Character"
+msgstr "キャラ"
+
+#: menu.gd
+msgid "1P character"
+msgstr "1P キャラ"
+
+#: menu.gd
+msgid "2P character"
+msgstr "2P キャラ"
+
+#: menu.gd
+msgid "Name"
+msgstr "名前"
+
+#: menu.gd
+msgid "1P name"
+msgstr "1P 名前"
+
+#: menu.gd
+msgid "2P name"
+msgstr "2P 名前"
+
+#: menu.gd
+msgid "Match rules"
+msgstr "試合ルール"
+
+#: menu.gd
+msgid "Frag limit"
+msgstr "キル上限"
+
+#: menu.gd
+msgid "Time limit (min)"
+msgstr "制限時間（分）"
+
+#: menu.gd
+msgid "Set both to 0 for free play (no warmup or match phases)"
+msgstr "両方0でフリープレイ（ウォームアップと試合進行なし）"
+
+#: menu.gd
+msgid "Computer players"
+msgstr "コンピューター"
+
+#: menu.gd
+msgid "Number of bots"
+msgstr "Bot の数"
+
+#: menu.gd
+msgid "Bots leave when people join"
+msgstr "人が参加するとBotが席を空ける"
+
+#: menu.gd
+msgid "Skill (1-5)"
+msgstr "強さ (1~5)"
+
+#: menu.gd
+msgid "Connection"
+msgstr "接続"
+
+#: menu.gd
+msgid "Others on the LAN see this room under \"Join a room\""
+msgstr "LANの「ルームに参加」一覧にこのルームが表示される"
+
+#: menu.gd
+msgid "Movement mode"
+msgstr "移動モード"
+
+#: menu.gd
+msgid "VQ3 (original)"
+msgstr "VQ3（オリジナル）"
+
+#: menu.gd
+msgid "CPM (air control)"
+msgstr "CPM（空中制御あり）"
+
+#: menu.gd
+msgid "Two players here"
+msgstr "このPCで2人"
+
+#: menu.gd
+msgid "D-pad: Select"
+msgstr "十字キー 選択"
+
+#: menu.gd
+msgid "A: OK"
+msgstr "A 決定"
+
+#: menu.gd
+msgid "B: Back"
+msgstr "B 戻る"
+
+#: menu.gd
+msgid "Connect at least one controller to start. 1P can use keyboard and mouse, 2P uses the controller."
+msgstr "開始するにはコントローラーを1台以上接続してください。1Pはキーボードとマウス、2Pはコントローラーを使います。"
+
+#: menu.gd
+msgid "1P: keyboard and mouse      2P: %s"
+msgstr "1P　キーボードとマウス　　　2P　%s"
+
+#: menu.gd
+msgid "1P: first controller (%s)      2P: second controller (%s)"
+msgstr "1P　1台目（%s）　　　2P　2台目（%s）"
+
+#: menu.gd
+msgid "Selected"
+msgstr "選択中"
+
+#: ui/room_list.gd
+msgid "Rooms on the LAN"
+msgstr "LAN のルーム"
+
+#: ui/room_list.gd
+msgid "Change name and character"
+msgstr "名前とキャラを変更"
+
+#: ui/room_list.gd
+msgid "Join by address"
+msgstr "アドレスで参加"
+
+#: ui/room_list.gd
+msgid "Server IP"
+msgstr "サーバーの IP"
+
+#: ui/room_list.gd
+msgid "Enter the server IP"
+msgstr "サーバーの IP を入力してください"
+
+#: ui/room_list.gd
+msgid "The port must be a whole number from 1 to 65535"
+msgstr "ポートは1から65535の整数で入力してください"
+
+#: ui/room_list.gd
+msgid "Join"
+msgstr "参加"
+
+#: ui/room_list.gd
+msgid "Searching…"
+msgstr "検索中…"
+
+#: ui/room_list.gd
+msgid "Found: %d"
+msgstr "%d件"
+
+#: ui/room_list.gd
+msgid "None found yet. A new room shows up within 1 second."
+msgstr "まだ見つかりません。ルームは開いてから1秒以内に表示されます。"
+
+#: ui/room_list.gd
+msgid "%d/%d players"
+msgstr "%d/%d人"
+
+#: ui/room_list.gd
+msgid "Full"
+msgstr "満員"
+
+#: ui/match_launcher.gd
+msgid "Cannot open the room: port %d may be in use"
+msgstr "ルームを開けません：ポート %d は使用中の可能性があります"
+
+#: ui/match_launcher.gd
+msgid "Cannot open the room: all ports are in use"
+msgstr "ルームを開けません：ポートがすべて使用中です"
+
+#: ui/match_launcher.gd
+msgid "Cannot connect"
+msgstr "接続できません"
+
+#: ui/menu_values.gd
+msgid "Player%d"
+msgstr "プレイヤー%d"
+
+#: core/pad_input.gd
+msgid "Left stick"
+msgstr "左スティック"
+
+#: core/pad_input.gd
+msgid "Right stick"
+msgstr "右スティック"
+
+#: core/pad_input.gd
+msgid "Move"
+msgstr "移動"
+
+#: core/pad_input.gd
+msgid "Look"
+msgstr "視点"
+
+#: core/pad_input.gd
+msgid "Menu"
+msgstr "メニュー"
+
+#: core/pad_input.gd
+msgid "Controller %d"
+msgstr "コントローラー %d"
+
+#: settings.gd
+msgid "Forward"
+msgstr "前進"
+
+#: settings.gd
+msgid "Backward"
+msgstr "後退"
+
+#: settings.gd
+msgid "Strafe left"
+msgstr "左移動"
+
+#: settings.gd
+msgid "Strafe right"
+msgstr "右移動"
+
+#: settings.gd
+msgid "Jump"
+msgstr "ジャンプ"
+
+#: settings.gd
+msgid "Crouch"
+msgstr "しゃがむ"
+
+#: settings.gd
+msgid "Fire"
+msgstr "射撃"
+
+#: settings.gd
+msgid "Last weapon"
+msgstr "直前の武器"
+
+#: settings.gd
+msgid "Scoreboard"
+msgstr "スコアボード"
+
+#: settings.gd
+msgid "Controls help"
+msgstr "操作説明"
+
+#: settings.gd
+msgid "Respawn (practice)"
+msgstr "開始地点へ（練習）"
+
+#: settings.gd
+msgid "Auto-hop"
+msgstr "自動連続ジャンプ"
+
+#: settings.gd
+msgid "Trainer display"
+msgstr "トレーナー表示"
+
+#: settings.gd
+msgid "Self-damage (practice)"
+msgstr "自傷（練習）"
+
+#: settings.gd
+msgid "Main menu"
+msgstr "メニューへ戻る"
+
+#: settings.gd
+msgid "Next weapon"
+msgstr "次の武器"
+
+#: settings.gd
+msgid "Previous weapon"
+msgstr "前の武器"
+
+#: settings.gd
+msgid "Last used weapon"
+msgstr "直前に使った武器"
+
+#: settings.gd
+msgid "Scoreboard (hold)"
+msgstr "スコアボード（長押し）"
+
+#: settings.gd
+msgid "Match the screen"
+msgstr "画面に同期"
+
+#: settings.gd
+msgid "Unlimited"
+msgstr "無制限"
+
+#: settings.gd
+msgid "Press left stick"
+msgstr "左スティック押し込み"
+
+#: settings.gd
+msgid "Press right stick"
+msgstr "右スティック押し込み"
+
+#: settings.gd
+msgid "D-pad up"
+msgstr "十字キー上"
+
+#: settings.gd
+msgid "D-pad down"
+msgstr "十字キー下"
+
+#: settings.gd
+msgid "D-pad left"
+msgstr "十字キー左"
+
+#: settings.gd
+msgid "D-pad right"
+msgstr "十字キー右"
+
+#: settings.gd
+msgid "Share button"
+msgstr "シェアボタン"
+
+#: settings.gd
+msgid "Paddle 1"
+msgstr "背面パドル 1"
+
+#: settings.gd
+msgid "Paddle 2"
+msgstr "背面パドル 2"
+
+#: settings.gd
+msgid "Paddle 3"
+msgstr "背面パドル 3"
+
+#: settings.gd
+msgid "Paddle 4"
+msgstr "背面パドル 4"
+
+#: settings.gd
+msgid "Touchpad"
+msgstr "タッチパッド"
+
+#: settings.gd
+msgid "Button %s"
+msgstr "ボタン %s"
+
+#: settings.gd
+msgid "Left mouse button"
+msgstr "左クリック"
+
+#: settings.gd
+msgid "Right mouse button"
+msgstr "右クリック"
+
+#: settings.gd
+msgid "Middle mouse button"
+msgstr "中クリック"
+
+#: settings.gd
+msgid "Wheel up"
+msgstr "ホイール上"
+
+#: settings.gd
+msgid "Wheel down"
+msgstr "ホイール下"
+
+#: settings.gd
+msgid "Mouse button 4"
+msgstr "マウスサイドボタン 1"
+
+#: settings.gd
+msgid "Mouse button 5"
+msgstr "マウスサイドボタン 2"
+
+#: settings.gd
+msgid "Mouse button %s"
+msgstr "マウス %s"
+
+#: ui/settings_ui.gd
+msgid "Language"
+msgstr "言語 / Language"
+
+#: ui/settings_ui.gd
+msgid "System default"
+msgstr "システムに合わせる"
+
+#: ui/settings_ui.gd
+msgid "Sensitivity"
+msgstr "感度"
+
+#: ui/settings_ui.gd
+msgid "Same as cg_fov in Quake Live (horizontal angle at 4:3; wider screens see more at the sides)"
+msgstr "Quake Live の cg_fov と同じ（4:3での水平角度。横長の画面では左右が広く見える）"
+
+#: ui/settings_ui.gd
+msgid "Volume"
+msgstr "音量"
+
+#: ui/settings_ui.gd
+msgid "Invert mouse Y"
+msgstr "マウス上下反転"
+
+#: ui/settings_ui.gd
+msgid "Fullscreen"
+msgstr "フルスクリーン"
+
+#: ui/settings_ui.gd
+msgid "Frame rate"
+msgstr "フレームレート"
+
+#: ui/settings_ui.gd
+msgid "120 fps: one frame per 120 Hz physics step (recommended)"
+msgstr "120 fps：120Hzの物理1ステップごとに1フレーム（推奨）"
+
+#: ui/settings_ui.gd
+msgid "Controller speed"
+msgstr "視点速度（パッド）"
+
+#: ui/settings_ui.gd
+msgid "Degrees turned per second with the right stick fully tilted (it speeds up further when held, for turning around)"
+msgstr "右スティックを倒し切ったときの1秒あたりの回転角度（倒し続けるとさらに速くなり、振り向きやすい）"
+
+#: ui/settings_ui.gd
+msgid "Invert controller Y"
+msgstr "パッド上下反転"
+
+#: ui/settings_ui.gd
+msgid "Aim assist"
+msgstr "エイムアシスト"
+
+#: ui/settings_ui.gd
+msgid "Slows the controller while the crosshair is on an enemy (it never aims for you)"
+msgstr "照準が敵に重なると視点速度が下がる（自動では狙わない）"
+
+#: ui/settings_ui.gd
+msgid "Key bindings…"
+msgstr "キー設定…"
+
+#: ui/keybind_panel.gd
+msgid "Key bindings"
+msgstr "キー設定"
+
+#: ui/keybind_panel.gd
+msgid "Keyboard and mouse"
+msgstr "キーボードとマウス"
+
+#: ui/keybind_panel.gd
+msgid "Controller"
+msgstr "コントローラー"
+
+#: ui/keybind_panel.gd
+msgid "Restore all defaults"
+msgstr "すべて初期設定に戻す"
+
+#: ui/keybind_panel.gd
+msgid "Controller bindings restored to defaults"
+msgstr "コントローラーの設定を初期化しました"
+
+#: ui/keybind_panel.gd
+msgid "Key bindings restored to defaults"
+msgstr "キー設定を初期化しました"
+
+#: ui/keybind_panel.gd
+msgid "Done"
+msgstr "完了"
+
+#: ui/keybind_panel.gd
+msgid "A: Change   ·   X: Clear   ·   B: Close   ·   Start cancels while waiting for a button"
+msgstr "A 変更　·　X 消去　·　B 閉じる　·　入力待ち中は Start で取消"
+
+#: ui/keybind_panel.gd
+msgid "Click a slot, then press the new key or mouse button   ·   Esc: Cancel   ·   Backspace: Clear"
+msgstr "枠をクリックして新しいキーかマウスボタンを押す　·　Esc 取消　·　Backspace 消去"
+
+#: ui/keybind_panel.gd
+msgid "A key already in use swaps with the other action"
+msgstr "使用中のキーは元の操作と入れ替わる"
+
+#: ui/keybind_panel.gd
+msgid "Press a controller button…"
+msgstr "ボタンを押す…"
+
+#: ui/keybind_panel.gd
+msgid "Press a new key…"
+msgstr "キーを押す…"
+
+#: ui/keybind_panel.gd
+msgid "Cleared the selected binding of \"%s\""
+msgstr "「%s」の選択した設定を消去しました"
+
+#: ui/keybind_panel.gd
+msgid "The key of \"%s\" now belongs to \"%s\""
+msgstr "「%s」のキーを「%s」に割り当てました"
+
+#: ui/keybind_panel.gd
+msgid "The button of \"%s\" now belongs to \"%s\""
+msgstr "「%s」のボタンを「%s」に割り当てました"
+
+#: ui/keybind_panel.gd
+msgid "Cancelled"
+msgstr "取り消しました"
+
+#: ui/pad_text_entry.gd
+msgid "Enter text"
+msgstr "文字入力"
+
+#: ui/pad_text_entry.gd
+msgid "Space"
+msgstr "空白"
+
+#: ui/pad_text_entry.gd
+msgid "Delete"
+msgstr "削除"
+
+#: ui/pad_text_entry.gd
+msgid "Clear"
+msgstr "全消去"
+
+#: ui/pad_text_entry.gd
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ui/pause_menu.gd
+msgid "Paused"
+msgstr "一時停止"
+
+#: ui/pause_menu.gd
+msgid "Menu (the match continues)"
+msgstr "メニュー（試合は続行中）"
+
+#: ui/pause_menu.gd
+msgid "Quit to main menu"
+msgstr "メインメニューへ"
+
+#: ui/pause_menu.gd
+msgid "Resume"
+msgstr "ゲームに戻る"
+
+#: ui/pause_menu.gd
+msgid "D-pad: Select    A: OK    B: Resume"
+msgstr "十字キー 選択    A 決定    B 戻る"
+
+#: ui/scoreboard.gd
+msgid "Deathmatch"
+msgstr "デスマッチ"
+
+#: ui/scoreboard.gd
+msgid "Final scores"
+msgstr "最終結果"
+
+#: ui/scoreboard.gd
+msgid "Rank"
+msgstr "順位"
+
+#: ui/scoreboard.gd
+msgid "Player"
+msgstr "プレイヤー"
+
+#: ui/scoreboard.gd
+msgid "Kills"
+msgstr "キル"
+
+#: ui/scoreboard.gd
+msgid "Deaths"
+msgstr "デス"
+
+#: ui/scoreboard.gd
+msgid "Accuracy"
+msgstr "命中率"
+
+#: ui/scoreboard.gd
+msgid "You"
+msgstr "あなた"
+
+#: ui/scoreboard.gd
+msgid " (dead)"
+msgstr "（死亡）"
+
+#: ui/scoreboard.gd
+msgid "%d player"
+msgid_plural "%d players"
+msgstr[0] "%d人"
+
+#: ui/stats_panel.gd
+msgid "Kills %d · Hits %d/%d"
+msgstr "%d キル · 命中 %d/%d"
+
+#: ui/stats_panel.gd
+msgid "Items picked up: %d"
+msgstr "拾ったアイテム %d個"
+
+#: ui/net_hud.gd
+msgid "fell to their death"
+msgstr "が落下死した"
+
+#: ui/net_hud.gd
+msgid "fell into the lava"
+msgstr "が溶岩に落ちた"
+
+#: ui/net_hud.gd
+msgid "was in the wrong place"
+msgstr "が危険区域に落ちた"
+
+#: ui/net_hud.gd
+msgid "was blown up by their own %s"
+msgstr "が自分の%sで自爆した"
+
+#: ui/net_hud.gd
+msgid "took their own life"
+msgstr "が自滅した"
+
+#: ui/net_hud.gd
+msgid "You fragged %s"
+msgstr "%s を倒した"
+
+#: ui/net_hud.gd
+msgid "Rank %d · Kills %d"
+msgstr "%d位、%d キル"
+
+#: ui/net_hud.gd
+msgid "Tied %s"
+msgstr "同点 %s"
+
+#: ui/net_hud.gd
+msgid "2nd %s"
+msgstr "2位 %s"
+
+#: ui/net_hud.gd
+msgid "Leader %s"
+msgstr "首位 %s"
+
+#: ui/net_hud.gd
+msgid "Rank %d of %d"
+msgstr "%d位 / %d人"
+
+#: ui/net_hud.gd
+msgid "Respawn in %.1f s"
+msgstr "復活まで %.1f 秒"
+
+#: ui/net_hud.gd
+msgid "Press fire to respawn"
+msgstr "射撃ボタンで復活"
+
+#: ui/net_hud.gd
+msgid "Waiting for players %d / %d"
+msgstr "参加者待ち %d / %d"
+
+#: ui/net_hud.gd
+msgid "The match is about to start"
+msgstr "まもなく試合開始"
+
+#: ui/net_hud.gd
+msgid "Starts in %d s · warmup kills do not count"
+msgstr "%d 秒後に開始 · ウォームアップのキルは無効"
+
+#: ui/net_hud.gd
+msgid "Sudden death"
+msgstr "サドンデス"
+
+#: ui/net_hud.gd
+msgid "You win!"
+msgstr "勝利！"
+
+#: ui/net_hud.gd
+msgid "%s wins"
+msgstr "%s の勝利"
+
+#: ui/net_hud.gd
+msgid "Next match in %d s"
+msgstr "次の試合まで %d 秒"
+
+#: ui/game_hud.gd
+msgid "[%s] Controls help   [Esc] Settings"
+msgstr "[%s] 操作説明　[Esc] 設定"
+
+#: ui/game_hud.gd
+msgid "[Start] Menu"
+msgstr "[Start] メニュー"
+
+#: ui/game_hud.gd
+msgid "Controller: "
+msgstr "コントローラー："
+
+#: ui/game_hud.gd
+msgid "Now: %s · Auto-hop %s · Self-damage %s · Top speed %d ups"
+msgstr "現在：%s · 自動連続ジャンプ %s · 自傷 %s · 最高速 %d ups"
+
+#: ui/game_hud.gd
+msgid "on"
+msgstr "オン"
+
+#: ui/game_hud.gd
+msgid "off"
+msgstr "オフ"
+
+#: ui/game_hud.gd
+msgid "Weapons"
+msgstr "武器"
+
+#: ui/game_hud.gd
+msgid "Scoreboard  %s (online)"
+msgstr "スコアボード  %s（対戦）"
+
+#: ui/game_hud.gd
+msgid "Close help"
+msgstr "説明を閉じる"
+
+#: ui/strafe_hud.gd
+msgid "Hold a movement key in the air (W + A or W + D)"
+msgstr "空中では移動キーを押し続ける (W + A か W + D)"
+
+#: ui/strafe_hud.gd
+msgid "W alone gains no speed → add A or D and turn the mouse to the same side"
+msgstr "W だけでは加速しない → A か D も押し、マウスを同じ側へ回す"
+
+#: ui/strafe_hud.gd
+msgid "Turning the wrong way: with D held, turn the mouse right"
+msgstr "マウスが逆：D のときは右へ回す"
+
+#: ui/strafe_hud.gd
+msgid "Turning the wrong way: with A held, turn the mouse left"
+msgstr "マウスが逆：A のときは左へ回す"
+
+#: ui/strafe_hud.gd
+msgid "Turned too far, losing speed → ease the mouse back left / turn slower"
+msgstr "回しすぎで減速中 → マウスを左へ少し戻す / ゆっくり回す"
+
+#: ui/strafe_hud.gd
+msgid "Turned too far, losing speed → ease the mouse back right / turn slower"
+msgstr "回しすぎで減速中 → マウスを右へ少し戻す / ゆっくり回す"
+
+#: ui/strafe_hud.gd
+msgid "Angle too small, off the cliff (0%% gain) → turn %.1f° more to the left; too much beats too little"
+msgstr "角度不足、崖の外 (加速 0%%) → 左へあと %.1f° 回す。足りないより回しすぎがよい"
+
+#: ui/strafe_hud.gd
+msgid "Angle too small, off the cliff (0%% gain) → turn %.1f° more to the right; too much beats too little"
+msgstr "角度不足、崖の外 (加速 0%%) → 右へあと %.1f° 回す。足りないより回しすぎがよい"
+
+#: ui/strafe_hud.gd
+msgid "On the ground for %d frames (%.0f ms), slowed by friction → jump the moment you land"
+msgstr "着地が %d フレーム (%.0f ms) 続き摩擦で減速 → 着地した瞬間に跳ぶ"
+
+#: ui/strafe_hud.gd
+msgid "That jump lost speed (%d → %d)"
+msgstr "このジャンプで減速した (%d → %d)"
+
+#: ui/strafe_hud.gd
+msgid "● Good angle"
+msgstr "● 良い角度"
+
+#: ui/strafe_hud.gd
+msgid "Cliff!"
+msgstr "崖！"
+
+#: ui/strafe_hud.gd
+msgid "Too close to the cliff"
+msgstr "崖に近すぎる"
+
+#: ui/strafe_hud.gd
+msgid "← left %.1f°"
+msgstr "← 左へ %.1f°"
+
+#: ui/strafe_hud.gd
+msgid "right %.1f° →"
+msgstr "右へ %.1f° →"
+
+#: ui/strafe_hud.gd
+msgid "Efficiency %d%%"
+msgstr "効率 %d%%"
+
+#: ui/strafe_hud.gd
+msgid "Turn rate: left %.0f°/s   target %.0f°/s"
+msgstr "回転速度 左 %.0f°/s   目安 %.0f°/s"
+
+#: ui/strafe_hud.gd
+msgid "Turn rate: right %.0f°/s   target %.0f°/s"
+msgstr "回転速度 右 %.0f°/s   目安 %.0f°/s"
+
+#: ui/strafe_hud.gd
+msgid "Recent jumps"
+msgstr "最近のジャンプ"
+
+#: ui/strafe_hud.gd
+msgid "eff %3d%%  ground %s"
+msgstr "効率%3d%%  着地%s"
+
+#: player/player.gd
+msgid "The host set this room to %s"
+msgstr "このルームは %s（ホストが決定）"
+
+#: player/player.gd
+msgid "%s mode"
+msgstr "%s モード"
+
+#: player/player.gd
+msgid "Auto-hop on"
+msgstr "自動連続ジャンプ オン"
+
+#: player/player.gd
+msgid "Auto-hop off"
+msgstr "自動連続ジャンプ オフ"
+
+#: player/player.gd
+msgid "Self-damage on"
+msgstr "自傷 オン"
+
+#: player/player.gd
+msgid "Self-damage off"
+msgstr "自傷 オフ"
+
+#: player/player.gd
+msgid "Trainer: full"
+msgstr "トレーナー：全表示"
+
+#: player/player.gd
+msgid "Trainer: angle bar only"
+msgstr "トレーナー：バーのみ"
+
+#: player/player.gd
+msgid "Trainer: off"
+msgstr "トレーナー：オフ"
+
+#: net/match_flow.gd
+msgid "Warmup"
+msgstr "ウォームアップ"
+
+#: net/match_flow.gd
+msgid "Starting"
+msgstr "まもなく開始"
+
+#: net/match_flow.gd
+msgid "In progress"
+msgstr "試合中"
+
+#: net/match_flow.gd
+msgid "Results"
+msgstr "結果発表"
+
+#: net/match_flow.gd
+msgid "Free play"
+msgstr "フリープレイ"
+
+#: net/match_flow.gd
+msgid "Open play"
+msgstr "フリープレイ中"
+
+#: net/match_flow.gd
+msgid "First to %d"
+msgstr "%d キル先取"
+
+#: net/match_flow.gd
+msgid "%d min"
+msgstr "%d分"
+
+#: net/match_flow.gd
+msgid "%d s"
+msgstr "%d秒"
+
+#: net/match_flow.gd
+msgid "Not enough players, back to warmup"
+msgstr "人数不足のためウォームアップに戻ります"
+
+#: net/match_flow.gd
+msgid "Not enough players, match stopped"
+msgstr "人数不足のため試合を中止しました"
+
+#: net/match_flow.gd
+msgid "1 minute left"
+msgstr "残り1分"
+
+#: net/match_flow.gd
+msgid "Fight!"
+msgstr "試合開始！"
+
+#: net/match_flow.gd
+msgid "Sudden death! The next frag wins"
+msgstr "サドンデス！次のキルで決着"
+
+#: net/match_flow.gd
+msgid "%d frag left"
+msgid_plural "%d frags left"
+msgstr[0] "あと %d キル"
+
+#: net/net_discovery.gd
+msgid "Cannot search the LAN (port %d is in use; another game window may be open)"
+msgstr "LANを検索できません（ポート %d が使用中。別のゲームウィンドウが開いている可能性があります）"
+
+#: net_game.gd
+msgid "fall"
+msgstr "落下"
+
+#: net_game.gd
+msgid "lava"
+msgstr "溶岩"
+
+#: net_game.gd
+msgid "hazard"
+msgstr "危険区域"
+
+#: net_game.gd
+msgid "telefrag"
+msgstr "テレフラグ"
+
+#: net_game.gd
+msgid "The server runs another version of the game; update both to the same one"
+msgstr "サーバーのゲームのバージョンが違います。両方を同じバージョンに更新してください"
+
+#: net_game.gd
+msgid "You fell to your death"
+msgstr "落下死した"
+
+#: net_game.gd
+msgid "You fell into the lava"
+msgstr "溶岩に落ちた"
+
+#: net_game.gd
+msgid "You were in the wrong place"
+msgstr "危険区域に落ちた"
+
+#: net_game.gd
+msgid "You killed yourself"
+msgstr "自滅した"
+
+#: net_game.gd
+msgid "Telefragged by %s"
+msgstr "%s にテレフラグされた"
+
+#: net_game.gd
+msgid "Killed by %s's %s"
+msgstr "%s の%sで倒された"
+
+#: net_game.gd
+msgid "%s's room"
+msgstr "%s のルーム"
+
+#: net_game.gd
+msgid "Dedicated server (%s)"
+msgstr "専用サーバー (%s)"
+
+#: net_game.gd
+msgid "Map not found: %s"
+msgstr "マップがありません：%s"
+
+#: net_game.gd
+msgid "Cannot create the server (port %d may be in use): %s"
+msgstr "サーバーを作成できません（ポート %d は使用中の可能性）：%s"
+
+#: net_game.gd
+msgid "Cannot connect: %s"
+msgstr "接続できません：%s"
+
+#: net_game.gd
+msgid "Connecting to %s:%d ..."
+msgstr "%s:%d に接続中 ..."
+
+#: net_game.gd
+msgid "Connected as id %d, waiting for the map"
+msgstr "接続しました（id %d）。マップの通知を待っています"
+
+#: net_game.gd
+msgid "This computer does not have the server's map \"%s\" (different version?)"
+msgstr "サーバーのマップ「%s」がこのPCにありません（バージョン違い？）"
+
+#: net_game.gd
+msgid "Connection failed"
+msgstr "接続に失敗しました"
+
+#: net_game.gd
+msgid "Connection failed: server not found"
+msgstr "接続に失敗しました：サーバーが見つかりません"
+
+#: net_game.gd
+msgid "Lost the connection to the server"
+msgstr "サーバーとの接続が切れました"
+
+#: net_game.gd
+msgid "Only one slot was left: 1P joined, 2P did not"
+msgstr "空きが1つだけのため1Pのみ参加しました"
+
+#: net_game.gd
+msgid "Only one slot was left, 2P did not join"
+msgstr "空きが1つだけのため2Pは参加していません"
+
+#: net_game.gd
+msgid "The room is full"
+msgstr "ルームは満員です"
+
+#: net_game.gd
+msgid "The server does not answer; it may run another version of the game"
+msgstr "サーバーが応答しません。ゲームのバージョンが違う可能性があります"
+
+#: weapons/weapon_defs.gd
+msgid "Gauntlet"
+msgstr "ガントレット"
+
+#: weapons/weapon_defs.gd
+msgid "Machine gun"
+msgstr "マシンガン"
+
+#: weapons/weapon_defs.gd
+msgid "Shotgun"
+msgstr "ショットガン"
+
+#: weapons/weapon_defs.gd
+msgid "Grenade launcher"
+msgstr "グレネード"
+
+#: weapons/weapon_defs.gd
+msgid "Rocket launcher"
+msgstr "ロケットランチャー"
+
+#: weapons/weapon_defs.gd
+msgid "Lightning gun"
+msgstr "ライトニングガン"
+
+#: weapons/weapon_defs.gd
+msgid "Railgun"
+msgstr "レールガン"
+
+#: weapons/weapon_defs.gd
+msgid "Plasma gun"
+msgstr "プラズマガン"
+
+#: items/item_defs.gd
+msgid "Shells"
+msgstr "散弾"
+
+#: items/item_defs.gd
+msgid "Bullets"
+msgstr "弾薬"
+
+#: items/item_defs.gd
+msgid "Grenades"
+msgstr "グレネード弾"
+
+#: items/item_defs.gd
+msgid "Rockets"
+msgstr "ロケット弾"
+
+#: items/item_defs.gd
+msgid "Batteries"
+msgstr "バッテリー"
+
+#: items/item_defs.gd
+msgid "Slugs"
+msgstr "レール弾"
+
+#: items/item_defs.gd
+msgid "Plasma cells"
+msgstr "プラズマ弾"
+
+#: items/item_defs.gd
+msgid "Small health +5"
+msgstr "小回復 +5"
+
+#: items/item_defs.gd
+msgid "Health +25"
+msgstr "回復 +25"
+
+#: items/item_defs.gd
+msgid "Large health +50"
+msgstr "大回復 +50"
+
+#: items/item_defs.gd
+msgid "Mega +100"
+msgstr "メガ +100"
+
+#: items/item_defs.gd
+msgid "Armor shard +5"
+msgstr "アーマー片 +5"
+
+#: items/item_defs.gd
+msgid "Yellow armor +50"
+msgstr "イエローアーマー +50"
+
+#: items/item_defs.gd
+msgid "Red armor +100"
+msgstr "レッドアーマー +100"
+
+#: items/item_defs.gd
+msgid "Triple damage"
+msgstr "ダメージ3倍"
+
+#: items/item_defs.gd
+msgid "Haste"
+msgstr "加速"
+
+#: items/item_defs.gd
+msgid "Regeneration"
+msgstr "自動回復"
+
+#: items/item_defs.gd
+msgid "Battle suit"
+msgstr "バトルスーツ"
+
+#: items/item_defs.gd
+msgid "Invisibility"
+msgstr "透明化"
+
+#: characters/character_model.gd
+msgid "Assault"
+msgstr "アサルト"
+
+#: characters/character_model.gd
+msgid "Standard power armor, wide visor, twin thrusters"
+msgstr "標準装甲、大型バイザー、背中に推進器2基"
+
+#: characters/character_model.gd
+msgid "Heavy"
+msgstr "ヘビー"
+
+#: characters/character_model.gd
+msgid "Square pauldrons, chest reactor, flared greaves"
+msgstr "角型の肩装甲、胸のリアクター、広いすね当て"
+
+#: characters/character_model.gd
+msgid "Scout"
+msgstr "スカウト"
+
+#: characters/character_model.gd
+msgid "Light armor, narrow visor, calf thrusters"
+msgstr "軽装甲、細いバイザー、ふくらはぎの推進器"
+
+#: characters/character_model.gd
+msgid "Engineer"
+msgstr "エンジニア"
+
+#: characters/character_model.gd
+msgid "Diving helmet, headlamps, air tank and wrench"
+msgstr "潜水ヘルメット、ライト、背中にタンクとレンチ"
+
+#: characters/character_model.gd
+msgid "Pilot"
+msgstr "パイロット"
+
+#: characters/character_model.gd
+msgid "Glass helmet, oxygen hoses, jet engine, wings"
+msgstr "ガラスのヘルメット、酸素ホース、短い翼"
+
+#: characters/character_model.gd
+msgid "Robot"
+msgstr "ロボット"
+
+#: characters/character_model.gd
+msgid "Exposed frame, single camera eye, two-toed feet"
+msgstr "むき出しの骨格、単眼カメラ、2本指の足"
+
+#: maps/map_list.gd
+msgid "Foundry"
+msgstr "溶鉱炉"
+
+#: maps/map_list.gd
+msgid "Smelting tower in the middle, ringed by channels and platforms on three sides\nService tunnels behind the walls; molten metal in the south casting room"
+msgstr "中央の溶解塔を、水路と三方の足場が囲む\n壁裏の整備通路で背後に回れる。南の鋳造室には溶岩"
+
+#: maps/map_list.gd
+msgid "Mine Shaft"
+msgstr "採掘坑"
+
+#: maps/map_list.gd
+msgid "Three ring walkways lead down around a drill hung in the pit\nBare rock on the east side, a lower corridor outside the pit floor"
+msgstr "吊られたドリルを囲む3段の環状通路が下へ続く\n東側はむき出しの岩壁、坑底の外に下層通路"
+
+#: maps/map_list.gd
+msgid "Cargo Dock"
+msgstr "貨物ドック"
+
+#: maps/map_list.gd
+msgid "A 76 m runway beside a deadly drop\nJump pads cross the gap; teleporters link the control rooms at both ends"
+msgstr "76mの滑走路の横は、落ちると死ぬ谷\nジャンプ台で谷を越え、両端の管制室は転送でつながる"
+
+#: maps/map_list.gd
+msgid "Reactor"
+msgstr "リアクター"
+
+#: maps/map_list.gd
+msgid "Six different bridges lead to the central reactor column\nJump pads on the level below reach the island; one broken bridge must be jumped"
+msgstr "形の違う6本の橋が中央の反応柱へ続く\n橋下の整備層からジャンプ台で島へ。壊れた橋は跳び越える"
+
+#: maps/map_list.gd
+msgid "Hydroponics"
+msgstr "水耕農場"
+
+#: maps/map_list.gd
+msgid "Four terraces; the crops grow taller with each level\nA long curved window to the east, a pump room and tunnel under the terraces"
+msgstr "4段の棚田。作物の高さで階がわかる\n東に大きな曲面窓、棚田の下にポンプ室とトンネル"
+
+#: maps/map_list.gd
+msgid "Radiator Array"
+msgstr "放熱アレイ"
+
+#: maps/map_list.gd
+msgid "Three open lanes; the ramps in the side lanes rise above eye level\nBridges without railings, gaps at both ends open into space"
+msgstr "屋外の3本の通路。両側の坂は目線より高い\n橋に手すりはなく、両端の切れ目は宇宙へ続く"
+
+#: maps/map_list.gd
+msgid "Command Tower"
+msgstr "司令塔"
+
+#: maps/map_list.gd
+msgid "An atrium through four floors, and a light well to climb on the north side\nThe shaft on 1F teleports to the open observation deck"
+msgstr "4階を貫く吹き抜け。北の光井戸からも登れる\n1Fの立坑から開放的な展望台へ転送"
+
+#: maps/map_list.gd
+msgid "Ore Crusher"
+msgstr "砕鉱場"
+
+#: maps/map_list.gd
+msgid "A rust-red and a steel-blue base with a courtyard between them\nTunnels teleport to the far side; do not get pushed into the crusher"
+msgstr "赤錆色と鋼青色の基地が中庭を挟む\n地下トンネルは反対側へ転送。砕鉱機に追い込まれるな"
+
+#: maps/map_list.gd
+msgid "Mooring Yard"
+msgstr "係留場"
+
+#: maps/map_list.gd
+msgid "Five platforms hang in space, linked by jump pads\nCargo holds lie under the deck; falling off is fatal"
+msgstr "宇宙に浮かぶ5つの足場をジャンプ台で行き来する\n甲板の下に貨物室。落ちれば死ぬ"
+
+#: maps/map_list.gd
+msgid "Arena (test)"
+msgstr "Arena（テスト用）"
+
+#: maps/map_list.gd
+msgid "Training Ground"
+msgstr "訓練場"
+
+#: maps/map_list.gd
+msgid "Stations for strafe jumps, rocket jumps, jump pads and basic movement\nAn endless straight at the end; cleared exercises light up"
+msgstr "ストレイフジャンプ、ロケットジャンプ、ジャンプ台、基本動作の練習場\n奥に無限の直線路。達成するとランプが点く"
+
+#: maps/map_list.gd
+msgid "Gun Range"
+msgstr "射撃場"
+
+#: maps/map_list.gd
+msgid "Fixed and moving targets from 5 to 60 m\nEvery weapon with unlimited ammo; a board shows damage and accuracy"
+msgstr "5mから60mまでの固定標的と移動標的\n全武器、弾数無限。ダメージと命中率を表示"
+
+#: maps/training.gd
+msgid "Stairs"
+msgstr "階段"
+
+#: maps/training.gd
+msgid "Crouch walk"
+msgstr "しゃがみ歩き"
+
+#: maps/training.gd
+msgid "Slalom"
+msgstr "スラローム"
+
+#: maps/training.gd
+msgid "Large platform"
+msgstr "大きい足場"
+
+#: maps/training.gd
+msgid "Small platform"
+msgstr "小さい足場"
+
+#: maps/training.gd
+msgid "Cleared: %s"
+msgstr "達成：%s"
+
+#: maps/training.gd
+msgid "All exercises cleared!"
+msgstr "すべて達成！"
+
+#: maps/training.gd
+msgid "Distance %d m"
+msgstr "距離 %d m"

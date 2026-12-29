@@ -52,10 +52,10 @@ const MAX_DAMAGE_REPORT := 200.0   # Maximum damage accepted per report as a bas
 ## EV_FALL_FAR 10 (bg_pmove.c PM_CrashLand), lava 30 * waterlevel 1 (g_active.c P_WorldEffects); "hurt" is
 ## a lethal hazard (g_trigger.c trigger_hurt).
 const ENV_DAMAGE := {"falling": 10.0, "lava": 30.0, "hurt": 0.0}
-const ENV_NAMES := {"falling": "墜落", "lava": "熔漿", "hurt": "危險區", "telefrag": "傳送殺"}
+const ENV_NAMES := {"falling": "fall", "lava": "lava", "hurt": "hazard", "telefrag": "telefrag"}
 ## Victim's death screen line for deaths without another player (CG_Obituary messages, in Chinese).
-const VERSION_MESSAGE := "伺服器的遊戲版本不同，兩邊都要更新到同一版"
-const DEATH_TEXT := {"falling": "你摔死了", "lava": "你掉進熔漿了", "hurt": "你掉進危險區了"}
+const VERSION_MESSAGE := "The server runs another version of the game; update both to the same one"
+const DEATH_TEXT := {"falling": "You fell to your death", "lava": "You fell into the lava", "hurt": "You were in the wrong place"}
 const CONNECT_TIMEOUT_MS := 5000   # LAN timeout after five seconds; ENet's default is much longer.
 ## A peer of another version can connect without either side understanding the other, and would wait forever.
 const REGISTER_TIMEOUT := 20.0     # Server: seconds a peer may take to load the map and register.
@@ -81,7 +81,7 @@ var map: Node3D
 var map_id := ""                   # Active map ID; see maps/map_list.gd.
 ## Split-screen state, 2P identity, and pad assignments (-1 accepts any pad).
 var split := false
-var guest_name := "玩家 2"
+var guest_name := Lang.t("Player 2")
 var guest_character := ""
 var pads: Array[int] = [-1, -1]
 var split_view: Node
@@ -228,18 +228,18 @@ func host(port := DEFAULT_PORT, as_player := true, player_name := "", rules := {
 	dedicated = not as_player
 	_configure_split(rules if as_player else {})
 	if map == null and not _load_map(str(rules.get("map", MapList.DEFAULT))):
-		_status("沒有這張地圖：%s" % rules.get("map"), "Host failed: map=%s unavailable" % rules.get("map"), true)
+		_status(Lang.t("Map not found: %s") % rules.get("map"), "Host failed: map=%s unavailable" % rules.get("map"), true)
 		return ERR_FILE_NOT_FOUND
 	cpm = bool(rules.get("cpm", false))
 	match_flow.configure(rules)
 	bots.configure(rules, MAX_PLAYERS - (0 if dedicated else (2 if split else 1)))
 	server_name = str(rules.get("name", ""))
 	if server_name.is_empty():
-		server_name = "%s 的房間" % player_name.strip_edges() if as_player else "專用伺服器 (%s)" % _hostname()
+		server_name = Lang.t("%s's room") % player_name.strip_edges() if as_player else Lang.t("Dedicated server (%s)") % _hostname()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(port, MAX_PLAYERS if dedicated else MAX_PLAYERS - (2 if split else 1))
 	if err != OK:
-		_status("無法建立伺服器 (port %d 可能被占用)：%s" % [port, error_string(err)],
+		_status(Lang.t("Cannot create the server (port %d may be in use): %s") % [port, error_string(err)],
 				"Server creation failed: port=%d error=%s" % [port, error_string(err)], true)
 		return err
 	multiplayer.multiplayer_peer = peer
@@ -269,7 +269,7 @@ func join(address: String, port := DEFAULT_PORT, player_name := "", rules := {})
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(address, port)
 	if err != OK:
-		_status("無法連線：%s" % error_string(err),
+		_status(Lang.t("Cannot connect: %s") % error_string(err),
 				"Client creation failed: address=%s port=%d error=%s" % [address, port, error_string(err)], true)
 		return err
 	peer.get_peer(1).set_timeout(0, CONNECT_TIMEOUT_MS * 3 / 5, CONNECT_TIMEOUT_MS)
@@ -277,7 +277,7 @@ func join(address: String, port := DEFAULT_PORT, player_name := "", rules := {})
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
-	_status("連線到 %s:%d ..." % [address, port], "Connecting: address=%s port=%d" % [address, port])
+	_status(Lang.t("Connecting to %s:%d ...") % [address, port], "Connecting: address=%s port=%d" % [address, port])
 	_start_hud()
 	return OK
 
@@ -306,7 +306,7 @@ func get_local_player() -> Node:
 ## Configure local seats before any replicated player enters the tree.
 func _configure_split(rules: Dictionary) -> void:
 	split = bool(rules.get("split", false))
-	guest_name = str(rules.get("guest_name", "玩家 2"))
+	guest_name = str(rules.get("guest_name", Lang.t("Player 2")))
 	guest_character = str(rules.get("guest_character", ""))
 	var devices: Array = rules.get("pads", [-1, -1])
 	pads = [int(devices[0]), int(devices[1])]
@@ -387,7 +387,7 @@ func sender() -> int:
 # ---------------------------------------------------------------- Connection events
 
 func _on_connected() -> void:
-	_status("已連線，id %d，等伺服器告訴我地圖" % multiplayer.get_unique_id(),
+	_status(Lang.t("Connected as id %d, waiting for the map") % multiplayer.get_unique_id(),
 			"Connected; awaiting map: peer=%d" % multiplayer.get_unique_id())
 	_welcome_by = now() + welcome_timeout
 
@@ -402,25 +402,25 @@ func _welcome(id: String, server_protocol := 0, room_cpm := false) -> void:
 	if server_protocol != protocol:
 		Log.error("net", "Server version differs: server=%d local=%d" % [server_protocol, protocol])
 		multiplayer.multiplayer_peer.close()
-		_back_to_menu(VERSION_MESSAGE)
+		_back_to_menu(Lang.t(VERSION_MESSAGE))
 		return
 	cpm = room_cpm
 	if not _load_map(id):
 		Log.error("net", "Server map unavailable locally: map=%s" % id)
 		multiplayer.multiplayer_peer.close()
-		_back_to_menu("伺服器用的地圖「%s」這台電腦沒有 (版本不同？)" % id)
+		_back_to_menu(Lang.t("This computer does not have the server's map \"%s\" (different version?)") % id)
 		return
 	_register.rpc_id(1, local_name, local_character, guest_name if split else "", guest_character)
 
 
 func _on_connection_failed() -> void:
-	_status("連線失敗", "Connection failed", true)
-	_back_to_menu("連線失敗：找不到伺服器")
+	_status(Lang.t("Connection failed"), "Connection failed", true)
+	_back_to_menu(Lang.t("Connection failed: server not found"))
 
 
 func _on_server_disconnected() -> void:
 	Log.warn("net", "Server disconnected")
-	_back_to_menu("和伺服器的連線中斷")
+	_back_to_menu(Lang.t("Lost the connection to the server"))
 
 
 func _back_to_menu(message: String) -> void:
@@ -502,9 +502,9 @@ func _seats_registered(second_accepted: bool) -> void:
 			p.pad_device = -1
 			p.pad.device = -1
 		_start_hud()
-		_status("只剩一個位子，已加入 1P；2P 未加入", "Second seat rejected: room full", true)
-		announced.emit("只剩一個位子，2P 未加入")
-		huds_call("announce", ["只剩一個位子，2P 未加入"])
+		_status(Lang.t("Only one slot was left: 1P joined, 2P did not"), "Second seat rejected: room full", true)
+		announced.emit(Lang.t("Only one slot was left, 2P did not join"))
+		huds_call("announce", [Lang.t("Only one slot was left, 2P did not join")])
 	else:
 		_setup_split.call_deferred()
 
@@ -559,7 +559,7 @@ func _add_player(id: int, player_name: String, character := "") -> bool:
 @rpc("authority", "reliable")
 func _room_full() -> void:
 	multiplayer.multiplayer_peer.close()     # Still connected: free the transport slot now instead of by timeout.
-	_back_to_menu("房間已滿")
+	_back_to_menu(Lang.t("The room is full"))
 
 
 ## Shared roster insertion and spawning for humans and bots.
@@ -610,7 +610,7 @@ func reset_life(v: Dictionary) -> void:
 
 func _unique_name(n: String) -> String:
 	if n.is_empty():
-		n = "玩家"
+		n = Lang.t("Player")
 	var names := roster.values().map(func(r): return r.name)
 	var result := n
 	var k := 2
@@ -910,7 +910,7 @@ func _process(delta: float) -> void:
 		_welcome_by = INF
 		Log.error("net", "No map from the server; its version probably differs")
 		multiplayer.multiplayer_peer.close()
-		_back_to_menu("伺服器沒有回應，可能是遊戲版本不同")
+		_back_to_menu(Lang.t("The server does not answer; it may run another version of the game"))
 		return
 	if not multiplayer.is_server() or not is_online():
 		return
@@ -984,7 +984,8 @@ func broadcast_scores() -> void:
 ## LAN advertisement data emitted once per second; see net/net_discovery.gd.
 func _discovery_info() -> Dictionary:
 	return {"name": server_name, "port": _port, "players": roster.size() - bots.count(), "bots": bots.count(),
-			"max": MAX_PLAYERS, "map": MapList.name_of(map_id), "rules": rules_text(), "phase": match_flow.phase_name()}
+			"max": MAX_PLAYERS, "map": map_id, "fraglimit": fraglimit, "timelimit": timelimit, "cpm": cpm,
+			"phase": match_flow.phase_id()}
 
 
 static func _hostname() -> String:
@@ -1031,17 +1032,17 @@ func _died(victim: int, attacker: int, weapon: String) -> void:
 			if gun != "":
 				item_sync.request_weapon_drop(p, gun)
 		p.die()
-	var wname := weapon_name(weapon)
 	for me in local_ids():
 		if attacker == me and victim != me:
 			var lp := player_node(me)
 			if lp and lp.has_node("Weapons"):
 				lp.get_node("Weapons").stat(weapon).kills += 1
 		if victim == me:
-			var text: String = DEATH_TEXT.get(weapon, "你自殺了") if attacker == victim else \
-					("被 %s 傳送殺" % name_of(attacker) if weapon == "telefrag" else "被 %s 的%s擊殺" % [name_of(attacker), wname])
+			var text: String = Lang.t(DEATH_TEXT.get(weapon, "You killed yourself")) if attacker == victim else \
+					(Lang.t("Telefragged by %s") % name_of(attacker) if weapon == "telefrag"
+					else Lang.t("Killed by %s's %s") % [name_of(attacker), weapon_name(weapon)])
 			_death[me] = [now(), text]
-	huds_call("on_kill", [victim, attacker, wname])
+	huds_call("on_kill", [victim, attacker, weapon])
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1120,6 +1121,6 @@ func color_of(id: int) -> Color:
 ## Weapon ID -> localized display name.
 static func weapon_name(id: String) -> String:
 	if ENV_NAMES.has(id):
-		return ENV_NAMES[id]
+		return Lang.t(ENV_NAMES[id])
 	var i := WeaponDefs.index_of(id)
-	return WeaponDefs.LIST[i].name if i >= 0 else ""
+	return Lang.t(WeaponDefs.LIST[i].name) if i >= 0 else ""

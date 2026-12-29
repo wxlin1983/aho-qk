@@ -36,6 +36,6 @@ func _run() -> void:
 	out("BOTS %d" % bots.size())
 	var lan := ""
 	for s in OwnRooms.of(disc):
-		lan = str(s.get("map", ""))
+		lan = MapList.name_of(s.map)
 	out("LAN map=%s" % lan)
 	quit(0)

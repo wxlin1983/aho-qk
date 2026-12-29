@@ -68,7 +68,7 @@ func _process(_delta: float) -> void:
 	var w: Node = player.get_node("Weapons")
 	var d: Dictionary = w.def()
 	var s: Dictionary = w.stat(d.id)
-	_show_value("武器", d.name)
+	_show_value("武器", Lang.t(d.name))
 	_show_value("這一擊", "%d" % roundi(last_hit))
 	_show_value("每秒傷害", "%d" % roundi(dps()))
 	_show_value("最高每秒", "%d" % roundi(_best_dps))

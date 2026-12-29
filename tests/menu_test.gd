@@ -223,13 +223,14 @@ func _room_list() -> void:
 	listener.set_process(false)
 	listener.servers.clear()
 	for i in 40:
-		listener.servers[str(i)] = {"name": "測試房間 %02d" % (i + 1), "map": "熔爐", "players": 8 if i == 0 else 2,
-				"max": 8, "bots": 0, "rules": "先到 20 殺", "phase": "比賽中", "ip": "192.0.2.10", "port": 28000 + i}
+		listener.servers[str(i)] = {"name": "測試房間 %02d" % (i + 1), "map": "foundry2", "players": 8 if i == 0 else 2,
+				"max": 8, "bots": 0, "fraglimit": 20, "timelimit": 0, "cpm": false, "phase": "playing", "ip": "192.0.2.10", "port": 28000 + i}
 	listener.servers_changed.emit()
 	await _frames(3)
 	var list: VBoxContainer = _find("RoomList").list
 	var last: Button = list.get_child(-1)
-	check("Join: full rooms are labelled and disabled", list.get_child(0).disabled and "已滿" in list.get_child(0).text)
+	check("Join: full rooms are labelled and disabled", list.get_child(0).disabled and "已滿" in list.get_child(0).text
+			and "熔爐" in list.get_child(0).text and "先到 20 殺 · 比賽中" in list.get_child(0).text, list.get_child(0).text)
 	last.grab_focus()
 	await _frames(3)
 	check("Join: focus scrolls to the last room and manual IP stays visible",
@@ -535,7 +536,7 @@ func _scoreboards(game: Node) -> void:
 			vp.add_child(game.make_hud(id))
 		var p: Node = game.player_node(id)
 		var w: Node = p.get_node("Weapons")
-		p.items_taken = {"紅甲": 5, "大血": 8, "火箭筒": 2}
+		p.items_taken = {"armor_body": 5, "health_large": 8, "weapon_rl": 2}
 		for i in w.owned.size():
 			w.owned[i] = true
 			w.ammo[i] = [-1, 100, 12, 0, 6, 74, 3, 25][i]
@@ -546,7 +547,7 @@ func _scoreboards(game: Node) -> void:
 	if game.split:
 		await _split_help(game)
 	for hud in game.huds:
-		hud.on_kill(2 if not game.split else game.GUEST_ID, 1, "電軌槍")
+		hud.on_kill(2 if not game.split else game.GUEST_ID, 1, "rg")
 	await _frames(3)
 	await _shot(mode + "_weapons")
 	Input.action_press("scoreboard")

@@ -141,7 +141,7 @@ const TELEPORT_HOLD := 0.16
 var armor := 0.0
 ## Active powerups: ID -> local time in seconds when it ends. Online the server decides (net/powerup_sync.gd).
 var powerups := {}
-var items_taken := {}              # Items collected this match for scoreboard statistics.
+var items_taken := {}              # Item ID -> count this match, for scoreboard statistics.
 var _decay_timer := 0.0
 
 ## Replicated display name, color index, and spawn yaw, initialized by net_game.
@@ -398,23 +398,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		respawn()
 	if event.is_action_pressed("toggle_cpm"):
 		if online_game():                    # One movement mode for the whole room, chosen by its host.
-			_toast("這個房間用 %s，由房主決定" % ("CPM" if cpm else "VQ3"))
+			_toast(Lang.t("The host set this room to %s") % ("CPM" if cpm else "VQ3"))
 		else:
 			cpm = not cpm
-			_toast("CPM 模式" if cpm else "VQ3 模式")
+			_toast(Lang.t("%s mode") % ("CPM" if cpm else "VQ3"))
 	if event.is_action_pressed("toggle_autohop"):
 		auto_bhop = not auto_bhop
-		_toast("自動連跳 開" if auto_bhop else "自動連跳 關")
+		_toast(Lang.t("Auto-hop on") if auto_bhop else Lang.t("Auto-hop off"))
 	if event.is_action_pressed("toggle_help") and game_hud:
 		game_hud.show_help = not game_hud.show_help
 	if event.is_action_pressed("leave_game"):
 		_leave_game()
 	if event.is_action_pressed("toggle_self_damage") and online_game() == null:  # The server controls multiplayer rules.
 		self_damage = not self_damage
-		_toast("自傷 開" if self_damage else "自傷 關")
+		_toast(Lang.t("Self-damage on") if self_damage else Lang.t("Self-damage off"))
 	if event.is_action_pressed("toggle_strafe_hud"):
 		strafe_hud.cycle_mode()
-		_toast(["訓練器：完整", "訓練器：只有橫條", "訓練器：關"][strafe_hud.mode])
+		_toast([Lang.t("Trainer: full"), Lang.t("Trainer: angle bar only"), Lang.t("Trainer: off")][strafe_hud.mode])
 
 
 func _toast(text: String) -> void:
@@ -1054,8 +1054,7 @@ func receive_item(d: Dictionary) -> void:
 		Sfx.play_at(_pickup_sound(d), global_position, -4.0)
 	if game_hud:
 		game_hud.pickup(ItemDefs.display_name(d), _item_color(d))
-	var key := ItemDefs.display_name(d)
-	items_taken[key] = items_taken.get(key, 0) + 1
+	items_taken[d.id] = items_taken.get(d.id, 0) + 1
 
 
 func _pickup_sound(d: Dictionary) -> String:

@@ -21,12 +21,12 @@ const TRIGGER := 0.35              # Trigger activation threshold.
 
 ## Help-panel entries [binding, action] reflect current bindings.
 static func help() -> Array:
-	var out := [["左搖桿", "移動"], ["右搖桿", "視角"]]
+	var out := [[Lang.t("Left stick"), Lang.t("Move")], [Lang.t("Right stick"), Lang.t("Look")]]
 	for a in Settings.PAD_ACTIONS:
 		var list := Settings.pad_binding_of(a[0])
 		if not list.is_empty():
-			out.append([" / ".join(Array(list).map(func(c): return Settings.pad_label_of(c))), a[1]])
-	out.append(["Start", "選單"])
+			out.append([" / ".join(Array(list).map(func(c): return Settings.pad_label_of(c))), Lang.t(a[1])])
+	out.append(["Start", Lang.t("Menu")])
 	return out
 
 const ANY := -1
@@ -101,7 +101,7 @@ static func assign_split() -> Array[int]:
 ## Gamepad display name for menus.
 static func pad_name(dev: int) -> String:
 	var n := Input.get_joy_name(dev)
-	return n if not n.is_empty() else "手把 %d" % dev
+	return n if not n.is_empty() else Lang.t("Controller %d") % dev
 
 
 ## Radial deadzone: preserve direction while remapping the remaining magnitude to 0-1 and applying the curve.

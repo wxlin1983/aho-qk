@@ -13,6 +13,7 @@ isolate_test_data() {
         Linux*) export XDG_DATA_HOME="$root" ;;
         *) echo "Unsupported test data platform: $(uname -s)" >&2; return 1 ;;
     esac
+    export AHOQK_LANG="${AHOQK_LANG:-zh_TW}"   # The tests read the interface text; do not depend on the system language.
     printf 'Test data: %s\n' "$root"
 }
 

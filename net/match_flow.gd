@@ -9,8 +9,18 @@ extends Node
 
 enum Phase { WARMUP, COUNTDOWN, PLAYING, INTERMISSION }
 
-const PHASE_NAMES := {Phase.WARMUP: "熱身", Phase.COUNTDOWN: "即將開始", Phase.PLAYING: "比賽中",
-		Phase.INTERMISSION: "結算"}
+## Phase names as sent to LAN menus, in Phase order, and their labels. "free" means a room without match rules.
+const PHASE_IDS := ["warmup", "countdown", "playing", "intermission"]
+const PHASE_NAMES := {"warmup": "Warmup", "countdown": "Starting", "playing": "In progress",
+		"intermission": "Results", "free": "Open play"}
+## Announcement event -> text. Only the event crosses the network, so every player reads their own language.
+const ANNOUNCEMENTS := {
+	"countdown_cancelled": "Not enough players, back to warmup",
+	"match_aborted": "Not enough players, match stopped",
+	"one_minute_remaining": "1 minute left",
+	"match_started": "Fight!",
+	"sudden_death": "Sudden death! The next frag wins",
+}
 
 var game: Node                     # NetGame
 
@@ -54,22 +64,26 @@ func rules_text() -> String:
 static func format_rules(frags: int, seconds: float, cpm := false) -> String:
 	var parts := []
 	if frags <= 0 and seconds <= 0.0:
-		parts.append("自由模式")
+		parts.append(Lang.t("Free play"))
 	if frags > 0:
-		parts.append("先到 %d 殺" % frags)
+		parts.append(Lang.t("First to %d") % frags)
 	if seconds > 0.0:
 		if fmod(seconds, 60.0) == 0.0:
-			parts.append("%d 分鐘" % roundi(seconds / 60.0))
+			parts.append(Lang.t("%d min") % roundi(seconds / 60.0))
 		else:
-			parts.append("%d 秒" % int(seconds))
+			parts.append(Lang.t("%d s") % int(seconds))
 	if cpm:                                  # VQ3 is the default and goes unmentioned.
 		parts.append("CPM")
 	return " · ".join(parts)
 
 
-## Localized phase name for LAN listings.
-func phase_name() -> String:
-	return PHASE_NAMES[phase] if has_rules() else "自由"
+## Phase for LAN listings; menus translate it with phase_text.
+func phase_id() -> String:
+	return PHASE_IDS[phase] if has_rules() else "free"
+
+
+static func phase_text(id: String) -> String:
+	return Lang.t(PHASE_NAMES[id]) if PHASE_NAMES.has(id) else ""
 
 
 ## Seconds remaining in this phase.
@@ -98,8 +112,8 @@ func start() -> void:
 func set_phase(p: Phase, duration: float) -> void:
 	if p != phase or not _started:
 		Log.info("match", "Phase changed: previous=%s current=%s duration_seconds=%.1f overtime=%s" % [
-				["warmup", "countdown", "playing", "intermission"][phase] if _started else "none",
-				["warmup", "countdown", "playing", "intermission"][p], duration, overtime])
+				PHASE_IDS[phase] if _started else "none",
+				PHASE_IDS[p], duration, overtime])
 	_started = true
 	phase = p
 	phase_end = game.now() + duration
@@ -123,18 +137,18 @@ func update(now: float) -> void:
 				set_phase(Phase.COUNTDOWN, countdown_time)
 		Phase.COUNTDOWN:
 			if not enough:
-				announce("人數不足，回到熱身", "countdown_cancelled_insufficient_players")
+				announce("countdown_cancelled")
 				set_phase(Phase.WARMUP, 0.0)
 			elif now >= phase_end:
 				_start_match()
 		Phase.PLAYING:
 			if not enough:
-				announce("人數不足，比賽中止", "match_aborted_insufficient_players")
+				announce("match_aborted")
 				set_phase(Phase.WARMUP, 0.0)
 			elif timelimit > 0.0 and not overtime:
 				if not _minute_said and timelimit > 90.0 and phase_end - now <= 60.0:
 					_minute_said = true
-					announce("剩 1 分鐘", "one_minute_remaining")
+					announce("one_minute_remaining")
 				if now >= phase_end:
 					_time_up()
 		Phase.INTERMISSION:
@@ -157,15 +171,21 @@ func check_frags() -> void:
 			return
 		if left <= 3 and not _frags_left_said.has(left):
 			_frags_left_said[left] = true
-			announce("剩 %d 殺" % left, "frags_remaining=%d" % left)
+			announce("frags_remaining", left)
 	if overtime and leaders.size() == 1:
 		_end_match(leaders[0])
 
 
-## Display a centered announcement on every peer.
-func announce(text: String, event: String) -> void:
-	Log.info("match", "Announcement sent: event=%s phase=%d players=%d" % [event, phase, game.roster.size()])
-	_announcement.rpc(text)
+## Display a centered announcement on every peer; count is the number of frags for "frags_remaining".
+func announce(event: String, count := 0) -> void:
+	Log.info("match", "Announcement sent: event=%s count=%d phase=%d players=%d" % [event, count, phase, game.roster.size()])
+	_announcement.rpc(event, count)
+
+
+static func announcement_text(event: String, count: int) -> String:
+	if event == "frags_remaining":
+		return Lang.n("%d frag left", "%d frags left", count) % count
+	return Lang.t(ANNOUNCEMENTS.get(event, event))
 
 
 ## After countdown, reset scores/items and respawn everyone at distinct spawns.
@@ -184,7 +204,7 @@ func _start_match() -> void:
 	for id in game.roster.keys():
 		taken.append(game.respawn_player(id, taken))
 	set_phase(Phase.PLAYING, timelimit)
-	announce("開打！", "match_started")
+	announce("match_started")
 	game.broadcast_scores()
 	Log.info("match", "Match started: fraglimit=%d timelimit_seconds=%.0f players=%d" % [fraglimit, timelimit, game.roster.size()])
 
@@ -196,7 +216,7 @@ func _time_up() -> void:
 	else:
 		overtime = true
 		set_phase(Phase.PLAYING, 0.0)
-		announce("驟死賽！下一殺決勝負", "sudden_death")
+		announce("sudden_death")
 
 
 ## Return all tied score leaders.
@@ -239,9 +259,10 @@ func _match_state(p: int, remaining: float, ot: bool, winner: int, winner_label:
 
 
 @rpc("authority", "call_local", "reliable")
-func _announcement(text: String) -> void:
+func _announcement(event: String, count: int) -> void:
+	var text := announcement_text(event, count)
 	game.announced.emit(text)
-	game.huds_call("announce", [text])
+	game.huds_call("announce", [text, event])
 
 
 ## Reset accuracy at match start; respawning resets equipment and health.

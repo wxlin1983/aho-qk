@@ -17,35 +17,35 @@ class_name MapList
 ## Station zone order (01 foundry through 08 crusher; MAP_PLAN.md).
 const LIST := [
 	# The <id>2 suffix dates from the rebuild that replaced the CSG maps; geometry is models/maps/<id>.glb.
-	{"id": "foundry2", "name": "熔爐", "scene": "res://maps/foundry2.tscn", "players": "4~8 人",
-			"desc": "中央熔煉塔，周圍是渠道和三面平台\n牆後維修道繞背，南側澆鑄室有熔漿"},
-	{"id": "mineshaft2", "name": "採掘井", "scene": "res://maps/mineshaft2.tscn", "players": "4~8 人",
-			"desc": "三圈環道往下，圍著吊在坑中的鑽頭\n東側是裸露岩壁，坑底外有下層走廊"},
-	{"id": "dock2", "name": "貨運碼頭", "scene": "res://maps/dock2.tscn", "players": "4~8 人",
-			"desc": "76 公尺跑道，旁邊是會摔死的深谷\n跳台過谷，兩端控制室互傳"},
-	{"id": "reactor2", "name": "反應爐", "scene": "res://maps/reactor2.tscn", "players": "6~8 人",
-			"desc": "六座各不相同的橋通往中央反應柱\n橋下維修層用跳台上島，斷橋要跳"},
-	{"id": "hydro2", "name": "水耕農場", "scene": "res://maps/hydro2.tscn", "players": "4~6 人",
-			"desc": "四階梯田，作物由低到高分辨樓層\n東側弧形大窗，梯田下有泵浦室和隧道"},
-	{"id": "radiator2", "name": "散熱陣列", "scene": "res://maps/radiator2.tscn", "players": "4~8 人",
-			"desc": "露天三巷，兩側巷道有高過視線的坡\n天橋沒有欄杆，兩端缺口通往太空"},
-	{"id": "tower2", "name": "指揮塔", "scene": "res://maps/tower2.tscn", "players": "4~6 人",
-			"desc": "中庭貫穿四層，北側光井也能往上爬\n1F 豎井傳送到全開放的觀景台"},
-	{"id": "crusher2", "name": "碎礦場", "scene": "res://maps/crusher2.tscn", "players": "6~8 人",
-			"desc": "鏽紅、鋼藍兩座基地夾著中庭\n地下隧道傳送到對面，別被逼進碎礦機"},
-	{"id": "mooring", "name": "繫泊場", "scene": "res://maps/mooring.tscn", "players": "4~8 人",
-			"desc": "五座平台懸在太空，靠跳台來回\n甲板下有貨艙，掉下去就死"},
+	{"id": "foundry2", "name": "Foundry", "scene": "res://maps/foundry2.tscn", "players": "4~8",
+			"desc": "Smelting tower in the middle, ringed by channels and platforms on three sides\nService tunnels behind the walls; molten metal in the south casting room"},
+	{"id": "mineshaft2", "name": "Mine Shaft", "scene": "res://maps/mineshaft2.tscn", "players": "4~8",
+			"desc": "Three ring walkways lead down around a drill hung in the pit\nBare rock on the east side, a lower corridor outside the pit floor"},
+	{"id": "dock2", "name": "Cargo Dock", "scene": "res://maps/dock2.tscn", "players": "4~8",
+			"desc": "A 76 m runway beside a deadly drop\nJump pads cross the gap; teleporters link the control rooms at both ends"},
+	{"id": "reactor2", "name": "Reactor", "scene": "res://maps/reactor2.tscn", "players": "6~8",
+			"desc": "Six different bridges lead to the central reactor column\nJump pads on the level below reach the island; one broken bridge must be jumped"},
+	{"id": "hydro2", "name": "Hydroponics", "scene": "res://maps/hydro2.tscn", "players": "4~6",
+			"desc": "Four terraces; the crops grow taller with each level\nA long curved window to the east, a pump room and tunnel under the terraces"},
+	{"id": "radiator2", "name": "Radiator Array", "scene": "res://maps/radiator2.tscn", "players": "4~8",
+			"desc": "Three open lanes; the ramps in the side lanes rise above eye level\nBridges without railings, gaps at both ends open into space"},
+	{"id": "tower2", "name": "Command Tower", "scene": "res://maps/tower2.tscn", "players": "4~6",
+			"desc": "An atrium through four floors, and a light well to climb on the north side\nThe shaft on 1F teleports to the open observation deck"},
+	{"id": "crusher2", "name": "Ore Crusher", "scene": "res://maps/crusher2.tscn", "players": "6~8",
+			"desc": "A rust-red and a steel-blue base with a courtyard between them\nTunnels teleport to the far side; do not get pushed into the crusher"},
+	{"id": "mooring", "name": "Mooring Yard", "scene": "res://maps/mooring.tscn", "players": "4~8",
+			"desc": "Five platforms hang in space, linked by jump pads\nCargo holds lie under the deck; falling off is fatal"},
 ]
 ## Open test ground with fixed coordinates for the automated tests; servers can host it, menus do not list it.
 const TEST_MAPS := [
-	{"id": "arena", "name": "Arena（測試場）", "scene": "res://maps/arena.tscn", "players": "2~6 人", "desc": ""},
+	{"id": "arena", "name": "Arena (test)", "scene": "res://maps/arena.tscn", "players": "2~6", "desc": ""},
 ]
 ## Offline practice levels (docs/PRACTICE_LEVELS.md).
 const PRACTICE := [
-	{"id": "training", "name": "訓練場", "scene": "res://maps/training.tscn",
-			"desc": "分站練 strafe 跳遠、火箭跳、跳台和基本動作\n盡頭有無限直道，過關會亮燈"},
-	{"id": "gunrange", "name": "武器靶場", "scene": "res://maps/gunrange.tscn",
-			"desc": "5 到 60 公尺的固定靶和移動靶\n全部武器、無限彈藥，看板顯示傷害和命中率"},
+	{"id": "training", "name": "Training Ground", "scene": "res://maps/training.tscn",
+			"desc": "Stations for strafe jumps, rocket jumps, jump pads and basic movement\nAn endless straight at the end; cleared exercises light up"},
+	{"id": "gunrange", "name": "Gun Range", "scene": "res://maps/gunrange.tscn",
+			"desc": "Fixed and moving targets from 5 to 60 m\nEvery weapon with unlimited ammo; a board shows damage and accuracy"},
 ]
 const DEFAULT := "foundry2"
 
@@ -60,4 +60,4 @@ static func find(id: String) -> Dictionary:
 
 static func name_of(id: String) -> String:
 	var m := find(id)
-	return m.name if not m.is_empty() else id
+	return Lang.t(m.name) if not m.is_empty() else id

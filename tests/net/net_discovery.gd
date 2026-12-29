@@ -4,6 +4,7 @@ extends SceneTree
 ##   --role find --name X discovers, joins the dedicated server, and waits for host expiry.
 
 const OwnRooms := preload("res://tests/net/own_rooms.gd")
+const MatchFlow := preload("res://net/match_flow.gd")
 
 var args := {}
 var game: Node
@@ -43,7 +44,8 @@ func _run() -> void:
 	out("FOUND %d after=%.1f" % [OwnRooms.of(d).size(), t])
 	var ded: Dictionary = {}
 	for e in OwnRooms.of(d):
-		out("ROOM name=%s players=%d/%d rules=%s phase=%s ip=%s port=%d" % [e.name, e.players, e.max, e.rules, e.phase, e.ip, e.port])
+		out("ROOM name=%s players=%d/%d rules=%s phase=%s ip=%s port=%d" % [e.name, e.players, e.max,
+				MatchFlow.format_rules(e.fraglimit, e.timelimit, e.cpm), MatchFlow.phase_text(e.phase), e.ip, e.port])
 		if e.name == "測試房":
 			ded = e
 	if ded.is_empty():

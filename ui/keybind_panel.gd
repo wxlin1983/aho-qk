@@ -41,15 +41,15 @@ func _ready() -> void:
 	panel.add_child(v)
 
 	var title := Label.new()
-	title.text = "按鍵設定"
+	title.text = Lang.t("Key bindings")
 	title.add_theme_font_size_override("font_size", 26)
 	v.add_child(title)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
-	_tab_keys = _tab_button("鍵盤滑鼠", false)
+	_tab_keys = _tab_button(Lang.t("Keyboard and mouse"), false)
 	tabs.add_child(_tab_keys)
-	_tab_pad = _tab_button("手把", true)
+	_tab_pad = _tab_button(Lang.t("Controller"), true)
 	_tab_pad.name = "TabPad"
 	tabs.add_child(_tab_pad)
 	_hint = Label.new()
@@ -79,20 +79,20 @@ func _ready() -> void:
 	bottom.add_theme_constant_override("separation", 12)
 	v.add_child(bottom)
 	var reset := Button.new()
-	reset.text = "全部恢復預設"
+	reset.text = Lang.t("Restore all defaults")
 	reset.pressed.connect(func() -> void:
 		if _pad:
 			Settings.reset_pad_bindings()
 		else:
 			Settings.reset_bindings()
 		_commit()
-		_msg.text = "已恢復預設的手把按鍵" if _pad else "已恢復預設按鍵")
+		_msg.text = Lang.t("Controller bindings restored to defaults") if _pad else Lang.t("Key bindings restored to defaults"))
 	bottom.add_child(reset)
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(fill)
 	var done := Button.new()
-	done.text = "完成"
+	done.text = Lang.t("Done")
 	done.custom_minimum_size = Vector2(120, 36)
 	done.pressed.connect(queue_free)
 	bottom.add_child(done)
@@ -114,15 +114,15 @@ func _show_page(pad: bool) -> void:
 	_stop("")
 	_tab_keys.button_pressed = not pad
 	_tab_pad.button_pressed = pad
-	_hint.text = ("A 選擇綁定　·　X 清除所選綁定　·　B 關閉　·　重新綁定時按 Start 取消"
-			if pad else "點一格再按新的鍵或滑鼠鍵　·　Esc 取消　·　Backspace 清除") + "　·　已被使用的鍵會和原本的動作互換"
+	_hint.text = (Lang.t("A: Change   ·   X: Clear   ·   B: Close   ·   Start cancels while waiting for a button")
+			if pad else Lang.t("Click a slot, then press the new key or mouse button   ·   Esc: Cancel   ·   Backspace: Clear")) + "　·　" + Lang.t("A key already in use swaps with the other action")
 	for c in _grid.get_children():
 		_grid.remove_child(c)
 		c.queue_free()
 	_buttons.clear()
 	for a in _actions():
 		var l := Label.new()
-		l.text = a[1]
+		l.text = Lang.t(a[1])
 		l.custom_minimum_size = Vector2(180, 0)
 		_grid.add_child(l)
 		for slot in 2:
@@ -147,7 +147,7 @@ func _listen(action: String, slot: int) -> void:
 	_listen_action = action
 	_listen_slot = slot
 	_refresh()
-	_buttons["%s:%d" % [action, slot]].text = "按下手把的按鈕…" if _pad else "按下新的鍵…"
+	_buttons["%s:%d" % [action, slot]].text = Lang.t("Press a controller button…") if _pad else Lang.t("Press a new key…")
 
 
 func _input(event: InputEvent) -> void:
@@ -159,7 +159,7 @@ func _input(event: InputEvent) -> void:
 				var action: String = focused.get_meta("binding_action")
 				Settings.pad_unbind(action, int(focused.get_meta("binding_slot")))
 				_commit()
-				_msg.text = "已清除「%s」的所選綁定" % Settings.pad_action_label(action)
+				_msg.text = Lang.t("Cleared the selected binding of \"%s\"") % Settings.pad_action_label(action)
 			return
 		if (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) \
 				or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B):
@@ -193,7 +193,7 @@ func _input(event: InputEvent) -> void:
 	_stop(action)
 	_commit()
 	if swapped != "":
-		_msg.text = "「%s」原本用的鍵改給「%s」" % [_label_of(swapped), _label_of(action)]
+		_msg.text = Lang.t("The key of \"%s\" now belongs to \"%s\"") % [_label_of(swapped), _label_of(action)]
 	else:
 		_msg.text = "%s → %s" % [_label_of(action), Settings.label_of(code)]
 
@@ -222,13 +222,13 @@ func _input_pad(event: InputEvent) -> void:
 	if code == Settings.PAD_FIXED:
 		_stop("")
 		_refresh()
-		_msg.text = "取消"
+		_msg.text = Lang.t("Cancelled")
 		return
 	var action := _listen_action
 	var swapped := Settings.pad_bind(action, _listen_slot, code)
 	_stop(action)
 	_commit()
-	_msg.text = ("「%s」原本用的按鈕改給「%s」" % [Settings.pad_action_label(swapped), Settings.pad_action_label(action)]
+	_msg.text = (Lang.t("The button of \"%s\" now belongs to \"%s\"") % [Settings.pad_action_label(swapped), Settings.pad_action_label(action)]
 			if swapped != "" else "%s → %s" % [Settings.pad_action_label(action), Settings.pad_label_of(code)])
 
 
@@ -257,5 +257,5 @@ func _refresh() -> void:
 func _label_of(action: String) -> String:
 	for a in Settings.ACTIONS:
 		if a[0] == action:
-			return a[1]
+			return Lang.t(a[1])
 	return action

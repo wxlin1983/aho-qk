@@ -44,8 +44,8 @@ func refresh(me: Node) -> void:
 	used.sort_custom(func(a, b): return w.stats[a.id].shots > w.stats[b.id].shots)
 	for d in used.slice(0, 4):
 		var st: Dictionary = w.stats[d.id]
-		_card(d.name, d.color, "%d%%" % roundi(100.0 * st.hits / st.shots),
-				"%d 殺 · 命中 %d/%d" % [st.kills, st.hits, st.shots])
+		_card(Lang.t(d.name), d.color, "%d%%" % roundi(100.0 * st.hits / st.shots),
+				Lang.t("Kills %d · Hits %d/%d") % [st.kills, st.hits, st.shots])
 	_hide_unused()
 	weapons.visible = not used.is_empty()
 	items.visible = not me.items_taken.is_empty()
@@ -55,11 +55,11 @@ func refresh(me: Node) -> void:
 		keys.sort_custom(func(a, b): return me.items_taken[a] > me.items_taken[b])
 		var parts := []
 		for k in keys.slice(0, 3):
-			parts.append("%s ×%d" % [k, me.items_taken[k]])
+			parts.append("%s ×%d" % [ItemDefs.display_name(ItemDefs.find(k)), me.items_taken[k]])
 		var total := 0
 		for n in me.items_taken.values():
 			total += n
-		items.text = "撿到 %d 個物品　　%s" % [total, " · ".join(parts)]
+		items.text = "%s　　%s" % [Lang.t("Items picked up: %d") % total, " · ".join(parts)]
 
 
 ## Hide the panel (split screen during play, or no local player).

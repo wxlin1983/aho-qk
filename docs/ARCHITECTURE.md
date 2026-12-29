@@ -95,7 +95,10 @@ bots/
 core/
   log.gd                  紀錄
   pad_input.gd            單支手把輸入、死區、視角曲線、按鍵讀取
-  app.gd                  App autoload：啟動資訊、換場景、卡頓監看
+  app.gd                  App autoload：啟動資訊、套用介面語言、換場景、卡頓監看
+  lang.gd                 介面語言：載入翻譯、選字型、取得譯文
+
+i18n/<語言>.po            繁中、簡中、日文的譯文；英文就是程式裡的原文，沒有檔案
 
 tests/run_all.sh          完整功能測試入口，依序執行並保留完整輸出
 tests/                    各項功能測試 (*_test.gd)
@@ -264,6 +267,19 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 
 **新的 RPC**：RPC 是照節點路徑配對的，所以放在 `NetGame` 或它的固定名字子節點 (`Match`、`ItemSync`、`Combat`、`ShotFx`、`Bots`) 上。伺服器收到時用 `sender()` 判斷是誰送的，不要相信參數裡的 id。
 
+## 介面語言 (core/lang.gd)
+
+介面有繁體中文、簡體中文、英文、日文，在設定裡切換，馬上生效。沒選過就跟隨系統語言，不支援的語言用英文。
+
+- **程式裡寫英文原文當鍵值** (決策)：`Lang.t("Settings")`；有單複數的用 `Lang.n("%d player", "%d players", n) % n`。`const` 表格 (武器、物品、地圖、按鍵…) 只存英文，顯示時才翻。
+- **加或改文字**：同時更新 `i18n/` 的三個 PO 檔。改英文原文等於換鍵值，三個檔的 `msgid` 都要改。佔位符 (`%s`、`%d`) 的數量和順序要和英文相同。新的 `const` 表格要加進 `tests/lang_test.gd` 的 `_source_texts()`。
+- **寫整句，不要拼**：語序各語言不同，左右、開關這類差異寫成兩個完整的句子。
+- **不要用文字判斷邏輯，也不要在網路上傳譯文**：傳代號和數字，由每台電腦翻成自己的語言 (例如 `MatchFlow.announce` 傳事件、房間廣播傳地圖 id 和規則數字)。房間名稱和玩家名稱是資料，照原樣顯示。
+- **地圖場地上的文字不翻譯** (決策)：招牌、說明牌和看板維持繁體中文。靶場看板上目前武器的名稱取自武器表，會跟著介面語言。
+- 一次只載入一種語言：全部登記的話，繁中缺的字 Godot 會拿簡中來補。節點的自動翻譯整個關掉，取名叫「Settings」的玩家才不會被翻譯。
+- 換語言時字型的優先順序也會換 (同一個漢字在各地字形不同)，其他地區的字型留作備援，給玩家名稱用。
+- 切換後要重建的畫面 (選單、暫停選單) 處理 `NOTIFICATION_TRANSLATION_CHANGED`。欄位寬度用 `W.align_labels()` 依文字決定，不要寫死。
+
 ## 紀錄 (core/log.gd)
 
 遊戲名稱是 **aho qk**。程式內的識別碼一律用 `aho-qk`：使用者目錄 `godot/app_userdata/aho-qk` (`project.godot`)、區網封包、日誌檔名和測試鎖；環境變數的前綴是 `AHOQK_`。使用者目錄和區網識別碼不要隨意改：前者會讓玩家的設定消失，後者會讓不同版本看不到彼此的房間。
@@ -273,7 +289,7 @@ Log.info("net", "Player joined: name=%s" % name)
 Log.debug("bot", "Goal changed: goal=%s" % goal)  # Hidden unless debug is enabled.
 ```
 
-- 日誌訊息和程式註解使用英文；介面文字維持繁體中文，玩家名稱等原始資料保留原文。
+- 日誌訊息和程式註解使用英文，玩家名稱等原始資料保留原文。介面文字見「介面語言」。
 - 一行格式：`17:52:15.550 I net    Player joined: id=1000000 name=鐵柱 bot=true guest=false skill=3 players=1`
 - 同時寫進 `user://logs/aho-qk_日期_時間_角色_pid.log` (Linux：`~/.local/share/godot/app_userdata/aho-qk/logs/`；Windows：`%APPDATA%\godot\app_userdata\aho-qk\logs\`)，保留最多 10 個，清理時不刪除本行程正在寫入的檔案。
 - 等級：`--log-level debug|info|warn|error` 或環境變數 `AHOQK_LOG_LEVEL`；`--no-log-file` 不寫檔。
@@ -283,7 +299,7 @@ Log.debug("bot", "Goal changed: goal=%s" % goal)  # Hidden unless debug is enabl
 
 ## 效能注意事項
 
-- 介面字型用含中文的系統字型 (`fonts/ui_font.tres`)。**不要用字型裡沒有的符號** (例如「⟶」)：每次排版都要找系統備援字型，一次 ~30 ms，畫面會頓。
+- 介面字型用含中文的系統字型 (`fonts/ui_font.tres`，名稱清單由 `core/lang.gd` 依語言設定)。**不要用字型裡沒有的符號** (例如「⟶」)：每次排版都要找系統備援字型，一次 ~30 ms，畫面會頓。
 - 第一次出現的特效會編譯 shader：開場用 `Fx.warmup` 預熱。
 - 鎖 120 fps (和 120 Hz 物理一對一)，設定裡可以改。目標筆電的螢幕是 144 Hz，所以正好 120 fps 是設定上限，不是螢幕鎖住。
 - 量測方法見 [效能基準](BENCHMARKS.md)，實測結果放 `benchmarks/`。
