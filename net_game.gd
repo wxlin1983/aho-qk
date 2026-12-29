@@ -37,6 +37,7 @@ const PowerupSync := preload("res://net/powerup_sync.gd")
 const ShotFx := preload("res://net/shot_fx.gd")
 const Combat := preload("res://net/combat.gd")
 const BotManager := preload("res://net/bot_manager.gd")
+const SpawnPicker := preload("res://net/spawn_picker.gd")
 
 const DEFAULT_PORT := 27960
 const MAX_PLAYERS := 8
@@ -619,7 +620,8 @@ func _unique_name(n: String) -> String:
 	return result
 
 
-## Choose a spawn far from other players; taken contains positions assigned during simultaneous respawns.
+## Choose a spawn away from other players and out of their sight (net/spawn_picker.gd); taken contains positions
+## assigned during simultaneous respawns.
 func _pick_spawn(for_id := 0, taken: Array = []) -> Node3D:
 	if _spawn_points.is_empty():
 		Log.warn("net", "Map has no spawns; using fallback position (0, 0, 10)")
@@ -627,19 +629,9 @@ func _pick_spawn(for_id := 0, taken: Array = []) -> Node3D:
 		add_child(fallback)
 		fallback.position = Vector3(0, 0.1, 10)
 		return fallback
-	var best: Node3D = _spawn_points[0]
-	var best_d := -1.0
-	for sp in _spawn_points:
-		var nearest := INF
-		for p in players.get_children():
-			if p is CharacterBody3D and p.name != str(for_id) and not p.dead:
-				nearest = minf(nearest, sp.global_position.distance_to(p.global_position))
-		for t in taken:
-			nearest = minf(nearest, sp.global_position.distance_to(t))
-		if nearest > best_d:
-			best_d = nearest
-			best = sp
-	return best
+	var others := players.get_children().filter(func(p: Node) -> bool:
+		return p is CharacterBody3D and p.name != str(for_id) and not p.dead)
+	return SpawnPicker.pick(_spawn_points, others, taken, get_world_3d().direct_space_state)
 
 
 ## MultiplayerSpawner invokes this on the server and every client.

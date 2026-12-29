@@ -82,6 +82,7 @@ net/
   net_body.gd             遠端角色內插、名字、腳步聲、死亡碎片
   net_discovery.gd        區網房間廣播與搜尋，UDP 27950
   match_flow.gd           比賽流程
+  spawn_picker.gd         選出生點：離敵人遠、不在視線內，再從前幾名隨機挑
   item_sync.gd            物品和死亡掉落物的同步
   powerup_sync.gd         強化道具的剩餘時間 (伺服器決定，廣播給所有人)
   shot_fx.gd              遠端開槍特效

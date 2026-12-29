@@ -46,6 +46,7 @@ bash tests/run_all.sh map net
 | 移動與顯示插值 | `movement stair interp` | Q3／CPM、樓梯、蹲走、跳台與不同幀率的插值 |
 | 武器與傷害 | `weapons beam damage` | 武器數值、投射物、光束起點、單機與伺服器傷害一致 |
 | 練習與物品 | `practice items powerup session` | 過關、拾取、強化道具、死亡與換場狀態 |
+| 出生點選擇 | `spawn` | 視線、距離、隨機挑選、同時重生不重疊 |
 | 音效與日誌 | `sound log` | 播放事件、日誌格式與保存 |
 | 介面與輸入 | `settings menu pad` | 設定、選單流程、手把與分割畫面輸入 |
 | 地圖與邊界 | `map edge` | 出生點、物品、導航、跳台、火箭跳邊界與欄杆 |
