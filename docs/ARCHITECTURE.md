@@ -56,7 +56,8 @@ weapons/
   weapon_models.gd        武器模型載入 (Blender glTF 或程式產生) 和槍口、外框計算，物品和角色也用
   projectile.gd           火箭、榴彈、電漿
   damage.gd               射線與爆炸範圍傷害
-  fx.gd                   彈痕、爆炸、光束等特效
+  fx.gd                   爆炸、火花、光束等特效；畫面由 fx_*.gdshader 產生
+  fx_marks.gd             彈孔和焦痕：整張地圖一個批次，會自己淡掉
   powerup_fx.gd           強化道具在角色和武器上的發光殼、隱形
 items/                    物品定義、地圖上的物品、外型 (item_models.gd)、死亡掉落物 (dropped_item.gd)
 audio/sfx.gd              音效播放；sounds/*.wav 由 tools/mix_sounds.py 混音
@@ -88,6 +89,7 @@ net/
   powerup_sync.gd         強化道具的剩餘時間 (伺服器決定，廣播給所有人)
   shot_fx.gd              遠端開槍特效
   bot_manager.gd          bot 名單與導航管理
+characters/ground_shadow.gd   角色腳下的陰影
 characters/character_model.gd
                           人物造型、動作、仰角、武器、玩家顏色與碎片
 bots/

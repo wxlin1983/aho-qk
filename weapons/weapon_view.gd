@@ -15,6 +15,8 @@ const VIEW_YAW := 3.0            # Slight muzzle convergence toward the crosshai
 const VIEW_SCALE := 0.45
 const VIEW_FOV := 90.0           # cg_fov the viewmodel is drawn for; its screen size ignores the FOV setting.
 const SPIN_SPEED := 40.0         # Gauntlet rotor speed in radians/s.
+const FLASH := 0.085            # Radius of the muzzle flash in meters; it must show past a wide barrel.
+const FLASHES := {"sg": 0.13, "gl": 0.15, "rl": 0.17, "rg": 0.12}
 const BEAM_RANGE := 768.0        # Lightning gun range in units, for redrawing the beam as the view turns.
 
 var weapons: Node3D              # The owning weapon_manager.gd.
@@ -54,6 +56,16 @@ func on_fire(d: Dictionary) -> void:
 	_recoil = 1.0
 	if d.type != "beam" and d.type != "melee":
 		_flash_time = 0.05
+		if _muzzle_flash:
+			_muzzle_flash.scale = Vector3.ONE * flash_radius(d)
+			_muzzle_flash.set_instance_shader_parameter("seed", randf())
+			_muzzle_flash.set_instance_shader_parameter("tint", Fx.flash_color(d.color))
+		if _muzzle_flash == null or _layers:        # The gun in the hands of a bot, or of the other player in split screen.
+			Fx.muzzle_flash(weapons.world_root(), _hand(), d.color, flash_radius(d) * 1.6, _body_layer() if _layers else 1)
+
+
+static func flash_radius(d: Dictionary) -> float:
+	return FLASHES.get(d.id, FLASH)
 
 
 ## Lightning beam, held 0.1 s and redrawn every frame.
@@ -67,7 +79,7 @@ func show_trail(end: Vector3, color: Color) -> void:
 
 
 func _make_beam() -> Node3D:
-	var line := Fx.make_line(self, WeaponDefs.LIST[WeaponDefs.index_of("lg")].color, 0.025, 0.85)
+	var line := Fx.make_line(self, WeaponDefs.LIST[WeaponDefs.index_of("lg")].color)
 	line.top_level = true           # Use world coordinates so effects do not move with the player.
 	line.visible = false
 	return line
@@ -165,9 +177,9 @@ func _process(delta: float) -> void:
 ## Beam and trails, once the gun is in its place for this frame.
 func _draw_lines() -> void:
 	for t in _trails:
-		Fx.trail(weapons.world_root(), muzzle(), t[0], t[1], 0.02, 0.6, _layers if _layers else 1)
+		Fx.trail(weapons.world_root(), muzzle(), t[0], t[1], 0.6, _layers if _layers else 1)
 		if _layers:
-			Fx.trail(weapons.world_root(), _hand(), t[0], t[1], 0.02, 0.6, _body_layer())
+			Fx.trail(weapons.world_root(), _hand(), t[0], t[1], 0.6, _body_layer())
 	_trails.clear()
 	if _beam_time > 0.0:
 		var eye := _eye()
@@ -194,8 +206,15 @@ func _build_viewmodels() -> void:
 		_view_root.add_child(m)
 		models.append(m)
 		_view_poses.append(_view_pose(m))
-	_muzzle_flash = Fx.sphere(0.05, Fx.glow_material(Color(1, 0.9, 0.6), 6.0))
+	_muzzle_flash = Fx.blast(Color.WHITE, FLASH)
+	_muzzle_flash.set_instance_shader_parameter("age", 0.12)
+	_muzzle_flash.set_instance_shader_parameter("pull", 0.0)
 	_muzzle_flash.visible = false
+	var light := OmniLight3D.new()         # Lights up the walls around the gun for the moment of the shot.
+	light.light_color = Color(1.0, 0.8, 0.5)
+	light.omni_range = 5.0
+	light.light_energy = 0.9
+	_muzzle_flash.add_child(light)
 	_view_root.add_child(_muzzle_flash)
 
 

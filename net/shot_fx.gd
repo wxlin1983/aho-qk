@@ -8,6 +8,7 @@ extends Node3D
 ## Claimed shooter identities must belong to the sending transport peer; see _shooter_of.
 
 const Projectile := preload("res://weapons/projectile.gd")
+const WeaponView := preload("res://weapons/weapon_view.gd")
 const BEAM_HOLD := 0.1             # Hide lightning when no update arrives within this interval.
 
 var game: Node                     # NetGame
@@ -39,7 +40,7 @@ func _resolved_bullets(shooter_id: int, weapon: int, origin: Vector3, points: Pa
 	if shooter and shooter.is_local():
 		var d: Dictionary = WeaponDefs.LIST[weapon]
 		for point in points:
-			Fx.impact(self, point, d.color)
+			Fx.impact(self, point, d.color, 0.06, origin)
 		if damage > 0.0:
 			shooter.get_node("Weapons").confirm_remote_hit(d.id, shot_id, damage)
 		return
@@ -146,13 +147,15 @@ func _draw_fire(shooter_id: int, weapon: int, a: Vector3, b: Vector3, points: Pa
 	# Draw rail/lightning from the held muzzle; retain actual origins for projectile trajectories.
 	var hand: Vector3 = shooter.get_node("Net").muzzle()
 	var beam_from := hand if hand != Vector3.INF and hand.distance_to(a) < 1.5 else a
+	if d.type != "beam" and d.type != "melee":
+		Fx.muzzle_flash(self, beam_from, d.color, WeaponView.flash_radius(d) * 1.6)
 	match d.type:
 		"bullet":
 			for pt in points:
-				Fx.impact(self, pt, d.color)
+				Fx.impact(self, pt, d.color, 0.06, a)
 		"rail":
-			Fx.trail(self, beam_from, b, d.color, 0.02, 0.6)
-			Fx.impact(self, b, d.color, 0.1)
+			Fx.trail(self, beam_from, b, d.color, 0.6)
+			Fx.impact(self, b, d.color, 0.1, a)
 		"beam":
 			_show_beam(shooter_id, beam_from, b, d.color)
 		"projectile":
@@ -200,7 +203,7 @@ func _reconcile_prediction(proj_id: int, pos: Vector3, shooter_id: int) -> void:
 
 func _show_beam(id: int, a: Vector3, b: Vector3, color: Color) -> void:
 	if not _beams.has(id):
-		var line := Fx.make_line(self, color, 0.025, 0.85)
+		var line := Fx.make_line(self, color)
 		line.top_level = true
 		_beams[id] = [line, 0.0, a, b]
 	var e: Array = _beams[id]

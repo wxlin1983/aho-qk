@@ -19,6 +19,7 @@ var visual_only := false
 ## Server copy of a remote projectile: deals damage and relays its impact while drawing nothing.
 var quiet := false
 var _exclude: Array[RID] = []
+var _grenade: Node3D
 
 
 ## Set weapon, shooter, origin, and direction before adding to the tree.
@@ -45,16 +46,60 @@ func _ready() -> void:
 			mesh.height = 0.35
 			body.mesh = mesh
 			body.rotation.x = -PI / 2.0
-			body.material_override = Fx.glow_material(Color(0.8, 0.8, 0.8), 0.5)
+			body.material_override = _steel()
 			add_child(body)
-			var flame := Fx.sphere(0.08, Fx.glow_material(color, 4.0))
+			Fx.mark_figure(self)
+			var flame := Fx.glow(color, 0.3)
 			flame.position.z = 0.2
 			add_child(flame)
+			var tail := Fx.tail(color, 0.9, 0.055)
+			tail.position.z = 0.18
+			add_child(tail)
 		"plasma":
-			add_child(Fx.sphere(0.1, Fx.glow_material(color, 4.0)))
+			add_child(Fx.glow(color, 0.42))
 		"grenade":
-			add_child(Fx.sphere(0.12, Fx.glow_material(color.darkened(0.4), 0.8)))
+			_grenade = _make_grenade(color)
+			add_child(_grenade)
 	_face_velocity()
+
+
+static func _steel() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.24, 0.25, 0.25)
+	m.metallic = 0.6
+	m.roughness = 0.4
+	return m
+
+
+## Dark steel capsule with a glowing band in the weapon's color, which keeps it visible on the floor.
+static func _make_grenade(color: Color) -> Node3D:
+	var root := Node3D.new()
+	var shell := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.075
+	capsule.height = 0.26
+	capsule.radial_segments = 16
+	capsule.rings = 4
+	shell.mesh = capsule
+	shell.material_override = _steel()
+	root.add_child(shell)
+	var band := MeshInstance3D.new()
+	var ring := CylinderMesh.new()
+	ring.top_radius = 0.082
+	ring.bottom_radius = 0.082
+	ring.height = 0.055
+	ring.radial_segments = 16
+	band.mesh = ring
+	band.material_override = Fx.glow_material(color, 2.5)
+	root.add_child(band)
+	Fx.mark_figure(root)
+	return root
+
+
+## A flying grenade tumbles as fast as it moves; one that has come to rest lies still.
+func _process(delta: float) -> void:
+	if _grenade and not resting:
+		_grenade.rotate_x(-vel.length() * delta * 0.9)
 
 
 ## Q3 MISSILE_PRESTEP_TIME advances 50 ms at launch so projectiles do not emerge inside the muzzle.

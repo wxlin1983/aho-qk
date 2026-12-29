@@ -404,7 +404,7 @@ func _fire_melee(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> bool:
 	if hit.is_empty() or not hit.collider.has_method("take_damage"):
 		return false
 	_hurt(hit.collider, d.damage, fwd)
-	Fx.impact(world_root(), hit.position, d.color, 0.12)
+	Fx.impact(world_root(), hit.position, d.color, 0.12, muzzle)
 	return true
 
 
@@ -421,7 +421,7 @@ func _fire_bullets(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> void:
 		if hit.is_empty():
 			continue
 		_hurt(hit.collider, d.damage, dir)
-		Fx.impact(world_root(), hit.position, d.color)
+		Fx.impact(world_root(), hit.position, d.color, 0.06, muzzle)
 		impacts.append(hit.position)
 	_send_fire(muzzle, Vector3.ZERO, impacts)
 
@@ -440,7 +440,7 @@ func _fire_rail(d: Dictionary, muzzle: Vector3, fwd: Vector3) -> void:
 			break
 		exclude.append(hit.rid)
 	view.show_trail(stop, d.color)
-	Fx.impact(world_root(), stop, d.color, 0.1)
+	Fx.impact(world_root(), stop, d.color, 0.1, muzzle)
 	_send_fire(muzzle, stop)
 
 

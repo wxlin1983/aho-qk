@@ -57,3 +57,14 @@ static func trace(world: World3D, from: Vector3, to: Vector3, exclude: Array[RID
 	var q := PhysicsRayQueryParameters3D.create(from, to, HIT_MASK)
 	q.exclude = exclude
 	return world.direct_space_state.intersect_ray(q)
+
+
+## The same for the map alone: people and practice targets do not count as walls.
+static func trace_map(world: World3D, from: Vector3, to: Vector3, exclude: Array[RID] = []) -> Dictionary:
+	var skip := exclude.duplicate()
+	for i in 8:
+		var hit := trace(world, from, to, skip)
+		if hit.is_empty() or not hit.collider.has_method("take_damage"):
+			return hit
+		skip.append(hit.rid)
+	return {}

@@ -1,12 +1,22 @@
 class_name Fx
 extends RefCounted
-## Procedural effects use primitive meshes and emissive materials without asset files.
+## Procedural effects: primitive meshes, emissive materials and shaders, without texture files.
 
 ## Render layer of characters, weapons and pickups. The map stays on layer 1, so maps/map_base.gd can aim lights at
 ## moving things only: baked lamps do not reach them. Split screen moves local players to layers 11-14 instead
 ## (ui/split_view.gd).
 const FIGURE_LAYER := 1 << 2
 const FIGURE_LIGHT_MASK := FIGURE_LAYER | (0b1111 << 10)
+const BLAST := preload("res://weapons/fx_blast.gdshader")
+const SPARKS := preload("res://weapons/fx_sparks.gdshader")
+const BOLT := preload("res://weapons/fx_bolt.gdshader")
+const GLOW := preload("res://weapons/fx_glow.gdshader")
+const Marks := preload("res://weapons/fx_marks.gd")
+
+static var _quad: QuadMesh             # Shared by every fireball and puff, with its material.
+static var _glow_quad: QuadMesh
+static var _ribbon: ArrayMesh
+static var _bursts := {}               # Spark count -> ArrayMesh.
 
 
 ## Put every mesh under node on the figure layer and light it from the map's light probes.
@@ -50,89 +60,268 @@ static func sphere(radius: float, mat: Material) -> MeshInstance3D:
 	return mi
 
 
-## Explosion: brief white-yellow core, expanding fading weapon-colored fireball, faint gray smoke, and flash light.
-## Use warmed unlit transparent material variants to avoid first-explosion shader stalls.
+## Quad that weapons/fx_blast.gdshader turns into a fireball or smoke; radius in meters.
+static func blast(color: Color, radius: float, smoke := false) -> MeshInstance3D:
+	if _quad == null:
+		_quad = QuadMesh.new()
+		_quad.size = Vector2(2.0, 2.0)
+		_quad.material = _shader_material(BLAST)
+	var mi := _still(_quad)
+	mi.scale = Vector3.ONE * radius
+	mi.set_instance_shader_parameter("tint", color)
+	mi.set_instance_shader_parameter("seed", randf())
+	mi.set_instance_shader_parameter("smoke", 1.0 if smoke else 0.0)
+	mi.set_instance_shader_parameter("pull", radius * 0.5)
+	return mi
+
+
+## Burst of count streaks that fly out around +Y of the node; speed in m/s.
+static func sparks(color: Color, count: int, speed: float, life: float, width := 0.012) -> MeshInstance3D:
+	if not _bursts.has(count):
+		_bursts[count] = _burst_mesh(count)
+	var mi := _still(_bursts[count])
+	mi.scale = Vector3.ONE * speed
+	mi.set_instance_shader_parameter("tint", color)
+	mi.set_instance_shader_parameter("life", life)
+	mi.set_instance_shader_parameter("width", width)
+	return mi
+
+
+static func _still(mesh: Mesh) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # It never moves; do not slide in from the origin.
+	return mi
+
+
+static func _shader_material(shader: Shader) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	return m
+
+
+## One quad per spark; CUSTOM0 holds its velocity (1 = the speed of the burst) and its share of the lifetime.
+static func _burst_mesh(count: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	for i in count:
+		var dir := Vector3.UP.rotated(Vector3.RIGHT, randf_range(0.1, 1.45)).rotated(Vector3.UP, TAU * (i + randf()) / count)
+		dir *= randf_range(0.35, 1.0)
+		var share := randf_range(0.5, 1.0)
+		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			st.set_custom(0, Color(dir.x, dir.y, dir.z, share))
+			st.set_uv(corner)
+			st.add_vertex(Vector3.ZERO)
+	st.set_material(_shader_material(SPARKS))
+	var mesh := st.commit()
+	mesh.custom_aabb = AABB(Vector3.ONE * -0.4, Vector3.ONE * 0.8)          # Scaled by the speed: how far they get.
+	return mesh
+
+
+## Flame behind a rocket: two crossed strips that fade toward the tail, along +Z.
+static func tail(color: Color, length: float, width: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: Vector3 in [Vector3.RIGHT, Vector3.UP]:
+		for corner: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, 1)]:
+			st.set_color(Color(color, 0.8) if corner.y == 0.0 else Color(color, 0.0))
+			st.add_vertex(side * corner.x * width + Vector3.BACK * corner.y * length)
+	var m := material(Color.WHITE, 0.99)
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	st.set_material(m)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Turn +Y of a node toward normal.
+static func _face(node: Node3D, pos: Vector3, normal: Vector3) -> void:
+	var size := node.scale
+	node.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, normal) if normal.y > -0.999 else Quaternion(Vector3.RIGHT, PI)), pos)
+	node.scale = size
+
+
+## Fireball in the weapon's color, sparks, a flash of light, thin smoke for rockets and grenades, and a scorch mark.
+## Everything but the mark is gone within 0.6 s (docs/ART_STYLE.md section 6).
 static func explosion(parent: Node, pos: Vector3, radius: float, color: Color) -> void:
-	if radius < 1.5:
-		Sfx.play_at("plasma_hit", pos, -6.0, randf_range(0.9, 1.1))
-	else:
+	var big := radius >= 1.5
+	if big:
 		Sfx.play_at("explode", pos, 2.0, randf_range(0.92, 1.05))
-	var mat := material(color, 0.55)
-	var ball := sphere(1.0, mat)
+	else:
+		Sfx.play_at("plasma_hit", pos, -6.0, randf_range(0.9, 1.1))
+	var wall := _wall_near(parent, pos)
+	var normal: Vector3 = wall.get("normal", Vector3.UP)
+	var ball := blast(color, radius * (0.5 if big else 0.6))
 	parent.add_child(ball)
-	ball.global_position = pos
-	ball.scale = Vector3.ONE * radius * 0.15
+	_rest(ball, pos, normal, radius * 0.24, not wall.is_empty())
 	var light := OmniLight3D.new()
 	light.light_color = color
 	light.omni_range = radius * 3.0
 	light.light_energy = 3.0
 	ball.add_child(light)
+	var burst := sparks(color, 26 if big else 8, 24.0 if big else 9.0, 0.55 if big else 0.25, 0.022 if big else 0.012)
+	parent.add_child(burst)
+	_face(burst, pos, normal)
 	var t := ball.create_tween().set_parallel(true)
-	t.tween_property(ball, "scale", Vector3.ONE * radius * 0.45, 0.2).set_ease(Tween.EASE_OUT)
-	t.tween_property(mat, "albedo_color:a", 0.0, 0.25)
+	t.tween_method(_age.bind(ball), 0.0, 1.0, 0.45 if big else 0.22)
+	t.tween_method(_age.bind(burst), 0.0, 0.55, 0.55)
 	t.tween_property(light, "light_energy", 0.0, 0.3)
-	t.chain().tween_callback(ball.queue_free)
-	# Small bright core lasting 0.12 s.
-	var core_mat := material(Color(1.0, 0.95, 0.8), 0.95)
-	var core := sphere(1.0, core_mat)
-	parent.add_child(core)
-	core.global_position = pos
-	core.scale = Vector3.ONE * radius * 0.12
-	var tc := core.create_tween().set_parallel(true)
-	tc.tween_property(core, "scale", Vector3.ONE * radius * 0.22, 0.12)
-	tc.tween_property(core_mat, "albedo_color:a", 0.0, 0.12)
-	tc.chain().tween_callback(core.queue_free)
-	# Only rockets/grenades add smoke; keep it faint, rising, and gone within one second for visibility.
-	if radius >= 1.5:
-		for i in 3:
-			var smoke_mat := material(Color(0.35, 0.34, 0.33), 0.0)
-			var puff := sphere(1.0, smoke_mat)
-			parent.add_child(puff)
-			var off := Vector3(randf_range(-0.4, 0.4), randf_range(0.0, 0.3), randf_range(-0.4, 0.4)) * radius * 0.3
-			puff.global_position = pos + off
-			puff.scale = Vector3.ONE * radius * 0.12
-			var ts := puff.create_tween().set_parallel(true)
-			ts.tween_property(puff, "scale", Vector3.ONE * radius * randf_range(0.28, 0.38), 1.0).set_ease(Tween.EASE_OUT)
-			ts.tween_property(puff, "global_position:y", puff.global_position.y + radius * 0.35, 1.0)
-			ts.tween_property(smoke_mat, "albedo_color:a", 0.3, 0.15)
-			ts.tween_property(smoke_mat, "albedo_color:a", 0.0, 0.8).set_delay(0.2)
-			ts.chain().tween_callback(puff.queue_free)
+	if big:
+		var puff := blast(color, radius * 0.5, true)
+		parent.add_child(puff)
+		_rest(puff, pos, normal, radius * 0.26, not wall.is_empty())
+		t.tween_method(_age.bind(puff), 0.0, 1.0, 0.6)
+		t.tween_property(puff, "global_position:y", puff.global_position.y + radius * 0.15, 0.6)
+		t.chain().tween_callback(puff.queue_free)
+	else:
+		t.chain()
+	t.tween_callback(burst.queue_free)
+	t.tween_callback(ball.queue_free)
+	if not wall.is_empty():
+		mark(parent, wall.position, normal, radius * (0.24 if big else 0.3), true)
 
 
-## Small impact spark.
-static func impact(parent: Node, pos: Vector3, color: Color, size := 0.06) -> void:
-	var mat := material(color, 1.0)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var s := sphere(size, mat)
-	parent.add_child(s)
-	s.global_position = pos
-	var t := s.create_tween()
-	t.tween_property(mat, "albedo_color:a", 0.0, 0.15)
-	t.tween_callback(s.queue_free)
+## Put a blast in front of the wall it happened at and let it fade toward that wall.
+static func _rest(node: MeshInstance3D, pos: Vector3, normal: Vector3, height: float, at_wall: bool) -> void:
+	_face(node, pos + normal * height, normal)
+	if at_wall:
+		node.set_instance_shader_parameter("lift", height + 0.03)
 
 
-## Cylinder from a to b for rail and lightning trails. Without physics interpolation, which would drag it behind the gun.
-static func make_line(parent: Node, color: Color, width: float, alpha := 1.0) -> Node3D:
-	var root := Node3D.new()
-	root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = width
-	mesh.bottom_radius = width
-	mesh.height = 1.0
-	mesh.radial_segments = 6
-	mesh.rings = 1
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = material(color, alpha)
+static func _age(value: float, node: MeshInstance3D) -> void:
+	node.set_instance_shader_parameter("age", value)
+
+
+## Sparks where a shot lands, and a hole if that is a wall. from: where the shot came from, to find the wall.
+static func impact(parent: Node, pos: Vector3, color: Color, size := 0.06, from := Vector3.INF) -> void:
+	var wall := {}
+	if from != Vector3.INF and from.distance_squared_to(pos) > 0.0001:
+		var dir := (pos - from).normalized()
+		wall = _wall(parent, pos - dir * 0.1, pos + dir * 0.1)
+	var normal: Vector3 = wall.get("normal", Vector3.UP)
+	var burst := sparks(color, 7, 4.0 + 30.0 * size, 0.25, 0.008)
+	parent.add_child(burst)
+	_face(burst, pos, normal)
+	var glint := blast(color, size * 2.0)
+	burst.add_child(glint)
+	glint.scale /= burst.scale
+	var t := burst.create_tween().set_parallel(true)
+	t.tween_method(_age.bind(burst), 0.0, 0.25, 0.25)
+	t.tween_method(_age.bind(glint), 0.0, 1.0, 0.12)
+	t.chain().tween_callback(burst.queue_free)
+	if not wall.is_empty():
+		mark(parent, pos, normal, size * 1.4, false)
+
+
+static func _wall(parent: Node, from: Vector3, to: Vector3) -> Dictionary:
+	var world := parent.get_viewport().find_world_3d()
+	return Damage.trace_map(world, from, to) if world else {}
+
+
+## The nearest wall or floor within reach of an explosion.
+static func _wall_near(parent: Node, pos: Vector3) -> Dictionary:
+	var best := {}
+	for dir: Vector3 in [Vector3.DOWN, Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var hit := _wall(parent, pos, pos + dir * 0.35)
+		if not hit.is_empty() and (best.is_empty() or pos.distance_to(hit.position) < pos.distance_to(best.position)):
+			best = hit
+	return best
+
+
+## Leave a mark on a wall. Near an edge it shrinks, or is left out, rather than hang in the air.
+static func mark(parent: Node, pos: Vector3, normal: Vector3, radius: float, scorch: bool) -> void:
+	if radius > 0.2:
+		while not _backed(parent, pos, normal, radius * 0.7):
+			radius *= 0.6
+			if radius < 0.2:
+				return
+	var marks: Node = parent.get_tree().get_first_node_in_group(Marks.GROUP)
+	if marks == null:
+		marks = Marks.new()
+		parent.add_child(marks)
+	marks.add(pos, normal, radius, scorch)
+
+
+static func _backed(parent: Node, pos: Vector3, normal: Vector3, reach: float) -> bool:
+	var side := normal.cross(Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT).normalized()
+	var up := normal.cross(side)
+	for corner: Vector3 in [side + up, side - up, -side + up, -side - up]:
+		var at := pos + corner * reach
+		if _wall(parent, at + normal * 0.05, at - normal * 0.05).is_empty():
+			return false
+	return true
+
+
+## Ball of light, radius in meters including the halo.
+static func glow(color: Color, radius: float) -> MeshInstance3D:
+	if _glow_quad == null:
+		_glow_quad = QuadMesh.new()
+		_glow_quad.size = Vector2(2.0, 2.0)
+		_glow_quad.material = _shader_material(GLOW)
+	var mi := MeshInstance3D.new()             # Not _still(): it flies.
+	mi.mesh = _glow_quad
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.rotation.x = -PI / 2.0          # Rotate the cylinder's Y axis onto -Z.
+	mi.scale = Vector3.ONE * radius
+	mi.set_instance_shader_parameter("tint", color)
+	return mi
+
+
+## Flash at a gun that somebody else holds. Players see their own on the viewmodel (weapons/weapon_view.gd).
+static func muzzle_flash(parent: Node, pos: Vector3, color: Color, radius: float, layers := 1) -> void:
+	var ball := blast(flash_color(color), radius)
+	ball.layers = layers
+	ball.set_instance_shader_parameter("pull", 0.0)
+	parent.add_child(ball)
+	ball.global_position = pos
+	var t := ball.create_tween()
+	t.tween_method(_age.bind(ball), 0.1, 0.5, 0.06)
+	t.tween_callback(ball.queue_free)
+
+
+static func flash_color(weapon: Color) -> Color:
+	return Color(1.0, 0.72, 0.4).lerp(weapon, 0.35)
+
+
+## Lightning, or a rail trail, between two points; place it with set_line(). Without physics interpolation, which would
+## drag it behind the gun.
+static func make_line(parent: Node, color: Color, rail := false) -> Node3D:
+	if _ribbon == null:
+		_ribbon = _ribbon_mesh()
+	var line := Node3D.new()
+	line.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var mi := _still(_ribbon)
+	mi.set_instance_shader_parameter("tint", color)
+	mi.set_instance_shader_parameter("rail", 1.0 if rail else 0.0)
+	mi.set_instance_shader_parameter("seed", randf())
 	mi.name = "Mesh"
-	root.add_child(mi)
-	parent.add_child(root)
-	return root
+	line.add_child(mi)
+	parent.add_child(line)
+	return line
 
 
-## Stretch a make_line primitive between a and b.
+## Strip from 0 to 1 along -Z; the shader gives it its width. Several pieces, because it turns toward the camera at
+## every point and starts right next to it. The bounds have that width, for culling.
+static func _ribbon_mesh() -> ArrayMesh:
+	const PIECES := 24
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in PIECES:
+		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			var t := pow((i + corner.y) / PIECES, 2.0)          # Shorter pieces near the gun.
+			st.set_uv(Vector2(corner.x, t))
+			st.add_vertex(Vector3(0, 0, -t))
+	st.set_material(_shader_material(BOLT))
+	var mesh := st.commit()
+	mesh.custom_aabb = AABB(Vector3(-0.2, -0.2, -1.0), Vector3(0.4, 0.4, 1.0))
+	return mesh
+
+
+## Stretch a make_line() between a and b.
 static func set_line(line: Node3D, a: Vector3, b: Vector3) -> void:
 	var d := b - a
 	var length := d.length()
@@ -141,20 +330,18 @@ static func set_line(line: Node3D, a: Vector3, b: Vector3) -> void:
 		return
 	var up := Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.RIGHT
 	line.global_transform = Transform3D(Basis.looking_at(d, up), a)
-	var mi: MeshInstance3D = line.get_node("Mesh")
-	mi.position = Vector3(0, 0, -length * 0.5)
-	mi.scale = Vector3(1, length, 1)
+	(line.get_node("Mesh") as MeshInstance3D).scale = Vector3(1, 1, length)
 	line.visible = true
 
 
 ## Fading rail trail.
-static func trail(parent: Node, a: Vector3, b: Vector3, color: Color, width: float, duration: float, layers := 1) -> void:
-	var line := make_line(parent, color, width, 0.9)
-	(line.get_node("Mesh") as MeshInstance3D).layers = layers
+static func trail(parent: Node, a: Vector3, b: Vector3, color: Color, duration: float, layers := 1) -> void:
+	var line := make_line(parent, color, true)
+	var mi: MeshInstance3D = line.get_node("Mesh")
+	mi.layers = layers
 	set_line(line, a, b)
-	var mat: StandardMaterial3D = line.get_node("Mesh").material_override
 	var t := line.create_tween()
-	t.tween_property(mat, "albedo_color:a", 0.0, duration)
+	t.tween_method(_age.bind(mi), 0.0, 1.0, duration)
 	t.tween_callback(line.queue_free)
 
 
@@ -165,13 +352,25 @@ static func warmup(parent: Node, at: Vector3) -> Node3D:
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = at
-	root.add_child(sphere(0.001, material(Color.WHITE, 0.5)))      # Transparent unlit explosion/spark/trail variants.
+	root.add_child(sphere(0.001, material(Color.WHITE, 0.5)))      # Transparent unlit variants.
+	root.add_child(glow(Color.WHITE, 0.001))
+	root.add_child(blast(Color.WHITE, 0.001))
+	root.add_child(sparks(Color.WHITE, 7, 0.001, 1.0, 0.0001))
+	root.add_child(tail(Color.WHITE, 0.001, 0.001))
+	var marks := Marks.new()                                      # Outside the group, so that no real mark goes into it.
+	marks.remove_from_group(Marks.GROUP)
+	root.add_child(marks)
+	marks.add(at, Vector3.BACK, 0.001, true)
+	var shadow: MeshInstance3D = load("res://characters/ground_shadow.gd").new()
+	root.add_child(shadow)
+	shadow.global_position = at
+	shadow.scale = Vector3.ONE * 0.001
 	root.add_child(sphere(0.001, glow_material(Color.WHITE)))      # Emissive projectiles, muzzle flashes, and weapon parts.
 	root.add_child(sphere(0.001, load("res://items/item_models.gd").glass(Color.WHITE)))     # Health pickup glass.
 	var powerup_fx := load("res://weapons/powerup_fx.gd")         # Powerup shells on characters and weapons.
 	for look in ["quad", "invis"]:
 		root.add_child(sphere(0.001, powerup_fx.material(look)))
-	set_line(make_line(root, Color.WHITE, 0.001, 0.9), at, at + Vector3(0, 0, -0.001))
+	set_line(make_line(root, Color.WHITE), at, at + Vector3(0, 0, -0.001))
 	# Warm explosion omni-light variants by reaching nearby geometry with the light's range.
 	var light := OmniLight3D.new()
 	light.omni_range = 60.0

@@ -29,6 +29,7 @@ const GIB_LIFE := 4.0
 const GIB_LAYER := Damage.GIB_LAYER   # Gibs use a separate collision layer: they hit players without blocking player movement or shots.
 const WeaponManager := preload("res://weapons/weapon_manager.gd")
 const PowerupFx := preload("res://weapons/powerup_fx.gd")
+const GroundShadow := preload("res://characters/ground_shadow.gd")
 
 static var _gib_scenes := {}          # Variant id -> PackedScene (null if missing); see gib_scene().
 
@@ -44,6 +45,7 @@ var weapon_index := -1
 var current_anim := ""
 var _look := ""                        # Powerup look applied to the body and held weapon.
 var _quad_light: OmniLight3D
+var _shadow := GroundShadow.new()
 
 var _prev_pos := Vector3.INF
 var _vel := Vector3.ZERO               # Smoothed visual velocity in m/s, estimated from displacement.
@@ -70,6 +72,7 @@ func setup(p: CharacterBody3D, id: String, color: Color) -> void:
 	variant = id if not find(id).is_empty() else DEFAULT
 	var model := create_model(variant, color, _team_mats)
 	add_child(model)
+	add_child(_shadow, false, Node.INTERNAL_MODE_BACK)     # Internal: powerup looks dress every ordinary child.
 	anim = model.find_children("*", "AnimationPlayer", true, false)[0]
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	mount = model.find_child("WeaponMount", true, false)
@@ -129,6 +132,10 @@ func _process(delta: float) -> void:
 	_update_look()
 	rotation.y = player.head.rotation.y
 	aim.pitch = player.camera.rotation.x
+	_shadow.layers = render_layers
+	_shadow.follow(player.get_global_transform_interpolated().origin, [player.get_rid()])
+	if _look == "invis":
+		_shadow.visible = false
 
 
 ## Derive animation from displacement because remote players only supply visual positions:
