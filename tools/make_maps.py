@@ -51,6 +51,7 @@ _tower = polar(13.5, 160.0, 6.9)
 #   first one, step: longitude between them, mark_size: 1 = normal.
 #   Everything is in degrees. Moving a planet only needs this script; after any other change to it, first run
 #   tools/bake_planets.sh <id>. The lit side is not a setting: it follows from sun, and m.check() prints how much is lit.
+# open (optional): True for a map under the open sky, whose metal then reflects space instead of lamps.
 # players (optional, default 8): lower it for a small map, so that m.check() asks for fewer spawns;
 # tests/map_test.gd checks the count against the player numbers in maps/map_list.gd.
 MAPS = {
@@ -92,7 +93,7 @@ MAPS = {
         sun=(-0.75, -0.42, 0.35), ambient=(0.5, 0.5, 0.47), fog=(0.46, 0.44, 0.42),
         lights=[("GrowT1", (-10.0, 3.6, 19.0), 1.4, 11.0), ("GrowT2", (0.0, 6.6, 3.0), 1.4, 11.0)]),
     "radiator2": dict(
-        root="Radiator2", sign=("06", "E5", "散熱陣列", "RADIATOR ARRAY"),
+        root="Radiator2", open=True, sign=("06", "E5", "散熱陣列", "RADIATOR ARRAY"),
         signs=[((-20.9, 7.4, 26.0), 90.0, 1.8)],
         theme=(0.35, 0.42, 0.54),
         planet=dict(at=(50, -2), size=124, face=(10, -1.6), roll=10.7, storm=1.0,
@@ -112,7 +113,7 @@ MAPS = {
         sun=(-0.15, -0.5, 0.85), ambient=(0.52, 0.52, 0.48), fog=(0.5, 0.5, 0.44),
         lights=[("PitW", (-7.0, 1.0, -19.0), 3.0, 8.0), ("PitE", (7.0, 1.0, -19.0), 3.0, 8.0)]),
     "mooring": dict(
-        root="Mooring", sign=("09", "A1", "繫泊場", "MOORING YARD"),
+        root="Mooring", open=True, sign=("09", "A1", "繫泊場", "MOORING YARD"),
         signs=[((0.0, 5.0, 45.5), 180.0, 4.0)],
         theme=(0.54, 0.42, 0.31),
         planet=dict(at=(348, 7), size=56, face=(-14, 8), roll=-14, storm=0.25, marks=5, mark=(2, -20), step=11),
@@ -142,6 +143,7 @@ def build(map_id, write=True):
     m.planet_map = f"res://maps/planets/{map_id}.webp"
     m.sun_dir = c["sun"]
     m.ambient, m.fog_color = c["ambient"], c["fog"]
+    m.indoors = not c.get("open", False)
     m.ambient_energy = 0.95     # Only for what the lightmap does not cover (signs, stripes).
     m.fog_density = c.get("fog_density", 0.0018)
     m.env_extra = GLOW

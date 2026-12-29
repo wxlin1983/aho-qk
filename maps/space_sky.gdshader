@@ -10,6 +10,9 @@ uniform vec3 star_dir = vec3(-0.35, 0.9, -0.25);    // Toward the star: opposite
 uniform sampler2D planet_map : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 space_top : source_color = vec3(0.012, 0.014, 0.025);
 uniform vec3 space_horizon : source_color = vec3(0.04, 0.035, 0.05);
+uniform bool indoors = false;                       // Metal reflects a hall instead of the black sky.
+uniform vec3 hall_wall : source_color = vec3(0.26);
+uniform vec3 hall_lamp : source_color = vec3(1.0);
 
 const float RIM = 0.35;                             // Strength of the light scattered in the planet's atmosphere.
 
@@ -35,6 +38,20 @@ vec3 stars(vec3 d) {
 		}
 	}
 	return col * 0.9;
+}
+
+// What metal reflects indoors: rows of lamp strips under a dark roof, walls and a dark floor. One picture for the whole
+// map costs nothing per frame; reflection probes cost 1 ms and let the furnace shine through walls.
+vec3 hall(vec3 d) {
+	vec3 col = hall_wall * mix(0.25, 1.0, smoothstep(-0.5, 0.05, d.y)) * mix(1.0, 0.35, smoothstep(0.1, 0.7, d.y));
+	if (d.y > 0.02) {
+		vec2 p = d.xz / d.y;                        // Where the ray meets a ceiling one unit up.
+		float row = abs(fract(p.x * 0.55 + 0.5) - 0.5) / 0.55;
+		float strip = 1.0 - smoothstep(0.07, 0.13, row);
+		float gap = smoothstep(0.12, 0.2, abs(fract(p.y * 0.3) - 0.5));
+		col += hall_lamp * strip * gap * 6.0 * exp(-0.12 * length(p));
+	}
+	return col;
 }
 
 void sky() {
@@ -77,5 +94,5 @@ void sky() {
 		ball += air * pow(1.0 - facing, 6.0) * (0.4 + 2.4 * forward);
 		col = mix(col, ball, smoothstep(0.0, 0.0022, -outside));    // One pixel of soft edge at 1080p.
 	}
-	COLOR = col;
+	COLOR = AT_CUBEMAP_PASS && indoors ? hall(d) : col;
 }

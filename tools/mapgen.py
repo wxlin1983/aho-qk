@@ -91,6 +91,7 @@ class MapGen:
         # Use fixed ambient color rather than the black space sky to keep dark corners readable.
         self.ambient = (0.52, 0.5, 0.49)
         self.ambient_energy = 1.15
+        self.indoors = True      # Metal reflects lamps and walls (maps/space_sky.gdshader); False for open decks.
         self.fog_color = (0.55, 0.5, 0.47)
         self.fog_density = 0.005
         self.script = "res://maps/map_base.gd"
@@ -285,7 +286,10 @@ class MapGen:
                f'shader_parameter/planet_dir = {vec(sky_dir(*self.planet["at"]))}',
                f'shader_parameter/planet_radius = {_f(math.radians(self.planet["size"] / 2))}',
                f'shader_parameter/star_dir = {vec([-c for c in self.sun_dir])}',
-               'shader_parameter/planet_map = ExtResource("11_planet")', '',
+               'shader_parameter/planet_map = ExtResource("11_planet")',
+               *(['shader_parameter/indoors = true',         # In the colors of the ambient light.
+                  f'shader_parameter/hall_wall = {col([c * 0.5 for c in self.ambient])}',
+                  f'shader_parameter/hall_lamp = {col([c / max(self.ambient) for c in self.ambient])}'] if self.indoors else []), '',
                '[sub_resource type="Sky" id="sky"]', 'sky_material = SubResource("sky_mat")', '',
                '[sub_resource type="Environment" id="env"]', 'background_mode = 2', 'sky = SubResource("sky")',
                f'ambient_light_source = 2', f'ambient_light_color = {col(self.ambient)}',

@@ -16,6 +16,9 @@ shader_parameter/planet_dir = Vector3(0.7572, 0.225, 0.6132)
 shader_parameter/planet_radius = 0.2967
 shader_parameter/star_dir = Vector3(0.75, 0.42, -0.35)
 shader_parameter/planet_map = ExtResource("11_planet")
+shader_parameter/indoors = true
+shader_parameter/hall_wall = Color(0.25, 0.25, 0.235, 1)
+shader_parameter/hall_lamp = Color(1, 1, 0.94, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
