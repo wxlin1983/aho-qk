@@ -368,8 +368,13 @@ static func warmup(parent: Node, at: Vector3) -> Node3D:
 	root.add_child(sphere(0.001, glow_material(Color.WHITE)))      # Emissive projectiles, muzzle flashes, and weapon parts.
 	root.add_child(sphere(0.001, load("res://items/item_models.gd").glass(Color.WHITE)))     # Health pickup glass.
 	var powerup_fx := load("res://weapons/powerup_fx.gd")         # Powerup shells on characters and weapons.
-	for look in ["quad", "invis"]:
-		root.add_child(sphere(0.001, powerup_fx.material(look)))
+	# On the real meshes: their vertex formats need other pipelines than a sphere, about 7 ms at the first pickup.
+	for figure: Node3D in [load("res://characters/character_model.gd").create_model("", Color.WHITE),
+			load("res://weapons/weapon_manager.gd").make_model(WeaponDefs.LIST[1])]:
+		figure.scale = Vector3.ONE * 0.001
+		powerup_fx.apply(figure, "quad")
+		root.add_child(figure)
+	root.add_child(sphere(0.001, powerup_fx.material("invis")))
 	set_line(make_line(root, Color.WHITE), at, at + Vector3(0, 0, -0.001))
 	# Warm explosion omni-light variants by reaching nearby geometry with the light's range.
 	var light := OmniLight3D.new()

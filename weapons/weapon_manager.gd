@@ -222,6 +222,8 @@ func world_root() -> Node:
 ## Warm effect shaders with Fx.warmup at startup and free after several frames.
 func _warmup() -> void:
 	Sfx.preload_all()
+	if DisplayServer.get_name() == "headless":
+		return                             # Nothing is drawn, so there is nothing to compile.
 	var at := camera.global_position - camera.global_basis.z * 1.0
 	var node := Fx.warmup(world_root(), at)
 	for i in 4:
