@@ -12,6 +12,7 @@
 python3 tests/bench/run.py render
 python3 tests/bench/run.py arena
 python3 tests/bench/run.py split --map dock2
+python3 tests/bench/run.py split --map dock2 --view single
 python3 tests/bench/run.py server
 ```
 
@@ -24,7 +25,9 @@ python3 tests/bench/run.py server
 
 每組預設重跑三次。可用 `--trials 1` 快速檢查。分割畫面每種上限預設取樣 30 秒，伺服器每種負載預設 12 秒，可用 `--seconds` 縮短至 8 秒。伺服器預設使用 UDP 28145，可用 `--port` 指定。測試會隔離設定和日誌，並印出結果目錄，也可以用 `--out` 指定尚未建立的目錄。
 
-分割畫面預設用 `--bots 6` 測正式 8 人。貨運碼頭（`dock2`）和熔爐（`foundry2`）支援 `--bots 12` 或 `--bots 16`，benchmark 會在場景實例內補出生點。指定相同的 `--seed` 可讓 A/B 對照使用同一組隨機種子，預設為 71。壓力組暖機 30 秒，每個畫面模式可用 `--seconds` 設定 8 至 90 秒。比較前核對報表內的實際 Bot 數與角色數，16 Bot 加上兩名玩家共 18 個角色。
+`split` 預設畫兩個畫面；加 `--view single` 只畫一個，改成 1 位真人加 7 個 Bot。`phys` 欄是一幀裡物理步的時間，包含 Bot 的決策、移動和武器；一幀超過 8.33 ms 時，下一幀可能補跑兩步，所以比較每步成本時要看 `steps`。
+
+分割畫面預設用 `--bots 6` 測正式 8 人。貨運碼頭（`dock2`）和熔爐（`foundry2`）支援 `--bots 12` 或 `--bots 16`，benchmark 會在場景實例內補出生點。指定相同的 `--seed` 可讓 A/B 對照使用同一組隨機種子，預設為 71。壓力組暖機 30 秒，每個畫面模式可用 `--seconds` 設定 8 至 90 秒。比較前核對報表內的實際 Bot 數與角色數，16 Bot 加上兩名玩家共 18 個角色 (單人畫面 17 個)。
 
 ```sh
 python3 tests/bench/run.py split --map dock2 --bots 16 --seed 71 --seconds 90 --trials 1

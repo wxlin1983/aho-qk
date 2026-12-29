@@ -1,6 +1,6 @@
 extends SceneTree
-## Windowed split-screen match with bots: how long a frame takes, and where the slowest 1% spend it.
-##   godot -s tests/bench/split_bench.gd -- [map id] [secs=30] [bots=6] [skill=3] [seed=71] [windowed] [stress]
+## Windowed match with bots, split-screen or single: how long a frame takes, and where the slowest 1% spend it.
+##   godot -s tests/bench/split_bench.gd -- [map id] [secs=30] [bots=6] [skill=3] [seed=71] [single] [windowed] [stress]
 ## Plays one match and measures it under each frame cap of the settings page. "unlimited" shows the real work;
 ## the other two show the pacing a player sees, where most of the interval may be waiting for the display.
 ## Do not pass --disable-vsync: it overrides the caps being compared. Do not pipe the output: log lines then cost
@@ -9,8 +9,9 @@ extends SceneTree
 ## Columns, in ms:
 ##   interval  From this frame to the next, as the player sees it.
 ##   game      Scripts and physics: from the first physics step to the last _process.
+##   phys      The physics steps within game, bots included. After a frame over 8.33 ms the next one may run two.
 ##   draw      From there until the frame is handed over. Includes waiting for the GPU or the display.
-##   rcpu/gpu  Render times that the engine measured for both views. The GPU finishes later, so its number
+##   rcpu/gpu  Render times that the engine measured for every view. The GPU finishes later, so its number
 ##             belongs to a frame shortly before; compare averages, not single frames.
 ##   other     The rest: input, audio, and the sleep of the frame cap.
 
@@ -23,7 +24,7 @@ const TARGET_MS := 1000.0 / 120.0
 const WARMUP := 8.0             # Bots spread out and first-use shaders compile.
 const SETTLE := 2.0             # After changing the cap.
 const TURN_SPEED := 0.8         # rad/s: idle local players look around so that both views cover the map.
-const COLUMNS: Array[String] = ["interval", "game", "draw", "rcpu", "gpu", "other"]
+const COLUMNS: Array[String] = ["interval", "game", "phys", "draw", "rcpu", "gpu", "other"]
 
 
 ## Runs after every other _process to close the "game" part of the frame.
@@ -39,6 +40,7 @@ var _views: Array[RID] = []
 var _rows: Array[Dictionary] = []
 var _recording := false
 var _begin := 0                 # Ticks at the first callback of the current frame.
+var _process_begin := 0         # Ticks when the physics steps of this frame are over.
 var _game_end := 0
 var _steps := 0
 var _log_before := ""
@@ -48,9 +50,14 @@ var _report: PackedStringArray = []
 
 func _initialize() -> void:
 	physics_frame.connect(_on_physics_frame)
-	process_frame.connect(_mark_begin)
+	process_frame.connect(_on_process_start)
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 	_run.call_deferred()
+
+
+func _on_process_start() -> void:
+	_mark_begin()
+	_process_begin = Time.get_ticks_usec()
 
 
 func _on_physics_frame() -> void:
@@ -87,6 +94,7 @@ func _on_drawn() -> void:
 		_rows.append({
 			"begin": _begin,
 			"game": (_game_end - _begin) / 1000.0,
+			"phys": (_process_begin - _begin) / 1000.0,
 			"draw": (Time.get_ticks_usec() - _game_end) / 1000.0,
 			"rcpu": rcpu,
 			"gpu": gpu,
@@ -115,9 +123,12 @@ func _run() -> void:
 	var opts := {"secs": 30.0, "bots": 6.0, "skill": 3.0, "seed": 71.0}
 	var windowed := false
 	var stress := false
+	var split := true
 	for a in OS.get_cmdline_user_args():
 		if a == "windowed":
 			windowed = true
+		elif a == "single":
+			split = false
 		elif a == "stress":
 			stress = true
 		elif "=" in a and opts.has(a.get_slice("=", 0)):
@@ -129,8 +140,10 @@ func _run() -> void:
 		else:
 			map_id = a
 	var bot_count := int(opts.bots)
-	if bot_count < 0 or (bot_count > 6 and (not stress or bot_count not in [12, 16])):
-		printerr("Use 0–6 bots for a normal match, or stress with 12 or 16 bots.")
+	var humans := 2 if split else 1
+	stress = stress and bot_count > 8 - humans
+	if bot_count < 0 or (bot_count > 8 - humans and (not stress or bot_count not in [12, 16])):
+		printerr("Use up to 8 players for a normal match, or stress with 12 or 16 bots.")
 		quit(2)
 		return
 	if DisplayServer.get_name() == "headless":
@@ -141,17 +154,17 @@ func _run() -> void:
 	_game = load("res://game.tscn").instantiate()
 	root.add_child(_game)
 	current_scene = _game
-	if stress and bot_count > 6 and not _prepare_stress(map_id, bot_count):
+	if stress and not _prepare_stress(map_id, humans + bot_count):
 		quit(1)
 		return
 	var err: Error = _game.host(PORT, true, "P1", {"map": map_id, "fraglimit": 0, "timelimit": 0,
-			"bots": 0 if stress and bot_count > 6 else bot_count, "botskill": int(opts.skill), "split": true, "guest_name": "P2",
+			"bots": 0 if stress else bot_count, "botskill": int(opts.skill), "split": split, "guest_name": "P2",
 			"pads": [PadInput.NONE, PadInput.NONE]})
 	if err != OK:
 		printerr("Host failed: map=%s error=%s" % [map_id, error_string(err)])
 		quit(1)
 		return
-	if stress and bot_count > 6 and not await _fill_stress(bot_count, int(opts.skill)):
+	if stress and not await _fill_stress(bot_count, int(opts.skill), humans):
 		quit(1)
 		return
 	Settings.fullscreen = not windowed          # In memory only; nothing here saves the settings.
@@ -160,15 +173,19 @@ func _run() -> void:
 	last.done = _on_last_process
 	last.process_priority = 1000000
 	root.add_child(last)
-	await _wait_seconds(30.0 if stress and bot_count > 6 else WARMUP)
-	for v in _game.find_children("View*", "SubViewport", true, false):
-		_views.append(v.get_viewport_rid())
-		RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), true)
-	if _views.size() != 2:
-		printerr("Expected two split views, found %d" % _views.size())
+	await _wait_seconds(30.0 if stress else WARMUP)
+	if split:
+		for v in _game.find_children("View*", "SubViewport", true, false):
+			_views.append(v.get_viewport_rid())
+	else:
+		_views.append(root.get_viewport_rid())
+	for v in _views:
+		RenderingServer.viewport_set_measure_render_time(v, true)
+	if _views.size() != humans:
+		printerr("Expected %d views, found %d" % [humans, _views.size()])
 		quit(1)
 		return
-	_say("split_bench map=%s bots=%d skill=%d secs=%d window=%s screen=%.2f Hz gpu=%s" % [map_id, opts.bots, opts.skill,
+	_say("split_bench map=%s view=%s bots=%d skill=%d secs=%d window=%s screen=%.2f Hz gpu=%s" % [map_id, "split" if split else "single", opts.bots, opts.skill,
 			opts.secs, root.size, DisplayServer.screen_get_refresh_rate(), RenderingServer.get_video_adapter_name()])
 	if "--disable-vsync" in OS.get_cmdline_args():
 		_say("WARNING: --disable-vsync is set; cap_120 and vsync were not tested as a player sees them.")
@@ -186,7 +203,7 @@ func _run() -> void:
 			_scenarios[-1].merge({"map": map_id, "bots": _game.bots.count(),
 				"roster": _game.roster.size(), "bodies": _game.players.get_child_count(),
 				"spawn_points": _game._spawn_points.size(), "spawn_limit": _game.spawner.spawn_limit,
-				"stress": stress, "skill": int(opts.skill), "seed": int(opts.seed), "configured_seconds": opts.secs})
+				"view": "split" if split else "single", "stress": stress, "skill": int(opts.skill), "seed": int(opts.seed), "configured_seconds": opts.secs})
 	var result_path := OS.get_environment("AHOQK_BENCH_RESULT")
 	var path := OUT + map_id + ".txt" if result_path.is_empty() else result_path.get_basename() + ".txt"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
@@ -208,7 +225,7 @@ func _run() -> void:
 
 
 ## Load the verified markers into this benchmark instance before any player is created.
-func _prepare_stress(map_id: String, count: int) -> bool:
+func _prepare_stress(map_id: String, bodies: int) -> bool:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://docs/benchmarks/laptop-spawn-validation.json"))
 	if not data is Dictionary or not data.spawn_points_world_m_yaw_rad.has(map_id):
@@ -226,12 +243,12 @@ func _prepare_stress(map_id: String, count: int) -> bool:
 	if _game._spawn_points.size() < 20:
 		printerr("Stress benchmark requires 20 spawn points.")
 		return false
-	_game.spawner.spawn_limit = 2 + count
+	_game.spawner.spawn_limit = bodies
 	return true
 
 
 ## Join in cohorts and sample only after all bots have cleared their initial spawn.
-func _fill_stress(count: int, skill: int) -> bool:
+func _fill_stress(count: int, skill: int, humans: int) -> bool:
 	for start in range(0, count, 4):
 		var pending := {}
 		for i in mini(4, count - start):
@@ -251,8 +268,8 @@ func _fill_stress(count: int, skill: int) -> bool:
 		if not pending.is_empty():
 			printerr("Stress spawn congestion: ", pending.keys())
 			return false
-	return _game.bots.count() == count and _game.roster.size() == count + 2 \
-		and _game.players.get_child_count() == count + 2
+	return _game.bots.count() == count and _game.roster.size() == count + humans \
+		and _game.players.get_child_count() == count + humans
 
 
 func _summarize(label: String) -> void:

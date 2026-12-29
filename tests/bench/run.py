@@ -21,7 +21,9 @@ GRAPHICS = {"render": "perf_bench", "arena": "play_bench", "split": "split_bench
 def split_parameters(args):
     parameters = [args.map, "windowed", f"secs={args.seconds or 30}", f"bots={args.bots}",
                   "skill=3", f"seed={args.seed}"]
-    if args.bots > 6:
+    if args.view == "single":
+        parameters.append("single")
+    if args.bots > 7:
         parameters.append("stress")
     return parameters
 
@@ -38,7 +40,7 @@ def graphics(args, output, godot):
         script = GRAPHICS[args.suite]
         parameters = split_parameters(args) if args.suite == "split" else []
         command = [*flags, "-s", f"tests/bench/{script}.gd", "--", *parameters]
-        timeout = 60 + (args.seconds or 30) * 3 + (100 if args.bots > 6 else 0)
+        timeout = 60 + (args.seconds or 30) * 3 + (100 if args.bots > 7 else 0)
         with ExitStack() as stack:
             process = launch_godot(stack, godot, command, env)
             if process.wait(timeout=timeout) != 0:
@@ -69,14 +71,20 @@ def main():
     parser.add_argument("suite", choices=[*GRAPHICS, "server"])
     parser.add_argument("--trials", default=3, type=int)
     parser.add_argument("--seconds", type=int, help="sample seconds for split (30) or server (12)")
-    parser.add_argument("--bots", default=6, type=int, choices=[6, 12, 16], help="split-screen bot count")
-    parser.add_argument("--seed", default=71, type=int, help="split-screen random seed")
-    parser.add_argument("--map", default="dock2", help="split-screen map")
+    parser.add_argument("--view", default="split", choices=["split", "single"], help="views drawn by the split suite")
+    parser.add_argument("--bots", type=int, choices=[6, 7, 12, 16], help="bots in the split suite; default fills 8 players")
+    parser.add_argument("--seed", default=71, type=int, help="random seed of the split suite")
+    parser.add_argument("--map", default="dock2", help="map of the split suite")
     parser.add_argument("--port", default=28145, type=int, help="dedicated benchmark server port")
     parser.add_argument("--out", type=Path, help="new output directory")
     args = parser.parse_args()
-    if (args.bots != 6 or args.seed != 71) and args.suite != "split":
-        parser.error("bots and seed are only available for split")
+    if (args.bots is not None or args.seed != 71 or args.view != "split") and args.suite != "split":
+        parser.error("view, bots and seed are only available for split")
+    args.humans = 2 if args.view == "split" else 1
+    if args.bots is None:
+        args.bots = 8 - args.humans
+    if args.bots == 7 and args.humans == 2:
+        parser.error("7 bots need --view single")
     if args.trials < 1 or not 1024 <= args.port <= 65535:
         parser.error("trials must be positive and port must be between 1024 and 65535")
     if args.seconds is not None and (

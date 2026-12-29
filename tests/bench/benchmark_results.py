@@ -48,9 +48,9 @@ def windowed_result(path, args):
         if row["samples"] < 1:
             raise RuntimeError(f"Empty windowed sample: {path}")
         if args.suite == "split" and (
-            row.get("bots"), row.get("bodies"), row.get("roster"), row.get("map"), row.get("seed")
-        ) != (args.bots, args.bots + 2, args.bots + 2, args.map, args.seed):
-            raise RuntimeError(f"Split-screen workload does not match requested bots, map or seed: {path}")
+            row.get("bots"), row.get("bodies"), row.get("roster"), row.get("map"), row.get("seed"), row.get("view")
+        ) != (args.bots, args.bots + args.humans, args.bots + args.humans, args.map, args.seed, args.view):
+            raise RuntimeError(f"Workload does not match the requested view, bots, map or seed: {path}")
     return result
 
 
