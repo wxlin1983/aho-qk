@@ -33,6 +33,9 @@ const AIR_SHORT := -0.9                # Coming down this far (m) short of a nav
                                        # the navmesh is inset 0.5 m and half a body is 0.47 m.
 const PAD_SPREAD := 3.0                # Meters from a pad's landing where a launch from the trigger's rim may come down.
 const MAX_LEDGE_DRIFT := 1.5           # Sideways m/s allowed at a ledge jump; it lasts about 0.6 s.
+const EDGE_DROP := 1.0                 # Meters: floor further down than this lies beyond an edge.
+const ROUTE_AHEAD := 6.0               # Meters of path looked at to tell how far down it leads.
+const BRAKING := 130.0                 # m/s^2 of friction plus pressing back, at about run speed.
 const GAP_TIME := 2.0                  # Seconds for the run-up to a gap jump before starting over.
 
 var player: CharacterBody3D
@@ -62,6 +65,10 @@ var _dodge := 1.0
 var _dodge_timer := 0.0
 var _right := true                     # Current strafe-jump side.
 var _stuck := 0.0
+var _exact_end := 0.0                  # Until then waypoints are followed exactly, to get off a corner.
+var _waiting := 0.0                    # Seconds at the end of the path beside an item that was not collected.
+var _here := Vector3.INF               # Where the bot last was 2 m away from ...
+var _here_t := 0.0                     # ... and for how long it has travelled without getting further.
 var _last_pos := Vector3.INF
 var _weapon_timer := 0.0
 var strafe_jumping := false            # Test hook.
@@ -325,11 +332,16 @@ func _follow_path(nav: Node, pos: Vector3) -> Vector3:
 		var d := _goal - pos
 		d.y = 0.0
 		return d.normalized() if d.length() > 0.5 else Vector3.ZERO
+	# Normally a waypoint counts from a stride away, which cuts corners. With the body caught on one (foundry2's
+	# casting-room gate post) that kept steering into the post for good, so go right up to the waypoint for a while.
+	if _stuck > 0.15 and player.is_on_wall():
+		_exact_end = _clock + 1.0
+	var reached := 0.2 if _clock < _exact_end else 0.7
 	while _path_i < _path.size():
 		var p := _path[_path_i]
 		var flat := Vector2(p.x - pos.x, p.z - pos.z).length()
 		# The navmesh sits 0.2 m above the floor; a higher point is not reached from underneath.
-		if flat < 0.7 and absf(p.y - pos.y) < 1.6 and p.y - pos.y < 0.4:
+		if flat < reached and absf(p.y - pos.y) < 1.6 and p.y - pos.y < 0.4:
 			_path_i += 1
 		else:
 			break
@@ -348,7 +360,9 @@ func _follow_path(nav: Node, pos: Vector3) -> Vector3:
 	# Jump for an ascending link; jump pads launch automatically.
 	# For gap links, wait until reaching the edge before jumping.
 	if up > 0.45 and player.is_on_floor() and (flat_d < 3.2 or (flat_d < 6.0 and _edge_ahead(pos, dir / maxf(flat_d, 0.01)))) \
-			and (_stuck > 0.1 or not _walkable_rise(pos, next)) and not _deadly_below(pos + player.velocity * 0.4):
+			and (_stuck > 0.1 or not _walkable_rise(pos, next) \
+			and not _lands_below_route(pos, _trace_flight(pos, _jump_velocity()).landing)) \
+			and not _deadly_below(pos + player.velocity * 0.4):
 		# Not when the jump at the current velocity would come down over a void: a bot turning onto a narrow
 		# railless ramp (dock2's Mega bridge) took the rays' miss beside it for a ledge and jumped off.
 		var ledge := _solid_ascent(pos, next)
@@ -579,7 +593,8 @@ func _edge_guard(pos: Vector3) -> void:
 	# No hops next to a void: airborne bots can hardly turn or brake, and hopping bots cut the corner round the
 	# end of dock2's chasm (round-3 map_stats). A dodging hop covers 7 m, so further away look where it would
 	# come down. Jumping free when stuck still works.
-	if cmd.jump and _rise.is_empty() and _stuck <= 0.7 and (_void_near(pos) or _trace_flight(pos, _jump_velocity()).landing == Vector3.INF):
+	if cmd.jump and _rise.is_empty() and _stuck <= 0.7 and (_void_near(pos) or not _ends_safely(pos, _jump_velocity()) \
+			or _lands_below_route(pos, _trace_flight(pos, _jump_velocity()).landing)):
 		cmd.jump = false
 	var fwd: Vector3 = -player.head.global_basis.z
 	var right: Vector3 = player.head.global_basis.x
@@ -600,18 +615,65 @@ func _edge_guard(pos: Vector3) -> void:
 			cmd.side = 0.0
 		cmd.jump = false
 	var hv := Vector3(player.velocity.x, 0.0, player.velocity.z)
-	# A path waypoint just ahead on safe ground (a jump pad by the edge) is where the bot means to go.
+	# A path waypoint just ahead on safe ground (a jump pad by the edge) is where the bot means to go. One a storey
+	# below is not: the bot flies over it at run speed.
 	var wp_near := false
 	if _path_i < _path.size():
 		var wp := _path[_path_i]
 		var to_wp := Vector3(wp.x - pos.x, 0.0, wp.z - pos.z)
 		wp_near = to_wp.length() < hv.length() * 0.25 + 0.5 and to_wp.normalized().dot(hv.normalized()) > 0.9 \
-				and not _deadly_below(wp)
-	if hv.length() > 2.0 and not wp_near and _deadly_ahead(pos, pos + hv * 0.25):
+				and wp.y > pos.y - EDGE_DROP and not _deadly_below(wp)
+	if hv.length() > 2.0 and not wp_near and (_deadly_ahead(pos, pos + hv * 0.25) or _overshoots(pos + hv * 0.25, hv) \
+			or _runs_below_route(pos, pos + hv * 0.25, hv)):
 		var back := -hv.normalized()                # Brake: press against the velocity.
 		cmd.forward = signf(fwd.dot(back)) if absf(fwd.dot(back)) > 0.38 else 0.0
 		cmd.side = signf(right.dot(back)) if absf(right.dot(back)) > 0.38 else 0.0
 		cmd.jump = false
+
+
+## A lower floor beyond an edge is no help to a bot too fast to land on it: at run speed the 4 m drop from mooring's
+## deck carries it clean over the 4 m wide gallery below. p: where the bot will be, at the height it stands now.
+func _overshoots(p: Vector3, hv: Vector3) -> bool:
+	return _map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * EDGE_DROP).is_empty() \
+			and _trace_flight(p, hv).landing == Vector3.INF
+
+
+## Travelling, a fall onto the floor below costs the whole climb again. Bots that turned a corner of a catwalk at full
+## speed (the Mega on radiator2 and mineshaft2) went over its edge time after time, and so did those that ran off
+## tower2's fourth floor over the narrow third-floor lip they were to drop onto.
+## True when a flight comes down lower than anywhere the next stretch of the path leads.
+func _lands_below_route(pos: Vector3, landing: Vector3) -> bool:
+	if _enemy or _path_i >= _path.size() or landing == Vector3.INF:
+		return false
+	# Falling short of a waypoint further up is no reason to stay: steering in the air makes up for it (arena's crates).
+	var next := _flat(_path[_path_i] - pos)
+	var flight := _flat(landing - pos)
+	if _path[_path_i].y - pos.y > 0.45 and flight.length() < next.length() + 0.5 \
+			and flight.normalized().dot(next.normalized()) > 0.7:
+		return false
+	var low := pos.y
+	var length := 0.0
+	for i in range(_path_i, _path.size()):
+		low = minf(low, _path[i].y)
+		length += pos.distance_to(_path[i]) if i == _path_i else _path[i].distance_to(_path[i - 1])
+		if length > ROUTE_AHEAD:
+			break
+	return landing.y < low - EDGE_DROP
+
+
+## The same for running on from p, a spot just ahead.
+func _runs_below_route(pos: Vector3, p: Vector3, hv: Vector3) -> bool:
+	return _map_ray(Vector3(p.x, pos.y + 1.6, p.z), Vector3(p.x, pos.y - EDGE_DROP, p.z)).is_empty() \
+			and _lands_below_route(pos, _trace_flight(p, hv).landing)
+
+
+## Whether a flight comes down on safe floor, and the bot can also stop there or fall onto a safe one after that.
+func _ends_safely(pos: Vector3, v: Vector3) -> bool:
+	var landing: Vector3 = _trace_flight(pos, v).landing
+	if landing == Vector3.INF:
+		return false
+	var hv := _flat(v)
+	return not _overshoots(landing + hv.normalized() * (hv.length_squared() / (2.0 * BRAKING) + hv.length() * 0.02), hv)
 
 
 # ---------------------------------------------------------------- Air control
@@ -827,7 +889,10 @@ func _run_gap(nav: Node, pos: Vector3) -> bool:
 
 # ---------------------------------------------------------------- Getting stuck
 
-## If trying to move below 60 ups, jump after 0.7 s and abandon the goal after 2.5 s.
+## If trying to move below 60 ups, jump after 0.7 s and abandon the goal after 2.5 s; also abandon it after travelling
+## for 3 s within 2 m.
+## Also give up an item that is there but was not collected 1 s after the path ended: it lies out of reach, for example
+## a dropped weapon behind the wall that the nearest navmesh point touches.
 func _stuck_check(delta: float, move: Vector3) -> void:
 	# Measure the distance actually moved: velocity stays high while pushing into a wall.
 	var moved := player.global_position - _last_pos if _last_pos != Vector3.INF else Vector3.ZERO
@@ -838,8 +903,25 @@ func _stuck_check(delta: float, move: Vector3) -> void:
 		_stuck = maxf(_stuck - delta * 2.0, 0.0)
 	if _stuck > 0.7:
 		player.bot_cmd.jump = true
-	if _stuck > 2.5:
+	var at_item: bool = move == Vector3.ZERO and is_instance_valid(_goal_item) and _goal_item.available \
+			and _goal == _goal_item.global_position
+	_waiting = _waiting + delta if at_item else 0.0
+	if _waiting > 1.0:
+		_waiting = 0.0
+		Log.debug("bot", "Item out of reach: player=%s item=%s" % [player.display_name, _goal_item.item_id])
+		_avoid[_goal_item.index] = Time.get_ticks_msec() / 1000.0 + 15.0
+		_goal_item = null
+		_goal = Vector3.INF
+		_candidates.clear()
+		_rethink = 0.0
+	# Circling a waypoint it cannot settle on, a bot is fast enough but gets nowhere.
+	if move == Vector3.ZERO or _enemy or _here.distance_to(player.global_position) > 2.0:
+		_here = player.global_position
+		_here_t = 0.0
+	_here_t += delta
+	if _stuck > 2.5 or _here_t > 3.0:
 		_stuck = 0.0
+		_here_t = 0.0
 		Log.debug("bot", "Bot stuck; selecting another goal: player=%s intent=%s" % [player.display_name, _intent])
 		if is_instance_valid(_goal_item):
 			_avoid[_goal_item.index] = Time.get_ticks_msec() / 1000.0 + 15.0

@@ -15,6 +15,7 @@ extends Node
 ##   gap(a, b), pad_link(p): what kind of link a bot is on (bot_brain.gd "Air control").
 
 const AGENT_RADIUS := 0.5             # Player width is 30u = 0.94 m; align the radius to cell size.
+const BODY_WIDTH := 0.92              # A little less than the player's 0.94 m, for touching surfaces.
 const AGENT_HEIGHT := 1.2             # Crouched height is 40u = 1.25 m so bots can route through tunnels.
 const MAX_CLIMB := 0.5                # STEPSIZE 18u, aligned to cell height.
 const CELL := 0.25
@@ -434,6 +435,18 @@ func _probe_drop(p: Vector3, out: Vector3) -> Vector3:
 	var q := eye + out * DROP_PROBE
 	if not _ray(eye, q).is_empty():
 		return Vector3.INF                   # The outward direction is blocked by a wall.
+	var land := _drop_landing(p, q)
+	if land == Vector3.INF:
+		return land
+	var gap := _room_past(p, out)
+	if gap == Vector3.INF:
+		return Vector3.INF
+	var there := _drop_landing(p, gap + Vector3.UP * 0.6)
+	return there if there != Vector3.INF else land
+
+
+## The floor below q, a spot beyond the edge at p.
+func _drop_landing(p: Vector3, q: Vector3) -> Vector3:
 	var hit := _ray(q, q + Vector3.DOWN * (DROP_MAX + 0.6))
 	if hit.is_empty() or hit.normal.y < 0.7:
 		return Vector3.INF
@@ -444,6 +457,24 @@ func _probe_drop(p: Vector3, out: Vector3) -> Vector3:
 	if Vector2(land.x - hit.position.x, land.z - hit.position.z).length() > 1.2 or absf(land.y - hit.position.y) > 0.6:
 		return Vector3.INF                   # Reject narrow or wall-adjacent landing surfaces.
 	return land
+
+
+## The nearest spot beyond boundary p where a player's body sinks past the edge, or INF. The rays have no width: tower2's
+## third floor ends 0.8 m short of the stair wall except at one end, and bots aiming at the middle circled there for good.
+func _room_past(p: Vector3, out: Vector3) -> Vector3:
+	var box := BoxShape3D.new()
+	box.size = Vector3(BODY_WIDTH, 0.6, BODY_WIDTH)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.exclude = _exclude
+	var side := Vector3(-out.z, 0.0, out.x)
+	for along: float in [0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0]:
+		for beyond: float in [0.0, 0.25, -0.25, 0.5, 0.75]:
+			var spot := p + out * (DROP_PROBE + beyond) + side * along
+			q.transform.origin = spot + Vector3.DOWN * 0.3       # The edge itself is 0.2 m below the navmesh.
+			if _space.intersect_shape(q, 1).is_empty():
+				return spot
+	return Vector3.INF
 
 
 func _ray(a: Vector3, b: Vector3) -> Dictionary:
@@ -466,7 +497,8 @@ func _exit_tree() -> void:
 func _physics_process(_delta: float) -> void:
 	while not _scoring.is_empty():
 		var brain = _scoring[0]              # Untyped: the bot may have been removed while waiting.
-		if is_instance_valid(brain) and brain.is_inside_tree() and brain.is_scoring():
+		if is_instance_valid(brain) and brain.is_inside_tree() and brain.is_scoring() \
+				and brain.player.online_game() != null:     # The match can end while a decision waits.
 			brain.score_next_candidate(self)
 			return
 		_scoring.pop_front()
