@@ -3,6 +3,7 @@ extends SceneTree
 
 const Teams := preload("res://net/team_rules.gd")
 const MenuValues := preload("res://ui/menu_values.gd")
+const Scoreboard := preload("res://ui/scoreboard.gd")
 const A := 1000000
 const B := 1000001
 const C := 1000002
@@ -105,6 +106,7 @@ func _run() -> void:
 	flow.update(game.now())
 	check("One populated team cannot start the match", flow.phase == game.Phase.WARMUP)
 	check("New seats join the smaller team", Teams.assign(game.roster) == 0)
+	_board(flow)
 	flow.mode = "ffa"
 	check("FFA ignores team identities", not game.same_team(B, D) and game.team_of(B) == -1)
 	game.multiplayer.multiplayer_peer.close()
@@ -114,6 +116,35 @@ func _run() -> void:
 	await _menu()
 	print("ALL PASS" if fails == 0 else "FAILURES (%d)" % fails)
 	quit(1 if fails else 0)
+
+
+## Players stand under their own team, ranked within it, with the leading team on top.
+func _board(flow: Node) -> void:
+	var board := Scoreboard.new()
+	game.add_child(board)
+	board.setup(game)
+	var entry := func(id: int, team: int, frags: int) -> Dictionary:
+		return {"id": id, "name": "P%d" % id, "color": team, "team": team, "frags": frags, "deaths": 0, "dead": false, "ping": 0}
+	game.scores = [entry.call(1, 1, 9), entry.call(2, 0, 7), entry.call(3, 1, 4), entry.call(4, 0, 2)]
+	flow.team_scores = [15, 13]
+	board.show_board(true, 3, null)
+	var red := Teams.label(Teams.RED)
+	var blue := Teams.label(Teams.BLUE)
+	check("The scoreboard groups players by team", _names(board) == [red, "● P2", "● P4", blue, "● P1", "● P3"], _names(board))
+	check("Ranks count within the team", board._cells[board.table.columns * 6].text.begins_with("2"), board._cells[board.table.columns * 6].text)
+	flow.team_scores = [15, 16]
+	game.scores = game.scores.duplicate()
+	board.show_board(true, 3, null)
+	check("The leading team moves to the top", _names(board) == [blue, "● P1", "● P3", red, "● P2", "● P4"], _names(board))
+	board.free()
+
+
+## Second column below the header.
+func _names(board: Node) -> Array:
+	var out := []
+	for i in range(board.table.columns + 1, board._cells_used, board.table.columns):
+		out.append(board._cells[i].text)
+	return out
 
 
 func _menu() -> void:

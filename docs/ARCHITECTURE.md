@@ -34,7 +34,7 @@ ui/
   game_hud.gd             血量、護甲、彈藥、武器列、速度、按鍵說明
   weapon_icons.png        武器剪影圖集，由 tools/make_weapon_icons.py 從模型產生
   net_hud.gd              擊殺訊息、比分、比賽時間、公告、死亡畫面
-  scoreboard.gd           Tab 計分板：標題、排名表 (標籤重複使用)
+  scoreboard.gd           Tab 計分板：標題、排名表 (標籤重複使用)；團隊死鬥按隊伍分組
   stats_panel.gd          計分板下方的個人統計：最常用的四把武器、撿到的物品
   strafe_hud.gd           strafe jump 訓練器，即時提示最佳角度；只有訓練場預設打開，其他地圖按 F3
   settings_ui.gd          選單和暫停選單共用的設定介面

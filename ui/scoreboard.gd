@@ -95,13 +95,37 @@ func _update(my_id: int, me: Node) -> void:
 		header.append_array(["K/D", Lang.t("Accuracy"), "ping"])
 	for i in header.size():
 		_cell(header[i], Color(0.6, 0.63, 0.68), 14, i > 1)
-	for i in _scores.size():
-		var e: Dictionary = _scores[i]
+	if game.is_team_match():
+		var totals: Array = game.match_flow.team_scores
+		for team: int in ([0, 1] if totals[0] >= totals[1] else [1, 0]):        # The leading team comes first.
+			_team_row(team, totals[team], header.size())
+			_rows(_scores.filter(func(e: Dictionary) -> bool: return int(e.get("team", -1)) == team), my_id)
+	else:
+		_rows(_scores, my_id)
+	for i in range(_cells_used, _cells.size()):      # Rows of players who left.
+		_cells[i].visible = false
+	if (not game.split or ending) and me != null and me.has_node("Weapons"):
+		stats.refresh(me)
+	else:
+		stats.clear()
+
+
+## Name and points of a team above its players.
+func _team_row(team: int, points: int, columns: int) -> void:
+	var col: Color = NetBody.COLORS[team].lightened(0.3)
+	for i in columns:
+		_cell(game.Teams.label(team) if i == 1 else str(points) if i == 2 else "", col, 24, i > 1, true)
+
+
+## One row per player, ranked within the list.
+func _rows(entries: Array, my_id: int) -> void:
+	for i in entries.size():
+		var e: Dictionary = entries[i]
 		var col: Color = NetBody.COLORS[int(e.color) % 8].lightened(0.3)
 		var mine: bool = e.id == my_id
 		var white := Color(1, 1, 1) if mine else Color(0.88, 0.9, 0.93)
 		_cell(str(i + 1) + ("  " + Lang.t("You") if mine else ""), Color(1, 0.84, 0.42) if mine else white, 20, false, mine)
-		_cell("● " + (game.Teams.label(int(e.get("team", -1))) + " · " if game.is_team_match() else "") + str(e.name) + (Lang.t(" (dead)") if e.dead else ""), col, 20, false, mine)
+		_cell("● " + str(e.name) + (Lang.t(" (dead)") if e.dead else ""), col, 20, false, mine)
 		_cell(str(e.frags), white, 20, true, mine)
 		_cell(str(e.deaths), white, 20, true, mine)
 		if not game.split:
@@ -109,12 +133,6 @@ func _update(my_id: int, me: Node) -> void:
 			_cell("%.2f" % kd, white, 20, true, mine)
 			_cell("–" if int(e.get("acc", -1)) < 0 else "%d%%" % int(e.acc), white, 20, true, mine)
 			_cell("BOT" if e.get("bot", false) else str(e.ping), white, 20, true, mine)
-	for i in range(_cells_used, _cells.size()):      # Rows of players who left.
-		_cells[i].visible = false
-	if (not game.split or ending) and me != null and me.has_node("Weapons"):
-		stats.refresh(me)
-	else:
-		stats.clear()
 
 
 ## Next scoreboard cell, reused across redraws.

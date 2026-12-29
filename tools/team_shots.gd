@@ -68,6 +68,11 @@ func _run() -> void:
 				p.get_node("Brain").set_physics_process(false)
 				p.bot_cmd.fire = false
 		game.match_flow.team_scores = [8, 6]
+		var points := 5
+		for entry: Dictionary in game.roster.values():      # So that the scoreboard has something to rank.
+			entry.frags = points
+			entry.deaths = 3
+			points -= 1
 		game.match_flow.set_phase(game.Phase.PLAYING, 180)
 		game.broadcast_scores()
 		var h: Node = game.hud
