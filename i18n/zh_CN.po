@@ -127,8 +127,8 @@ msgid "Suggested players: %s"
 msgstr "建议玩家数  %s 人"
 
 #: menu.gd
-msgid "The room assigns each player a different color in the match"
-msgstr "游戏里的颜色由房间分配（每个玩家不同）"
+msgid "The room assigns your character color"
+msgstr "房间会分配你的角色颜色"
 
 #: menu.gd
 msgid "Open room ▶"
@@ -1479,3 +1479,39 @@ msgstr "侧键1"
 #: ui/game_hud.gd
 msgid "Side 2"
 msgstr "侧键2"
+
+msgid "Red team"
+msgstr "红队"
+
+msgid "Blue team"
+msgstr "蓝队"
+
+msgid "Team deathmatch"
+msgstr "团队死斗"
+
+msgid "Friendly fire on"
+msgstr "友军伤害开启"
+
+msgid "Friendly fire off"
+msgstr "友军伤害关闭"
+
+msgid "Friendly fire"
+msgstr "友军伤害"
+
+msgid "Game mode"
+msgstr "游戏模式"
+
+msgid "Team colors are assigned automatically in team deathmatch"
+msgstr "团队死斗会自动分配红蓝队伍与角色颜色"
+
+msgid "Teams are assigned automatically. Team kills and suicides cost one team point."
+msgstr "自动分队。击杀敌人加一分，误杀队友或自杀扣队伍一分。"
+
+msgid "You are on %s"
+msgstr "你在%s"
+
+msgid "Team kill: %s"
+msgstr "误杀队友：%s"
+
+msgid "Both teams need a player"
+msgstr "等待红蓝两队都有玩家"

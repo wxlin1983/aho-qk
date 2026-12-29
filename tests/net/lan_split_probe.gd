@@ -85,7 +85,10 @@ func action(token: String, operation: String, args: Array) -> void:
 				"owned_rg": p.get_node("Weapons").owned[WeaponDefs.index_of("rg")], "split": game.split,
 				"position": p.global_position, "life": p.get_node("Net").life_id, "teleport": p.get_node("Net").teleport_id,
 				"hits": p.get_node("Weapons").total_accuracy()[1],
-				"frags": _frags(int(args[0]))}
+				"frags": _frags(int(args[0])),
+				"team": p.team_id, "mode": game.match_flow.mode, "friendly_fire": game.match_flow.friendly_fire,
+				"team_scores": game.match_flow.team_scores, "winner_team": game.match_flow.winner_team,
+				"won": game.won_match(int(args[0])), "score_teams": game.scores.map(func(e): return e.get("team", -1))}
 		"spoof":
 			var id := int(args[0])
 			var p: Node = game.player_node(id)

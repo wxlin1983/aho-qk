@@ -18,6 +18,8 @@ static func load_values() -> Dictionary:
 		"fraglimit": str(cfg.get_value("match", "fraglimit", "20")),
 		"timelimit": str(cfg.get_value("match", "timelimit", "10")),
 		"cpm": bool(cfg.get_value("match", "cpm", false)),
+		"match_mode": "tdm" if cfg.get_value("match", "mode", "ffa") == "tdm" else "ffa",
+		"friendly_fire": bool(cfg.get_value("match", "friendly_fire", false)),
 		"bot_count": clampi(int(cfg.get_value("bots", "count", 3)), 1, 7),
 		"bot_skill": clampi(int(cfg.get_value("bots", "skill", 3)), 1, 5),
 		"host_bots": int(cfg.get_value("bots", "host_count", 0)),
@@ -46,6 +48,8 @@ static func save_values(_v: Dictionary) -> void:
 	cfg.set_value("match", "fraglimit", _v.fraglimit)
 	cfg.set_value("match", "timelimit", _v.timelimit)
 	cfg.set_value("match", "cpm", bool(_v.cpm))
+	cfg.set_value("match", "mode", _v.get("match_mode", "ffa"))
+	cfg.set_value("match", "friendly_fire", bool(_v.get("friendly_fire", false)))
 	cfg.set_value("bots", "count", int(_v.bot_count))
 	cfg.set_value("bots", "skill", int(_v.bot_skill))
 	cfg.set_value("bots", "host_count", int(_v.host_bots))

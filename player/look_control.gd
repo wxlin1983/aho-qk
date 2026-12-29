@@ -52,6 +52,9 @@ func enemy_under_crosshair() -> bool:
 	for n in player.get_tree().get_nodes_in_group("damageable"):
 		if n == player or not n is Node3D or n.get("dead") == true or not n.has_method("get_damage_origin"):
 			continue
+		var game: Node = player.get_node("Net").net_game
+		if game != null and n.get("team_id") != null and game.same_team(game.id_of(player), game.id_of(n)):
+			continue
 		var c: Vector3 = n.get_damage_origin() + Vector3.UP * 0.3
 		var to := c - eye
 		var d := to.length()

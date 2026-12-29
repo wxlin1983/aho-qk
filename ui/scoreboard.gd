@@ -78,7 +78,7 @@ func _update(my_id: int, me: Node) -> void:
 	_scores = game.scores
 	var ending: bool = game.phase == game.Phase.INTERMISSION
 	offset_top = 132 if ending else 90
-	var title := Lang.t("Deathmatch")
+	var title := Lang.t("Team deathmatch") if game.is_team_match() else Lang.t("Deathmatch")
 	if ending:
 		title = Lang.t("Final scores")
 	elif game.phase in [game.Phase.WARMUP, game.Phase.COUNTDOWN]:
@@ -86,7 +86,9 @@ func _update(my_id: int, me: Node) -> void:
 	head.text = "%s　　%s · %s" % [title, MapList.name_of(game.map_id),
 			Lang.n("%d player", "%d players", _scores.size()) % _scores.size()]
 	rules.text = game.rules_text()
-	rules.visible = not game.split or ending
+	if game.is_team_match():
+		head.text = "%s %d : %d %s" % [game.Teams.label(0), game.match_flow.team_scores[0], game.match_flow.team_scores[1], game.Teams.label(1)]
+	rules.visible = (not game.split or ending) and not (game.split and game.is_team_match())
 	_cells_used = 0
 	var header := [Lang.t("Rank"), Lang.t("Player"), Lang.t("Kills"), Lang.t("Deaths")]
 	if not game.split:
@@ -99,7 +101,7 @@ func _update(my_id: int, me: Node) -> void:
 		var mine: bool = e.id == my_id
 		var white := Color(1, 1, 1) if mine else Color(0.88, 0.9, 0.93)
 		_cell(str(i + 1) + ("  " + Lang.t("You") if mine else ""), Color(1, 0.84, 0.42) if mine else white, 20, false, mine)
-		_cell("● " + str(e.name) + (Lang.t(" (dead)") if e.dead else ""), col, 20, false, mine)
+		_cell("● " + (game.Teams.label(int(e.get("team", -1))) + " · " if game.is_team_match() else "") + str(e.name) + (Lang.t(" (dead)") if e.dead else ""), col, 20, false, mine)
 		_cell(str(e.frags), white, 20, true, mine)
 		_cell(str(e.deaths), white, 20, true, mine)
 		if not game.split:

@@ -55,6 +55,7 @@ bash tests/run_all.sh map net
 | Bot 與環境 | `bot bot_air bot_routes trigger` | 導航、戰鬥、空中控制、傳送門與危險區 |
 | 人物呈現 | `character` | 動作、持槍、玩家色、死亡碎片 |
 | 多人 | `net` | 執行 `tests/net_test.sh`，檢查伺服器與客戶端同步 |
+| 團隊死鬥 | `team team_net` | 自動分隊、友軍傷害開關、團隊計分與驟死、離線保留隊分、四語選單，以及實際 ENet 開房／專用伺服器的遠端 2P 命中與勝負同步 |
 | 區網分割 | `lan_split` | 執行 `tests/net/lan_split_cases.sh`，檢查四組雙人、玩家歸屬、傳送與八人席次 |
 
 入口會替 `stair`、`bot_air`、`bot_routes` 加上 `--fixed-fps 120`。需要地圖 id、截圖或其他 Godot 參數時，才直接使用 `with_test_data.sh`：
@@ -67,7 +68,7 @@ bash tests/with_test_data.sh godot -s tests/menu_test.gd
 
 測試比對的是繁體中文介面，所以入口會設 `AHOQK_LANG=zh_TW` 取代系統語言。直接執行 Godot 時不會設，在英文系統上比對中文的項目會失敗。要看其他語言的畫面，在指令前面加 `AHOQK_LANG=ja`。
 
-最後一個指令需視窗，會另存選單截圖到 `art/menu_shots/`。其他畫面工具見各資產文件；效能量測使用 [BENCHMARKS.md](BENCHMARKS.md) 的入口，不混入功能測試。
+最後一個指令需視窗，會另存選單截圖到 `art/menu_shots/`。團隊模式另可用 `bash tests/with_test_data.sh godot -s tools/team_shots.gd` 擷取四種語言的 720p／1080p 設定頁、一般與分割畫面的隊分及結算，輸出在 `art/team_shots/`；加 `-- --menus-only` 只拍設定頁。其他畫面工具見各資產文件；效能量測使用 [BENCHMARKS.md](BENCHMARKS.md) 的入口，不混入功能測試。
 
 ## LAN 戰鬥
 
@@ -90,3 +91,7 @@ LAN 戰鬥的正式驗收上限是 **30 ms RTT**。延遲測試使用本機 UDP 
 `bash tests/run_all.sh lan_split` 使用真實 ENet 行程，依序測專用伺服器加四組雙人、開房端雙人加三組雙人，以及七個單人後再加入一組雙人；另測四組雙人替換滿房 bot、第五組被拒並回到選單，以及離線補回兩席。核對玩家與 owner、移動、物品只給正確 2P、互射、擊殺計分與命中確認、環境傷害、傳送序號、武器拒絕修正、不同座位的投射物編號、跨連線冒用拒絕、重生、斷線成對移除與只剩一席時的單人回退。滿房案例也驗證 bot 讓位後立即釋出 MultiplayerSpawner 名額。
 
 所有測試仍共用 UDP 27990 與多人鎖；此項已納入完整測試。`menu` 另測開房與加入的「這台兩人」、2P 身份及缺手把時的啟動保護。畫面截圖與 120 fps 驗收各自獨立，無頭八人通過不代表 GPU 效能達標。
+
+## 團隊死鬥 bot 完整比賽
+
+`bash tests/with_test_data.sh godot --headless -s tests/team_test.gd -- --bots-only` 另跑兩場 Arena 的 4 對 4 bot 比賽，分別關閉與開啟友軍傷害。每場先到 3 隊分結算，最多等 65 秒；核對紅藍各四人、敵隊擊殺、友軍傷害關閉時零誤殺，以及個人分數加總與隊伍帳目一致。這是即時煙霧測試，不在預設套件內；請在完整測試結束後單獨執行。

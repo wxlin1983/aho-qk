@@ -20,8 +20,10 @@ var _feed: Array = []              # [bbcode, remaining seconds].
 var _feed_label: RichTextLabel
 var _frag_name := ""
 var _frag_time := 0.0
+var _team_kill := false
 var _frag_label: Label
 var _frag_sub: Label
+var _score_team := -1
 var _score_box: HBoxContainer
 var _my_score: Label
 var _my_title: Label
@@ -194,9 +196,11 @@ func on_kill(victim: int, attacker: int, weapon: String) -> void:
 		feed("%s [color=#d7dbe3]→ %s →[/color] %s" % [_tag(attacker), wname, vn])
 	var me: int = _me()
 	if attacker == me and victim != me:
+		_team_kill = game.same_team(attacker, victim)
 		_frag_name = game.name_of(victim)
 		_frag_time = 2.0
-		Sfx.play("frag", -3.0)
+		if not _team_kill:
+			Sfx.play("frag", -3.0)
 
 
 func _tag(id: int) -> String:
@@ -261,12 +265,12 @@ func _process(delta: float) -> void:
 	_frag_label.visible = _frag_time > 0.0 and not show_board
 	_frag_sub.visible = _frag_label.visible and rank > 0
 	if _frag_time > 0.0:
-		_frag_label.text = Lang.t("You fragged %s") % _frag_name
+		_frag_label.text = (Lang.t("Team kill: %s") if _team_kill else Lang.t("You fragged %s")) % _frag_name
 		_frag_sub.text = Lang.t("Rank %d · Kills %d") % [rank, frags]
 
 	# Compare the player with the leader, or runner-up if leading.
 	_score_box.get_parent().visible = rank > 0 and not show_board
-	if rank > 0 and not show_board:
+	if rank > 0 and not show_board and not game.is_team_match():
 		_my_title.text = Lang.t("You")
 		_my_score.text = str(frags)
 		var other: Dictionary = {}
@@ -282,6 +286,22 @@ func _process(delta: float) -> void:
 				_lead_title.text = _lead_title.text.left(10) + "…"
 			_lead_score.text = str(other.frags)
 		_rank_label.text = Lang.t("Rank %d of %d") % [rank, game.scores.size()]
+
+	if game.is_team_match() and rank > 0 and not show_board:
+		var team: int = game.team_of(my_id)
+		if team in [0, 1]:
+			if _score_team != team:
+				_score_team = team
+				_my_score.get_parent().get_parent().add_theme_stylebox_override("panel", _box_style(game.NetBody.COLORS[team].darkened(0.5)))
+				_lead_score.get_parent().get_parent().add_theme_stylebox_override("panel", _box_style(game.NetBody.COLORS[1 - team].darkened(0.5)))
+				for label in [_my_title, _my_score, _lead_title, _lead_score]:
+					label.add_theme_color_override("font_color", Color.WHITE)
+			_my_title.text = game.Teams.label(team)
+			_my_score.text = str(game.match_flow.team_scores[team])
+			_lead_title.text = game.Teams.label(1 - team)
+			_lead_score.text = str(game.match_flow.team_scores[1 - team])
+			_lead_score.get_parent().get_parent().visible = true
+			_rank_label.text = Lang.t("You are on %s") % game.Teams.label(team)
 
 	# Death overlay.
 	var dead: bool = me != null and me.dead and not ending
@@ -311,15 +331,15 @@ func _update_match(delta: float, my_id: int) -> void:
 	var ruled: bool = game.has_rules()
 	_timer_label.visible = ruled and game.phase != P.INTERMISSION
 	_rules_label.visible = _timer_label.visible
-	_rules_label.text = game.rules_text()
+	_rules_label.text = game.MatchFlow.format_rules(game.fraglimit, game.timelimit, game.cpm) if game.is_team_match() else game.rules_text()
 	_timer_label.add_theme_color_override("font_color", Color(1, 1, 1))
 	_big_label.visible = false
 	_big_sub.visible = false
 	match game.phase:
 		P.WARMUP:
 			_beeped = 0
-			_timer_label.text = Lang.t("Warmup")
-			_rules_label.text = Lang.t("Waiting for players %d / %d") % [game.scores.size(), game.MIN_PLAYERS] + "　·　" + game.rules_text()
+			_timer_label.text = Lang.t("Both teams need a player") if game.is_team_match() else Lang.t("Warmup")
+			_rules_label.text = Lang.t("Waiting for players %d / %d") % [game.scores.size(), game.MIN_PLAYERS] + "　·　" + _rules_label.text
 		P.COUNTDOWN:
 			_timer_label.text = Lang.t("Warmup")
 			var n := ceili(left)
@@ -350,11 +370,13 @@ func _update_match(delta: float, my_id: int) -> void:
 			_big_sub.visible = true
 			_top_band(_big_label, 22, 80)
 			_top_band(_big_sub, 84, 112)
-			var won: bool = game.winner_id == my_id
+			var won: bool = game.won_match(my_id)
 			if self == game.hud and _beeped != -100:
 				_beeped = -100
-				Sfx.play("win" if game.winner_id in game.local_ids() else "lose")
+				Sfx.play("win" if game.local_ids().any(func(id): return game.won_match(id)) else "lose")
 			_big_label.text = Lang.t("You win!") if won else Lang.t("%s wins") % game.match_flow.winner_name
+			if game.is_team_match():
+				_big_label.text = Lang.t("%s wins") % game.Teams.label(game.match_flow.winner_team)
 			_big_label.add_theme_color_override("font_color", Color(1, 0.84, 0.42) if won else Color.WHITE)
 			_big_sub.text = Lang.t("Next match in %d s") % ceili(left)
 

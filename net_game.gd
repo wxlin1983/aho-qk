@@ -88,6 +88,7 @@ var pads: Array[int] = [-1, -1]
 var split_view: Node
 
 ## Server ID -> {name, color, frags, deaths, health, armor, dead, died_at, ping, shots, hits, bot, skill}.
+const Teams := preload("res://net/team_rules.gd")
 var roster := {}
 ## Server-broadcast ranked scoreboard: [{id, name, color, frags, deaths, dead, ping, bot, acc}].
 var scores: Array = []
@@ -420,7 +421,7 @@ func _on_connected() -> void:
 ## Receive the server's map, load it, then register so the world exists before spawning.
 ## Servers from before the version check send only the map, which leaves server_protocol at zero.
 @rpc("authority", "reliable")
-func _welcome(id: String, server_protocol := 0, room_cpm := false) -> void:
+func _welcome(id: String, server_protocol := 0, room_cpm := false, mode := "ffa", friendly := false) -> void:
 	if _leaving or map != null:
 		return
 	_welcome_by = INF
@@ -430,6 +431,8 @@ func _welcome(id: String, server_protocol := 0, room_cpm := false) -> void:
 		_back_to_menu(Lang.t(VERSION_MESSAGE))
 		return
 	cpm = room_cpm
+	match_flow.mode = "tdm" if mode == "tdm" else "ffa"
+	match_flow.friendly_fire = friendly
 	_status(Lang.t("Loading map: %s...") % MapList.name_of(id), "Loading server map: map=%s" % id)
 	if not _load_map(id):
 		Log.error("net", "Server map unavailable locally: map=%s" % id)
@@ -467,7 +470,7 @@ func _back_to_menu(message: String) -> void:
 func _on_peer_connected(id: int) -> void:
 	Log.info("net", "Peer connected; awaiting registration: peer=%d" % id)
 	_register_by[id] = now() + REGISTER_TIMEOUT
-	_welcome.rpc_id(id, map_id, protocol, cpm)
+	_welcome.rpc_id(id, map_id, protocol, cpm, match_flow.mode, match_flow.friendly_fire)
 
 
 ## Free the slot of a peer that connected but never registered; it learns about it as a lost connection.
@@ -606,16 +609,19 @@ func add_entry(id: int, player_name: String, bot: bool, skill: int, character :=
 	var color := 0
 	while color in used:
 		color += 1
+	var team := Teams.assign(roster) if is_team_match() else Teams.NONE
+	if team != Teams.NONE:
+		color = team
 	if owner == 0:
 		owner = 1 if bot or guest else id
 	var entry := {"owner": owner, "name": name_clean, "color": color, "died_at": 0.0, "ping": 0, "bot": bot, "skill": skill,
-			"character": character, "guest": guest, "powerups": {}, "quad_end": -INF}
+			"character": character, "guest": guest, "team": team, "powerups": {}, "quad_end": -INF}
 	reset_match_stats(entry)
 	reset_life(entry)
 	roster[id] = entry
 	var sp := _pick_spawn(id)
 	spawner.spawn({"id": id, "name": name_clean, "color": color, "bot": bot, "skill": skill, "character": character,
-			"pos": sp.global_position, "yaw": sp.global_rotation.y, "guest": guest, "owner": owner, "life_id": entry.life_id})
+			"pos": sp.global_position, "yaw": sp.global_rotation.y, "guest": guest, "owner": owner, "life_id": entry.life_id, "team": team})
 	Log.info("net", "Player joined: id=%d name=%s bot=%s guest=%s skill=%d players=%d" % [
 			id, name_clean, bot, guest, skill, roster.size()])
 	send_health(id)
@@ -686,6 +692,7 @@ func _spawn_player(data: Dictionary) -> Node:
 	p.spawn_yaw = data.yaw
 	p.display_name = data.name
 	p.color_index = data.color
+	p.team_id = int(data.get("team", Teams.NONE))
 	p.character = str(data.get("character", CharacterModel.DEFAULT))
 	p.health = SPAWN_HEALTH
 	p.get_node("Net").life_id = int(data.life_id)
@@ -826,6 +833,8 @@ func apply_hit(attacker_id: int, victim: Node, amount: float, dir: Vector3, weap
 	if amount <= 0.0:
 		return false
 	var self_hit := attacker_id == vid
+	if not self_hit and same_team(attacker_id, vid) and not match_flow.friendly_fire:
+		return false
 	if victim.is_simulated():
 		victim.apply_knockback(amount, dir)
 		if victim.is_local() and not self_hit:
@@ -860,6 +869,8 @@ func _at_teleporter_exit(pos: Vector3) -> bool:
 
 ## Record death, score outside warmup, penalize suicide, broadcast _died, and check the frag limit.
 func _kill(victim: int, attacker: int, weapon: String) -> void:
+	if same_team(victim, attacker) and victim != attacker and not match_flow.friendly_fire:
+		return
 	var v: Dictionary = roster[victim]
 	v.dead = true
 	v.health = 0.0
@@ -870,7 +881,11 @@ func _kill(victim: int, attacker: int, weapon: String) -> void:
 		if attacker == victim or not roster.has(attacker):
 			v.frags -= 1                         # Suicide costs one frag.
 		else:
-			roster[attacker].frags += 1
+			roster[attacker].frags += -1 if same_team(attacker, victim) else 1
+		if is_team_match():
+			var scorer := victim if attacker == victim or not roster.has(attacker) else attacker
+			var delta := -1 if scorer == victim or same_team(attacker, victim) else 1
+			match_flow.team_scores[team_of(scorer)] += delta
 	send_health(victim)
 	v.may_drop = weapon != "hurt"                # TossClientItems is skipped in no-drop areas (player_die).
 	if v.may_drop:
@@ -1014,17 +1029,17 @@ func broadcast_scores() -> void:
 			if pp:
 				ping = int(pp.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
 		list.append({"id": id, "name": v.name, "color": v.color, "frags": v.frags,
-				"deaths": v.deaths, "dead": v.dead, "ping": ping, "bot": v.get("bot", false),
+				"deaths": v.deaths, "dead": v.dead, "ping": ping, "bot": v.get("bot", false), "team": v.get("team", Teams.NONE),
 				"acc": -1 if v.shots == 0 else roundi(100.0 * v.hits / v.shots)})
 	list.sort_custom(func(a, b): return a.frags > b.frags or (a.frags == b.frags and a.deaths < b.deaths))
-	_scores.rpc(list)
+	_scores.rpc(list, match_flow.team_scores)
 
 
 ## LAN advertisement data emitted once per second; see net/net_discovery.gd.
 func _discovery_info() -> Dictionary:
 	return {"name": server_name, "port": _port, "players": roster.size() - bots.count(), "bots": bots.count(),
 			"max": MAX_PLAYERS, "map": map_id, "fraglimit": fraglimit, "timelimit": timelimit, "cpm": cpm,
-			"phase": match_flow.phase_id()}
+			"phase": match_flow.phase_id(), "mode": match_flow.mode, "friendly_fire": match_flow.friendly_fire}
 
 
 static func _hostname() -> String:
@@ -1100,7 +1115,8 @@ func _respawned(id: int, pos: Vector3, yaw: float, hp: float, armor: float, life
 
 
 @rpc("authority", "call_local", "reliable")
-func _scores(list: Array) -> void:
+func _scores(list: Array, totals: Array = [0, 0]) -> void:
+	match_flow.team_scores = totals.duplicate()
 	scores = list
 	# Hide already-dead players for late joiners.
 	for e in list:
@@ -1163,3 +1179,33 @@ static func weapon_name(id: String) -> String:
 		return Lang.t(ENV_NAMES[id])
 	var i := WeaponDefs.index_of(id)
 	return Lang.t(WeaponDefs.LIST[i].name) if i >= 0 else ""
+
+
+## Team identity comes from the authoritative roster or replicated players/scores, never display colors.
+func is_team_match() -> bool:
+	return Teams.is_team(match_flow.mode)
+
+
+func team_of(id: int) -> int:
+	if not is_team_match():
+		return Teams.NONE
+	if roster.has(id):
+		return int(roster[id].get("team", Teams.NONE))
+	var player := player_node(id)
+	if player != null:
+		return player.team_id
+	for entry: Dictionary in scores:
+		if entry.id == id:
+			return int(entry.get("team", Teams.NONE))
+	return Teams.NONE
+
+
+func same_team(a: int, b: int) -> bool:
+	var team := team_of(a)
+	return team != Teams.NONE and team == team_of(b)
+
+
+func won_match(id: int) -> bool:
+	if is_team_match():
+		return match_flow.winner_team in [Teams.RED, Teams.BLUE] and team_of(id) == match_flow.winner_team
+	return winner_id == id
