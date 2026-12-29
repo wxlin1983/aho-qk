@@ -24,7 +24,7 @@ game.tscn / net_game.gd   多人遊戲核心：連線、名單、角色生成、
 
 ui/
   menu_values.gd          選單欄位讀寫，保留同一設定檔裡的其他設定
-  menu_widgets.gd         選單共用的配色、標籤、按鈕和面板樣式 (靜態函式)
+  menu_widgets.gd         選單共用的配色、標籤、按鈕、地圖縮圖和面板樣式 (靜態函式)
   room_list.gd            選單的加入頁：區網房間清單和手動 IP，用訊號回報要加入哪裡
   match_launcher.gd       從選單進遊戲：練習、開房、本機對戰、加入、專用伺服器，失敗時帶訊息回選單
   connection_status.gd    加入房間時的進度與取消；失敗或取消後保留地址，返回房間清單重試

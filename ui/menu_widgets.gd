@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared look of the menu (menu.gd) and its page components (ui/room_list.gd): palette, labels, buttons and panel
 ## styles. Static functions only, so a page can build widgets without reaching into the menu.
 
+const THUMB := "res://ui/thumbs/%s.png"
 const C_DIM := Color(0.6, 0.63, 0.68)
 const C_ACCENT := Color(0.6, 0.75, 1.0)
 const C_PANEL := Color(0.17, 0.18, 0.22)
@@ -99,3 +100,56 @@ static func ignore_mouse(n: Node) -> void:
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for c in n.get_children():
 		ignore_mouse(c)
+
+
+## Keep the confirmed map legible even while another row is focused for preview.
+static func mark_map(b: Button, selected: bool) -> void:
+	b.text = str(b.get_meta("map_name")) + ("   " + Lang.t("Selected") if selected else "")
+	style_button(b, selected)
+
+
+## Large title/description button; selected characters get an orange border and check mark.
+static func big_button(heading: String, desc: String, cb: Callable, selected := false) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(560, 76)
+	style_button(b, selected)
+	b.pressed.connect(cb)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 20
+	box.offset_right = -20
+	box.offset_top = 10
+	box.offset_bottom = -10
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 2)
+	b.add_child(box)
+	box.add_child(title(heading, selected))
+	box.add_child(dim(desc))
+	ignore_mouse(box)
+	# A Button ignores its children's size: grow with descriptions that wrap in some languages.
+	var grow := func() -> void: b.custom_minimum_size.y = maxf(76.0, box.get_combined_minimum_size().y + 16.0)
+	box.minimum_size_changed.connect(grow)
+	return b
+
+
+static func map_thumb(id: String, size: Vector2) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = size
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(THUMB % id):
+		tr.texture = load(THUMB % id)
+	return tr
+
+
+static func key_value(k: String, v: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var a := dim(k)
+	a.autowrap_mode = TextServer.AUTOWRAP_OFF        # Its width sets the column; see align_labels.
+	a.custom_minimum_size = Vector2(80, 0)
+	row.add_child(a)
+	var b := Label.new()
+	b.text = v
+	b.add_theme_font_size_override("font_size", 20)
+	row.add_child(b)
+	return row

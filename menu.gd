@@ -10,8 +10,6 @@ extends Control
 ##   [--bots 3] [--botskill 1-5] [--map ID from maps/map_list.gd]
 ##   timelimit is in minutes; both limits zero select free play without match phases.
 
-const THUMB := "res://ui/thumbs/%s.png"
-
 const MenuValues := preload("res://ui/menu_values.gd")
 const MenuBackground := preload("res://ui/menu_background.gd")
 const CharacterPreview := preload("res://ui/character_preview.gd")
@@ -362,7 +360,7 @@ func _build_frame() -> void:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 16)
 	outer.add_child(foot)
-	_back_btn = _button(Lang.t("Back"), back, Vector2(160, 46))
+	_back_btn = W.button(Lang.t("Back"), back, Vector2(160, 46))
 	foot.add_child(_back_btn)
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", C_WARNING)
@@ -371,11 +369,11 @@ func _build_frame() -> void:
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(_status)
-	_next_btn = _primary_button(Lang.t("Next"), next, Vector2(200, 46))
+	_next_btn = W.primary_button(Lang.t("Next"), next, Vector2(200, 46))
 	foot.add_child(_next_btn)
 	_pad_hint_panel = PanelContainer.new()
 	_pad_hint_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var hint_style := _panel_style(Color(0.06, 0.08, 0.11, 0.94), Color.TRANSPARENT)
+	var hint_style := W.panel_style(Color(0.06, 0.08, 0.11, 0.94), Color.TRANSPARENT)
 	hint_style.set_content_margin_all(6)
 	_pad_hint_panel.add_theme_stylebox_override("panel", hint_style)
 	outer.add_child(_pad_hint_panel)
@@ -452,42 +450,42 @@ func _page_main() -> void:
 	title.text = "aho qk"
 	title.add_theme_font_size_override("font_size", 76)
 	column.add_child(title)
-	column.add_child(_section(Lang.t("LAN deathmatch")))
-	column.add_child(_spacer(12))
-	var play := _primary_button(Lang.t("Quick play ▶"), _quick_match, Vector2(0, 66))
+	column.add_child(W.section(Lang.t("LAN deathmatch")))
+	column.add_child(W.spacer(12))
+	var play := W.primary_button(Lang.t("Quick play ▶"), _quick_match, Vector2(0, 66))
 	play.name = "QuickPlay"
 	play.tooltip_text = Lang.t("Play against bots with the current options; friends on the LAN can join too")
 	column.add_child(play)
 	var rules := _rules()
-	var summary := _dim(Lang.t("%s · Bots: %d · Skill %d · %s") % [MapList.name_of(_v.map), _v.bot_count, rules.botskill,
+	var summary := W.dim(Lang.t("%s · Bots: %d · Skill %d · %s") % [MapList.name_of(_v.map), _v.bot_count, rules.botskill,
 			MatchFlow.format_rules(rules.fraglimit, rules.timelimit, rules.cpm)])
 	summary.name = "QuickSummary"
 	column.add_child(summary)
-	column.add_child(_spacer(8))
+	column.add_child(W.spacer(8))
 	for m in MODES:
-		var b := _button(Lang.t(m.name), choose_mode.bind(m.id), Vector2(0, 54))
+		var b := W.button(Lang.t(m.name), choose_mode.bind(m.id), Vector2(0, 54))
 		b.name = "Mode_" + m.id
 		b.tooltip_text = Lang.t(m.desc)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 22)
-		_style_button(b, false)
+		W.style_button(b, false)
 		column.add_child(b)
-	column.add_child(_spacer(8))
-	var settings := _button(Lang.t("Settings"), choose_mode.bind("settings"), Vector2(0, 48))
+	column.add_child(W.spacer(8))
+	var settings := W.button(Lang.t("Settings"), choose_mode.bind("settings"), Vector2(0, 48))
 	settings.name = "Mode_settings"
-	var quit := _button(Lang.t("Quit"), get_tree().quit, Vector2(0, 48))
+	var quit := W.button(Lang.t("Quit"), get_tree().quit, Vector2(0, 48))
 	quit.name = "Quit"
 	for button in [settings, quit]:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 22)
-		_style_button(button, false)
+		W.style_button(button, false)
 		column.add_child(button)
 	# Who is standing in the background.
 	var who := VBoxContainer.new()
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.alignment = BoxContainer.ALIGNMENT_END
 	row.add_child(who)
-	for l: Label in [_title(_v.name, false), _section(CharacterModel.name_of(_v.character))]:
+	for l: Label in [W.title(_v.name, false), W.section(CharacterModel.name_of(_v.character))]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		who.add_child(l)
 
@@ -514,14 +512,14 @@ func _page_settings() -> void:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	panel.add_theme_stylebox_override("panel", _panel_style(C_PANEL, Color.TRANSPARENT))
+	panel.add_theme_stylebox_override("panel", W.panel_style(C_PANEL, Color.TRANSPARENT))
 	row.add_child(panel)
 	var details := VBoxContainer.new()
 	details.add_theme_constant_override("separation", 12)
 	panel.add_child(details)
-	details.add_child(_section(Lang.t("How to adjust")))
-	details.add_child(_dim(Lang.t("Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text.")))
-	var tip := _dim("")
+	details.add_child(W.section(Lang.t("How to adjust")))
+	details.add_child(W.dim(Lang.t("Up and down choose a setting, left and right move a slider. A opens a list, flips a switch or edits text.")))
+	var tip := W.dim("")
 	details.add_child(tip)
 	for control: Control in box.find_children("*", "Control", true, false):
 		if not control.tooltip_text.is_empty():
@@ -536,7 +534,7 @@ func _page_practice() -> void:
 	list.add_theme_constant_override("separation", 12)
 	_page.add_child(list)
 	for p in MapList.PRACTICE:
-		var button := _big_button(Lang.t(p.name), Lang.t(p.desc), _practice.bind(p.scene))
+		var button := W.big_button(Lang.t(p.name), Lang.t(p.desc), _practice.bind(p.scene))
 		button.name = "Card_" + p.id
 		list.add_child(button)
 
@@ -559,24 +557,24 @@ func _page_map() -> void:
 
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _panel_style(C_PANEL, Color.TRANSPARENT))
+	panel.add_theme_stylebox_override("panel", W.panel_style(C_PANEL, Color.TRANSPARENT))
 	row.add_child(panel)
 	var preview := VBoxContainer.new()
 	preview.add_theme_constant_override("separation", 14)
 	panel.add_child(preview)
-	var shot := _thumb("", Vector2.ZERO)
+	var shot := W.map_thumb("", Vector2.ZERO)
 	shot.name = "MapPreview"
 	shot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	shot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview.add_child(shot)
-	var title := _title("", false)
+	var title := W.title("", false)
 	preview.add_child(title)
-	var description := _dim("")
+	var description := W.dim("")
 	preview.add_child(description)
-	var players := _section("")
+	var players := W.section("")
 	preview.add_child(players)
 	var show_map := func(m: Dictionary) -> void:
-		shot.texture = load(THUMB % m.id) if ResourceLoader.exists(THUMB % m.id) else null
+		shot.texture = load(W.THUMB % m.id) if ResourceLoader.exists(W.THUMB % m.id) else null
 		title.text = Lang.t(m.name)
 		description.text = Lang.t(m.desc)
 		players.text = Lang.t("Suggested players: %s") % m.get("players", "")
@@ -584,12 +582,12 @@ func _page_map() -> void:
 
 	var buttons: Array[Button] = []
 	for m in MapList.LIST:
-		var button := _button(Lang.t(m.name), _pick.bind("map", m.id), Vector2(0, 54))
+		var button := W.button(Lang.t(m.name), _pick.bind("map", m.id), Vector2(0, 54))
 		button.name = "Card_" + m.id
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 22)
 		button.set_meta("map_name", Lang.t(m.name))
-		_mark_map(button, m.id == _v.map)
+		W.mark_map(button, m.id == _v.map)
 		button.pressed.connect(show_map.bind(m))
 		button.focus_entered.connect(func() -> void:
 			show_map.call(m)
@@ -621,13 +619,13 @@ func _page_character() -> void:
 	left.add_theme_constant_override("separation", 12)
 	row.add_child(left)
 	_name_field(left)
-	left.add_child(_spacer(8))
+	left.add_child(W.spacer(8))
 	for c in CharacterModel.LIST:
-		var b := _big_button(Lang.t(c.name), Lang.t(c.desc), _pick.bind("character", c.id), c.id == _v.character)
+		var b := W.big_button(Lang.t(c.name), Lang.t(c.desc), _pick.bind("character", c.id), c.id == _v.character)
 		b.name = "Char_" + c.id
 		b.custom_minimum_size.x = 440
 		left.add_child(b)
-	left.add_child(_dim(Lang.t("The room assigns each player a different color in the match")))
+	left.add_child(W.dim(Lang.t("The room assigns each player a different color in the match")))
 	row.add_child(CharacterPreview.new(_v.character))
 
 
@@ -645,10 +643,10 @@ func _page_confirm() -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 10)
 	row.add_child(left)
-	left.add_child(_thumb(_v.map, Vector2(420, 236)))
-	left.add_child(_kv(Lang.t("Map"), MapList.name_of(_v.map)))
-	left.add_child(_kv(Lang.t("1P character") if _wants_split() else Lang.t("Character"), CharacterModel.name_of(_v.character)))
-	left.add_child(_kv(Lang.t("1P name") if _wants_split() else Lang.t("Name"), _v.name))
+	left.add_child(W.map_thumb(_v.map, Vector2(420, 236)))
+	left.add_child(W.key_value(Lang.t("Map"), MapList.name_of(_v.map)))
+	left.add_child(W.key_value(Lang.t("1P character") if _wants_split() else Lang.t("Character"), CharacterModel.name_of(_v.character)))
+	left.add_child(W.key_value(Lang.t("1P name") if _wants_split() else Lang.t("Name"), _v.name))
 	# Match rules.
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 12)
@@ -659,24 +657,24 @@ func _page_confirm() -> void:
 		_split_toggle(right)
 	if _wants_split():
 		_second_player_rows(right)
-	right.add_child(_section(Lang.t("Match rules")))
+	right.add_child(W.section(Lang.t("Match rules")))
 	_edit_row(right, Lang.t("Frag limit"), "fraglimit")
 	_edit_row(right, Lang.t("Time limit (min)"), "timelimit")
-	right.add_child(_dim(Lang.t("Set both to 0 for free play (no warmup or match phases)")))
+	right.add_child(W.dim(Lang.t("Set both to 0 for free play (no warmup or match phases)")))
 	_movement_row(right)
-	right.add_child(_section(Lang.t("Computer players")))
+	right.add_child(W.section(Lang.t("Computer players")))
 	if _mode == "bot":
 		_spin_row(right, Lang.t("Number of bots"), "bot_count", 1, 7)
 	elif _mode == "split":
 		_spin_row(right, Lang.t("Number of bots"), "split_bots", 0, 6)     # Two of the eight slots are the local players.
 	else:
 		_spin_row(right, Lang.t("Number of bots"), "host_bots", 0, 6 if _wants_split() else 7)
-		right.add_child(_dim(Lang.t("Bots leave when people join")))
+		right.add_child(W.dim(Lang.t("Bots leave when people join")))
 	_spin_row(right, Lang.t("Skill (1-5)"), "bot_skill", 1, 5)
 	if _mode == "host":
-		right.add_child(_section(Lang.t("Connection")))
+		right.add_child(W.section(Lang.t("Connection")))
 		_edit_row(right, "Port", "port")
-		right.add_child(_dim(Lang.t("Others on the LAN see this room under \"Join a room\"")))
+		right.add_child(W.dim(Lang.t("Others on the LAN see this room under \"Join a room\"")))
 	W.align_labels(left)
 	W.align_labels(right)
 
@@ -718,7 +716,7 @@ func _split_toggle(box: VBoxContainer) -> void:
 
 ## Split-screen 2P name and character.
 func _second_player_rows(box: VBoxContainer) -> void:
-	box.add_child(_section(Lang.t("Player 2")))
+	box.add_child(W.section(Lang.t("Player 2")))
 	_edit_row(box, Lang.t("2P name"), "name2")
 	var row := HBoxContainer.new()
 	var l := Label.new()
@@ -791,7 +789,7 @@ func _page_rooms() -> void:
 	W.align_labels(_page)
 	_page.add_child(rooms)
 	if not _join_retry.is_empty():
-		var retry := _button(Lang.t("Retry connection: %s:%s") % [_join_retry.ip, _join_retry.port],
+		var retry := W.button(Lang.t("Retry connection: %s:%s") % [_join_retry.ip, _join_retry.port],
 				_join.bind(str(_join_retry.ip), int(_join_retry.port)))
 		retry.name = "RetryJoin"
 		retry.clip_text = true
@@ -805,74 +803,17 @@ func _pick(key: String, id: String) -> void:
 	if key == "map":
 		var list := _page.find_child("MapScroll", true, false)
 		for button: Button in list.find_children("Card_*", "Button", true, false):
-			_mark_map(button, button.name == "Card_" + id)
+			W.mark_map(button, button.name == "Card_" + id)
 		return
 	_show()
 
 
-# ---------------------------------------------------------------- Widgets
-
-## Keep the confirmed map legible even while another row is focused for preview.
-func _mark_map(button: Button, selected: bool) -> void:
-	button.text = str(button.get_meta("map_name")) + ("   " + Lang.t("Selected") if selected else "")
-	_style_button(button, selected)
+# ---------------------------------------------------------------- Fields
 
 
 func _card_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.double_click and _next_btn.visible:
 		next.call_deferred()
-
-
-## Large title/description button; selected characters get an orange border and check mark.
-func _big_button(title: String, desc: String, cb: Callable, selected := false) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(560, 76)
-	_style_button(b, selected)
-	b.pressed.connect(cb)
-	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 20
-	box.offset_right = -20
-	box.offset_top = 10
-	box.offset_bottom = -10
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 2)
-	b.add_child(box)
-	box.add_child(_title(title, selected))
-	box.add_child(_dim(desc))
-	box.minimum_size_changed.connect(func() -> void:
-		b.custom_minimum_size.y = maxf(76.0, box.get_combined_minimum_size().y + 20.0))
-	_ignore_mouse(box)
-	# A Button ignores its children's size: grow with descriptions that wrap in some languages.
-	var grow := func() -> void: b.custom_minimum_size.y = maxf(76.0, box.get_combined_minimum_size().y + 16.0)
-	box.minimum_size_changed.connect(grow)
-	return b
-
-
-func _style_button(b: Button, selected: bool) -> void:
-	W.style_button(b, selected)
-
-
-func _title(text: String, selected: bool) -> Label:
-	return W.title(text, selected)
-
-
-func _ignore_mouse(n: Node) -> void:
-	W.ignore_mouse(n)
-
-
-func _thumb(id: String, size: Vector2) -> TextureRect:
-	var tr := TextureRect.new()
-	tr.custom_minimum_size = size
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if ResourceLoader.exists(THUMB % id):
-		tr.texture = load(THUMB % id)
-	return tr
-
-
-func _panel_style(bg: Color, border: Color) -> StyleBoxFlat:
-	return W.panel_style(bg, border)
 
 
 ## Name edits update _v; persist on navigation or launch.
@@ -934,36 +875,3 @@ func _spin_row(box: VBoxContainer, label: String, key: String, lo: int, hi: int)
 	sp.value_changed.connect(func(v: float) -> void: _v[key] = int(v))
 	row.add_child(sp)
 	box.add_child(row)
-
-
-func _kv(k: String, v: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	var a := _dim(k)
-	a.autowrap_mode = TextServer.AUTOWRAP_OFF        # Its width sets the column; see W.align_labels.
-	a.custom_minimum_size = Vector2(80, 0)
-	row.add_child(a)
-	var b := Label.new()
-	b.text = v
-	b.add_theme_font_size_override("font_size", 20)
-	row.add_child(b)
-	return row
-
-
-func _section(text: String) -> Label:
-	return W.section(text)
-
-
-func _dim(text: String) -> Label:
-	return W.dim(text)
-
-
-func _spacer(h: float) -> Control:
-	return W.spacer(h)
-
-
-func _button(text: String, cb: Callable, size := Vector2(0, 40)) -> Button:
-	return W.button(text, cb, size)
-
-
-func _primary_button(text: String, cb: Callable, size: Vector2) -> Button:
-	return W.primary_button(text, cb, size)
