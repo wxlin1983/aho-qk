@@ -25,6 +25,8 @@ def split_parameters(args):
         parameters.append("single")
     if args.bots > 7:
         parameters.append("stress")
+    if args.pilot:
+        parameters.append("pilot")
     return parameters
 
 
@@ -73,13 +75,15 @@ def main():
     parser.add_argument("--seconds", type=int, help="sample seconds for split (30) or server (12)")
     parser.add_argument("--view", default="split", choices=["split", "single"], help="views drawn by the split suite")
     parser.add_argument("--bots", type=int, choices=[6, 7, 12, 16], help="bots in the split suite; default fills 8 players")
+    parser.add_argument("--pilot", action="store_true",
+                        help="let bot brains play the local players of the split suite, to measure real fights")
     parser.add_argument("--seed", default=71, type=int, help="random seed of the split suite")
     parser.add_argument("--map", default="dock2", help="map of the split suite")
     parser.add_argument("--port", default=28145, type=int, help="dedicated benchmark server port")
     parser.add_argument("--out", type=Path, help="new output directory")
     args = parser.parse_args()
-    if (args.bots is not None or args.seed != 71 or args.view != "split") and args.suite != "split":
-        parser.error("view, bots and seed are only available for split")
+    if (args.bots is not None or args.seed != 71 or args.view != "split" or args.pilot) and args.suite != "split":
+        parser.error("view, bots, pilot and seed are only available for split")
     args.humans = 2 if args.view == "split" else 1
     if args.bots is None:
         args.bots = 8 - args.humans

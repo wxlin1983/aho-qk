@@ -1,6 +1,7 @@
 extends SceneTree
 ## Windowed match with bots, split-screen or single: how long a frame takes, and where the slowest 1% spend it.
-##   godot -s tests/bench/split_bench.gd -- [map id] [secs=30] [bots=6] [skill=3] [seed=71] [single] [windowed] [stress]
+##   godot -s tests/bench/split_bench.gd -- [map id] [secs=30] [bots=6] [skill=3] [seed=71] [single] [windowed] [stress] [pilot]
+## pilot: the local players fight, steered by a bot's brain (bench_pilot.gd). Without it they turn on the spot.
 ## Plays one match and measures it under each frame cap of the settings page. "unlimited" shows the real work;
 ## the other two show the pacing a player sees, where most of the interval may be waiting for the display.
 ## Do not pass --disable-vsync: it overrides the caps being compared. Do not pipe the output: log lines then cost
@@ -16,6 +17,7 @@ extends SceneTree
 ##   other     The rest: input, audio, and the sleep of the frame cap.
 
 const BenchReport := preload("res://tests/bench/bench_report.gd")
+const BenchPilot := preload("res://tests/bench/bench_pilot.gd")
 
 const PadInput := preload("res://core/pad_input.gd")
 const OUT := "res://art/split_bench/"
@@ -37,6 +39,7 @@ class LastNode extends Node:
 
 var _game: Node
 var _views: Array[RID] = []
+var _pilots: Array[Node] = []
 var _rows: Array[Dictionary] = []
 var _recording := false
 var _begin := 0                 # Ticks at the first callback of the current frame.
@@ -79,7 +82,7 @@ func _mark_begin() -> void:
 
 func _on_last_process(delta: float) -> void:
 	_game_end = Time.get_ticks_usec()
-	for p in [_game.get_local_player(), _game.player_node(_game.GUEST_ID)]:
+	for p in [_game.get_local_player(), _game.player_node(_game.GUEST_ID)] if _pilots.is_empty() else []:
 		if p:
 			p.head.rotation.y += TURN_SPEED * delta
 
@@ -124,6 +127,7 @@ func _run() -> void:
 	var windowed := false
 	var stress := false
 	var split := true
+	var pilot := false
 	for a in OS.get_cmdline_user_args():
 		if a == "windowed":
 			windowed = true
@@ -131,6 +135,8 @@ func _run() -> void:
 			split = false
 		elif a == "stress":
 			stress = true
+		elif a == "pilot":
+			pilot = true
 		elif "=" in a and opts.has(a.get_slice("=", 0)):
 			opts[a.get_slice("=", 0)] = float(a.get_slice("=", 1))
 		elif "=" in a:
@@ -169,6 +175,10 @@ func _run() -> void:
 		return
 	Settings.fullscreen = not windowed          # In memory only; nothing here saves the settings.
 	Settings.apply_display()
+	if pilot:
+		for p: CharacterBody3D in ([_game.get_local_player(), _game.player_node(_game.GUEST_ID)] if split else [_game.get_local_player()]):
+			_pilots.append(BenchPilot.new(p, int(opts.skill)))
+			root.add_child(_pilots[-1])
 	var last := LastNode.new()
 	last.done = _on_last_process
 	last.process_priority = 1000000
@@ -195,15 +205,21 @@ func _run() -> void:
 		Settings.apply_display()
 		await _wait_seconds(SETTLE)
 		_rows.clear()
+		var before := _combat()
 		_recording = true
 		await _wait_seconds(opts.secs)
 		_recording = false
+		var combat := _combat()
+		for key: String in combat:
+			combat[key] -= before[key]
 		_summarize(mode[0])
 		if not _scenarios.is_empty() and _scenarios[-1].name == mode[0]:
 			_scenarios[-1].merge({"map": map_id, "bots": _game.bots.count(),
 				"roster": _game.roster.size(), "bodies": _game.players.get_child_count(),
 				"spawn_points": _game._spawn_points.size(), "spawn_limit": _game.spawner.spawn_limit,
-				"view": "split" if split else "single", "stress": stress, "skill": int(opts.skill), "seed": int(opts.seed), "configured_seconds": opts.secs})
+				"view": "split" if split else "single", "stress": stress, "skill": int(opts.skill), "seed": int(opts.seed), "configured_seconds": opts.secs, "pilot": pilot, "combat": combat})
+			if pilot:
+				_say("local players: %d shots, %d frags, %d deaths" % [combat.shots, combat.frags, combat.deaths])
 	var result_path := OS.get_environment("AHOQK_BENCH_RESULT")
 	var path := OUT + map_id + ".txt" if result_path.is_empty() else result_path.get_basename() + ".txt"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
@@ -222,6 +238,17 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 	quit(exit_code)
+
+
+## What the piloted players have done so far.
+func _combat() -> Dictionary:
+	var sum := {"shots": 0, "frags": 0, "deaths": 0}
+	for pilot in _pilots:
+		var entry: Dictionary = _game.roster[_game.id_of(pilot.player)]
+		sum.shots += pilot.shots
+		sum.frags += entry.frags
+		sum.deaths += entry.deaths
+	return sum
 
 
 ## Load the verified markers into this benchmark instance before any player is created.
