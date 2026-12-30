@@ -21,6 +21,13 @@ var quiet := false
 var _exclude: Array[RID] = []
 var _grenade: Node3D
 
+## Shared by all projectiles and kept for good: a shader is dropped with its last material, so a new material for
+## each shot compiled it again (about 1.5 ms) whenever no other projectile was in the air.
+static var _steel_material: StandardMaterial3D
+static var _rocket_mesh: CylinderMesh
+static var _grenade_mesh: CapsuleMesh
+static var _band_mesh: CylinderMesh
+
 
 ## Set weapon, shooter, origin, and direction before adding to the tree.
 func setup(weapon: Dictionary, from: Node3D, pos: Vector3, dir: Vector3) -> void:
@@ -39,14 +46,15 @@ func _ready() -> void:
 	var color: Color = def.color
 	match def.proj:
 		"rocket":
+			if _rocket_mesh == null:
+				_rocket_mesh = CylinderMesh.new()
+				_rocket_mesh.top_radius = 0.05
+				_rocket_mesh.bottom_radius = 0.05
+				_rocket_mesh.height = 0.35
+				_rocket_mesh.material = _steel()
 			var body := MeshInstance3D.new()
-			var mesh := CylinderMesh.new()
-			mesh.top_radius = 0.05
-			mesh.bottom_radius = 0.05
-			mesh.height = 0.35
-			body.mesh = mesh
+			body.mesh = _rocket_mesh
 			body.rotation.x = -PI / 2.0
-			body.material_override = _steel()
 			add_child(body)
 			Fx.mark_figure(self)
 			var flame := Fx.glow(color, 0.3)
@@ -64,34 +72,34 @@ func _ready() -> void:
 
 
 static func _steel() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.24, 0.25, 0.25)
-	m.metallic = 0.6
-	m.roughness = 0.4
-	return m
+	if _steel_material == null:
+		_steel_material = StandardMaterial3D.new()
+		_steel_material.albedo_color = Color(0.24, 0.25, 0.25)
+		_steel_material.metallic = 0.6
+		_steel_material.roughness = 0.4
+	return _steel_material
 
 
 ## Dark steel capsule with a glowing band in the weapon's color, which keeps it visible on the floor.
 static func _make_grenade(color: Color) -> Node3D:
+	if _grenade_mesh == null:
+		_grenade_mesh = CapsuleMesh.new()
+		_grenade_mesh.radius = 0.075
+		_grenade_mesh.height = 0.26
+		_grenade_mesh.radial_segments = 16
+		_grenade_mesh.rings = 4
+		_grenade_mesh.material = _steel()
+		_band_mesh = CylinderMesh.new()
+		_band_mesh.top_radius = 0.082
+		_band_mesh.bottom_radius = 0.082
+		_band_mesh.height = 0.055
+		_band_mesh.radial_segments = 16
+		_band_mesh.material = Fx.glow_material(color, 2.5)       # Only one weapon fires grenades.
 	var root := Node3D.new()
-	var shell := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.075
-	capsule.height = 0.26
-	capsule.radial_segments = 16
-	capsule.rings = 4
-	shell.mesh = capsule
-	shell.material_override = _steel()
-	root.add_child(shell)
-	var band := MeshInstance3D.new()
-	var ring := CylinderMesh.new()
-	ring.top_radius = 0.082
-	ring.bottom_radius = 0.082
-	ring.height = 0.055
-	ring.radial_segments = 16
-	band.mesh = ring
-	band.material_override = Fx.glow_material(color, 2.5)
-	root.add_child(band)
+	for mesh: Mesh in [_grenade_mesh, _band_mesh]:
+		var part := MeshInstance3D.new()
+		part.mesh = mesh
+		root.add_child(part)
 	Fx.mark_figure(root)
 	return root
 

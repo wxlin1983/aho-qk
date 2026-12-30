@@ -17,6 +17,7 @@ static var _quad: QuadMesh             # Shared by every fireball and puff, with
 static var _glow_quad: QuadMesh
 static var _ribbon: ArrayMesh
 static var _bursts := {}               # Spark count -> ArrayMesh.
+static var _tails := {}                # [color, length, width] -> ArrayMesh.
 
 
 ## Put every mesh under node on the figure layer and light it from the map's light probes.
@@ -122,6 +123,16 @@ static func _burst_mesh(count: int) -> ArrayMesh:
 
 ## Flame behind a rocket: two crossed strips that fade toward the tail, along +Z.
 static func tail(color: Color, length: float, width: float) -> MeshInstance3D:
+	var key := [color, length, width]
+	if not _tails.has(key):
+		_tails[key] = _tail_mesh(color, length, width)
+	var mi := MeshInstance3D.new()             # Not _still(): it flies.
+	mi.mesh = _tails[key]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+static func _tail_mesh(color: Color, length: float, width: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: Vector3 in [Vector3.RIGHT, Vector3.UP]:
@@ -133,10 +144,7 @@ static func tail(color: Color, length: float, width: float) -> MeshInstance3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.vertex_color_use_as_albedo = true
 	st.set_material(m)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return mi
+	return st.commit()
 
 
 ## Turn +Y of a node toward normal.
