@@ -114,6 +114,16 @@ func jump_velocity() -> Vector3:
 	return Vector3(player.velocity.x, player.jump_speed / U, player.velocity.z)
 
 
+## Where the body gets on the way from pos to p: p itself, or in front of the wall between them. A flight must not
+## start inside a wall: it stays caught there for its whole span, which took 5-12 ms and looked like a void.
+func reach(pos: Vector3, p: Vector3) -> Vector3:
+	var hit := KinematicCollision3D.new()
+	if player.test_move(Transform3D(player.global_basis, pos + Vector3.UP * 0.05), p - pos, hit) \
+			and not hit.get_collider() is CharacterBody3D:
+		return pos + hit.get_travel()
+	return p
+
+
 ## Follow a flight without steering by sweeping the body: "points" (the feet) every AIR_STEP, "bump" when
 ## something overhead stops it, and the "landing", INF when it ends in a void or a hazard, or not within span
 ## seconds.

@@ -568,6 +568,11 @@ func _lands_below_route(pos: Vector3, landing: Vector3) -> bool:
 func _runs_off(pos: Vector3, p: Vector3, hv: Vector3) -> bool:
 	if not terrain.map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * Terrain.EDGE_DROP).is_empty():
 		return false
+	var short := terrain.reach(pos, p)
+	if short != p:                              # No floor was found because p is in a wall or a step.
+		p = short
+		if not terrain.map_ray(p + Vector3.UP * 0.5, p + Vector3.DOWN * Terrain.EDGE_DROP).is_empty():
+			return false
 	var landing: Vector3 = terrain.trace_flight(p, hv).landing
 	return landing == Vector3.INF \
 			or (terrain.map_ray(p + Vector3.UP * 1.6, p + Vector3.DOWN * Terrain.EDGE_DROP).is_empty() \
