@@ -14,11 +14,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(220, 40)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for state: Array in [["normal", W.C_PANEL, Color.TRANSPARENT], ["focus", Color.TRANSPARENT, W.C_ACCENT]]:
-		var style := W.panel_style(state[1], state[2])
-		style.content_margin_left = Stepper.ARROW
-		style.content_margin_right = Stepper.ARROW
-		add_theme_stylebox_override(state[0], style)
+	W.style_field(self, Stepper.ARROW)
 	mouse_exited.connect(_hover.bind(0))
 
 

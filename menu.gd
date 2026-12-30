@@ -478,7 +478,7 @@ func _page_main() -> void:
 	scroll.add_child(column)
 	var title := Label.new()
 	title.text = "aho qk"
-	title.add_theme_font_size_override("font_size", 76)
+	title.add_theme_font_size_override("font_size", 64)
 	column.add_child(title)
 	column.add_child(W.section(Lang.t("LAN deathmatch")))
 	column.add_child(W.spacer(12))
@@ -538,7 +538,7 @@ func _page_setup() -> void:
 		var b := W.button(Lang.LIST[id], _pick_language.bind(id), Vector2(313, 60))
 		b.name = "Lang_" + id
 		b.add_theme_font_size_override("font_size", 22)
-		W.style_button(b, id == Lang.current)
+		W.mark_choice(b, Lang.LIST[id], id == Lang.current)
 		grid.add_child(b)
 	box.add_child(W.spacer(10))
 	box.add_child(W.section(Lang.t("Display")))
@@ -627,8 +627,12 @@ func _page_practice() -> void:
 		button.name = "Card_" + p.id
 		var introduction := W.introduction(Lang.t(p.intro))
 		introduction.name = "LevelIntro"
-		button.get_child(0).add_child(W.spacer(8))
+		# Same order as on the map page: title, story, then what it is for.
 		button.get_child(0).add_child(introduction)
+		button.get_child(0).move_child(introduction, 1)
+		var gap := W.spacer(6)
+		button.get_child(0).add_child(gap)
+		button.get_child(0).move_child(gap, 2)
 		W.ignore_mouse(button.get_child(0))
 		list.add_child(button)
 
@@ -686,7 +690,7 @@ func _page_map() -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 22)
 		button.set_meta("map_name", Lang.t(m.name))
-		W.mark_map(button, m.id == _v.map)
+		W.mark_choice(button, str(button.get_meta("map_name")), m.id == _v.map)
 		button.pressed.connect(show_map.bind(m))
 		button.focus_entered.connect(func() -> void:
 			show_map.call(m)
@@ -816,10 +820,8 @@ func _wants_split() -> bool:
 
 
 func _split_toggle(box: VBoxContainer) -> void:
-	var toggle := CheckButton.new()
+	var toggle := W.check_box(Lang.t("Two players here"), bool(_v.get("lan_split", false)))
 	toggle.name = "LanSplit"
-	toggle.text = Lang.t("Two players here")
-	toggle.button_pressed = bool(_v.get("lan_split", false))
 	toggle.toggled.connect(func(enabled: bool) -> void:
 		_v.lan_split = enabled
 		_status.text = ""
@@ -931,7 +933,7 @@ func _pick(key: String, id: String) -> void:
 	if key == "map":
 		var list := _page.find_child("MapScroll", true, false)
 		for button: Button in list.find_children("Card_*", "Button", true, false):
-			W.mark_map(button, button.name == "Card_" + id)
+			W.mark_choice(button, str(button.get_meta("map_name")), button.name == "Card_" + id)
 		return
 	_show()
 
@@ -953,6 +955,8 @@ func _name_field(box: VBoxContainer) -> void:
 	row.add_child(l)
 	var e := LineEdit.new()
 	e.name = "NameEdit"
+	W.style_field(e)
+	e.custom_minimum_size.y = 40
 	e.text = _v.name
 	e.max_length = 16
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -973,6 +977,7 @@ func _edit_row(box: VBoxContainer, label: String, key: String, increment := 0.0)
 	if increment > 0.0:
 		e.increment = increment
 	else:
+		W.style_field(e)
 		e.max_length = 16
 		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	e.text = str(_v[key])
@@ -1009,7 +1014,10 @@ func _spin_row(box: VBoxContainer, label: String, key: String, lo: int, hi: int)
 ## Select the scoring mode independently of local/LAN transport and split-screen seats.
 func _team_rules_row(box: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
-	row.add_child(W.section(Lang.t("Game mode")))
+	var l := Label.new()
+	l.text = Lang.t("Game mode")
+	l.custom_minimum_size = Vector2(160, 0)
+	row.add_child(l)
 	var opt := Stepper.new()
 	opt.name = "MatchMode"
 	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1018,10 +1026,8 @@ func _team_rules_row(box: VBoxContainer) -> void:
 	opt.selected = 1 if _v.get("match_mode", "ffa") == "tdm" else 0
 	row.add_child(opt)
 	box.add_child(row)
-	var friendly := CheckButton.new()
+	var friendly := W.check_box(Lang.t("Friendly fire"), bool(_v.get("friendly_fire", false)))
 	friendly.name = "FriendlyFire"
-	friendly.text = Lang.t("Friendly fire")
-	friendly.button_pressed = bool(_v.get("friendly_fire", false))
 	friendly.visible = opt.selected == 1
 	friendly.toggled.connect(func(enabled: bool) -> void: _v.friendly_fire = enabled)
 	box.add_child(friendly)

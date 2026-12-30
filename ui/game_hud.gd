@@ -6,11 +6,12 @@ extends Control
 ##   Lower left: pickups; above vitals: mode hints; H opens control help.
 ##   Red screen edges indicate low health and flash on damage.
 
+const W := preload("res://ui/menu_widgets.gd")
 const COL_WHITE := Color(1, 1, 1)
-const COL_RED := Color(1.0, 0.35, 0.31)
-const COL_YELLOW := Color(1.0, 0.82, 0.4)
-const COL_STACKED := Color(0.62, 0.82, 1.0)
-const COL_DIM := Color(0.6, 0.63, 0.68)
+const COL_RED := W.C_DANGER
+const COL_YELLOW := W.C_HIGHLIGHT
+const COL_STACKED := W.C_STACKED
+const COL_DIM := W.C_DIM
 const SLOT := Vector2(58, 56)
 const ItemModels := preload("res://items/item_models.gd")
 const WEAPON_ICONS := preload("res://ui/weapon_icons.png")

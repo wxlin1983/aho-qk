@@ -4,6 +4,9 @@ extends CanvasLayer
 ##   Gamepad: press a button/trigger; fixed Start cancels; X clears the focused slot outside capture.
 ##   Conflicting bindings swap; D-pad selects, A edits, B closes.
 
+const W := preload("res://ui/menu_widgets.gd")
+const Confirmation := preload("res://ui/guarded_confirmation.gd")
+
 var initial_pad: Variant = null
 var _pad := false                       # Whether the gamepad binding page is shown.
 var _tab_keys: Button
@@ -12,7 +15,7 @@ var _hint: Label
 var _grid: GridContainer
 var _scroll: ScrollContainer
 var _panel: PanelContainer
-var _reset: ConfirmationDialog
+var _reset: Confirmation
 var _undo: Button
 var _snapshots := {}
 var _return_focus: Control
@@ -40,19 +43,13 @@ func _ready() -> void:
 	add_child(center)
 	var panel := PanelContainer.new()
 	_panel = panel
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.11, 0.14, 0.98)
-	sb.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", W.dialog_style())
 	center.add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	panel.add_child(v)
 
-	var title := Label.new()
-	title.text = Lang.t("Key bindings")
-	title.add_theme_font_size_override("font_size", 26)
-	v.add_child(title)
+	v.add_child(W.title(Lang.t("Key bindings"), false))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
@@ -65,7 +62,7 @@ func _ready() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.custom_minimum_size = Vector2(620, 0)
 	_hint.add_theme_font_size_override("font_size", 13)
-	_hint.add_theme_color_override("font_color", Color(0.6, 0.63, 0.68))
+	_hint.add_theme_color_override("font_color", W.C_DIM)
 	v.add_child(_hint)
 
 	var scroll := ScrollContainer.new()
@@ -82,34 +79,24 @@ func _ready() -> void:
 	scroll.add_child(_grid)
 
 	_msg = Label.new()
-	_msg.add_theme_color_override("font_color", Color(1, 0.84, 0.42))
+	_msg.add_theme_color_override("font_color", W.C_HIGHLIGHT)
 	_msg.custom_minimum_size = Vector2(620, 40)
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_msg)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
 	v.add_child(bottom)
-	var reset := Button.new()
-	reset.text = Lang.t("Restore all defaults")
-	reset.pressed.connect(_request_reset)
-	bottom.add_child(reset)
-	_undo = Button.new()
-	_undo.text = Lang.t("Undo last change")
+	bottom.add_child(W.button(Lang.t("Restore all defaults"), _request_reset))
+	_undo = W.button(Lang.t("Undo last change"), _undo_change)
 	_undo.name = "UndoBinding"
 	_undo.disabled = true
-	_undo.pressed.connect(_undo_change)
 	bottom.add_child(_undo)
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(fill)
-	var done := Button.new()
-	done.text = Lang.t("Done")
-	done.custom_minimum_size = Vector2(120, 36)
-	done.pressed.connect(queue_free)
-	bottom.add_child(done)
-	_reset = preload("res://ui/guarded_confirmation.gd").new()
+	bottom.add_child(W.primary_button(Lang.t("Done"), queue_free, Vector2(140, 40)))
+	_reset = Confirmation.new()
 	_reset.name = "ResetBindings"
-	_reset.add_theme_stylebox_override("panel", preload("res://ui/menu_widgets.gd").panel_style(Color(0.1, 0.11, 0.14, 0.98), Color(0.6, 0.75, 1.0)))
 	_reset.confirmed.connect(_confirm_reset)
 	add_child(_reset)
 	get_tree().root.size_changed.connect(_fit_height)
@@ -120,11 +107,8 @@ func _ready() -> void:
 
 
 func _tab_button(text: String, pad: bool) -> Button:
-	var b := Button.new()
-	b.text = text
+	var b := W.button(text, _show_page.bind(pad), Vector2(140, 40))
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(120, 34)
-	b.pressed.connect(func() -> void: _show_page(pad))
 	return b
 
 
@@ -137,6 +121,8 @@ func _show_page(pad: bool) -> void:
 	_stop("")
 	_tab_keys.button_pressed = not pad
 	_tab_pad.button_pressed = pad
+	W.style_button(_tab_keys, not pad)
+	W.style_button(_tab_pad, pad)
 	_refresh_prompt()
 	_undo.disabled = not _snapshots.has(_pad)
 	for c in _grid.get_children():
@@ -153,12 +139,10 @@ func _show_page(pad: bool) -> void:
 		l.custom_minimum_size = Vector2(180, 0)
 		_grid.add_child(l)
 		for slot in 2:
-			var b := Button.new()
+			var b := W.button("", _listen.bind(a[0], slot), Vector2(200, 32))
 			b.name = "Slot_%s_%d" % [a[0], slot]
-			b.custom_minimum_size = Vector2(200, 32)
 			b.set_meta("binding_action", a[0])
 			b.set_meta("binding_slot", slot)
-			b.pressed.connect(_listen.bind(a[0], slot))
 			_grid.add_child(b)
 			_buttons["%s:%d" % [a[0], slot]] = b
 	_refresh()
@@ -332,12 +316,9 @@ func _undo_change() -> void:
 
 
 func _request_reset() -> void:
-	_reset.title = Lang.t("Restore controller bindings?") if _pad else Lang.t("Restore keyboard and mouse bindings?")
-	_reset.dialog_text = Lang.t("Only this binding page will be reset. Other settings stay the same. You can undo this change.")
-	_reset.ok_button_text = Lang.t("Restore all defaults")
-	_reset.cancel_button_text = Lang.t("Cancel")
-	_reset.popup_centered(Vector2i(540, 180))
-	_reset.get_cancel_button().grab_focus.call_deferred()
+	_reset.ask(Lang.t("Restore controller bindings?") if _pad else Lang.t("Restore keyboard and mouse bindings?"),
+			Lang.t("Only this binding page will be reset. Other settings stay the same. You can undo this change."),
+			Lang.t("Restore all defaults"))
 
 
 func _confirm_reset() -> void:

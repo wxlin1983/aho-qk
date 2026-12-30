@@ -340,7 +340,8 @@ func _split() -> void:
 	for i in 14:                               # Too long for the view with any system font.
 		game.scores.append({"id": 1000100 + i, "name": "Row%d" % i, "color": i, "dead": false,
 				"frags": 0, "deaths": 0, "ping": 0, "bot": true})
-	await frames(5)
+	for i in 4:                                # Drawn frames: the scroll hint wraps one frame after it appears.
+		await process_frame
 	var hud1: Node = split_node._vps[0].get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://ui/net_hud.gd"))[0]
 	var hud2: Node = split_node._vps[1].get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://ui/net_hud.gd"))[0]
 	check("Large results remain inside each viewport", hud1.board.panel.get_global_rect().end.y <= split_node._vps[0].get_visible_rect().size.y,

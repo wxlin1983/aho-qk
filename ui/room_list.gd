@@ -4,6 +4,7 @@ extends VBoxContainer
 ## and the saved values; this page only reports what the player asked for through its signals.
 
 const W := preload("res://ui/menu_widgets.gd")
+const NumberField := preload("res://ui/number_field.gd")
 const MatchFlow := preload("res://net/match_flow.gd")
 
 signal join_requested(ip: String, port: int)
@@ -62,22 +63,23 @@ func setup(values: Dictionary, discovery: LanDiscovery) -> void:
 func _address_row() -> HBoxContainer:
 	var addr := HBoxContainer.new()
 	addr.add_theme_constant_override("separation", 12)
-	addr.add_child(W.title("IP", false))
+	addr.add_child(_field_label("IP"))
 	var ip := LineEdit.new()
+	W.style_field(ip)
 	ip.name = "Ip"
 	ip.text = _values.ip
 	ip.placeholder_text = Lang.t("Server IP")
 	ip.text_changed.connect(func(value: String) -> void: _values.ip = value)
 	ip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	addr.add_child(ip)
-	addr.add_child(W.title("Port", false))
-	var port := LineEdit.new()
+	addr.add_child(_field_label("Port"))
+	var port := NumberField.new()
 	port.name = "Port"
-	port.set_meta("numeric_entry", true)
 	port.max_length = 5
 	port.text = _values.port
 	port.text_changed.connect(func(value: String) -> void: _values.port = value)
-	port.custom_minimum_size = Vector2(100, 0)
+	port.custom_minimum_size = Vector2(180, 44)
+	port.size_flags_horizontal = Control.SIZE_SHRINK_END
 	addr.add_child(port)
 	var submit := func(_value := "") -> void:
 		var address := ip.text.strip_edges()
@@ -94,6 +96,12 @@ func _address_row() -> HBoxContainer:
 	port.text_submitted.connect(submit)
 	addr.add_child(W.primary_button(Lang.t("Join"), submit, Vector2(120, 44)))
 	return addr
+
+
+static func _field_label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	return label
 
 
 ## Redraw the rooms, disable full ones, and keep focus on the room that had it.
@@ -114,7 +122,7 @@ func refresh() -> void:
 		list.add_child(W.dim(Lang.t("None found yet. A new room shows up within 1 second.")))
 		return
 	for e in rooms:
-		var b := Button.new()
+		var b := W.button("", func() -> void: join_requested.emit(e.ip, e.port), Vector2(0, 44))
 		var full: bool = e.players >= e.max
 		var bots: int = e.get("bots", 0)
 		var address := "%s:%d" % [e.ip, e.port]
@@ -126,10 +134,8 @@ func refresh() -> void:
 			b.text = Lang.t("Full") + "　" + b.text
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
-		b.custom_minimum_size = Vector2(0, 44)
 		b.disabled = full
 		b.tooltip_text = b.text
-		b.pressed.connect(func() -> void: join_requested.emit(e.ip, e.port))
 		list.add_child(b)
 		if not full and address == focused:
 			# Wait until the row has its real position before follow_focus scrolls to it.
