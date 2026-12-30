@@ -82,6 +82,8 @@ maps/
   lightmaps/              Blender 地圖的烘焙光照，包含兩張練習關卡
   space_sky.gdshader      所有地圖共用的天空：星空、恆星、氣態行星的光 (亮面由太陽的方向算)
   planets/                每張圖的行星雲層貼圖，由 tools/bake_planets.sh 產生
+  storm_sky.gdshader      終墜的天空：在大氣層裡，整片天空是一張烘好的全景圖
+  storm_fx.gd             終墜會動的背景：往上掠過的雲絲、飄向風暴眼的殘骸、雲裡的閃電
   planet_lightning.gd     行星暗面的閃電 (dock2、tower2、radiator2)：獨立的網格，天空才不用每幀重畫反射
 
 net/

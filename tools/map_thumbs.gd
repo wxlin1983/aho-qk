@@ -13,6 +13,7 @@ const VIEWS := {
 	"tower2": ["res://maps/tower2.tscn", Vector3(-10.5, 5.7, 7.5), Vector3(10, 11, -3)],
 	"crusher2": ["res://maps/crusher2.tscn", Vector3(0, 6.2, 24.9), Vector3(0, 7, -20)],
 	"mooring": ["res://maps/mooring.tscn", Vector3(9, 11, 40), Vector3(0, 8, -8)],
+	"descent": ["res://maps/descent.tscn", Vector3(-27, 11.2, 5), Vector3(20, 9.5, 1)],
 	"arena": ["res://maps/arena.tscn", Vector3(10, 26, 30), Vector3(10, 0, -18)],
 	"training": ["res://maps/training.tscn", Vector3(-5.5, 2.4, -34), Vector3(4, -1.2, -52)],
 	"gunrange": ["res://maps/gunrange.tscn", Vector3(6.5, 2.6, 4.5), Vector3(-6, 1.6, -30)],

@@ -1315,6 +1315,18 @@ msgid "Five platforms hang in space, linked by jump pads\nCargo holds lie under 
 msgstr "宇宙に浮かぶ5つの足場をジャンプ台で行き来する\n甲板の下に貨物室。落ちれば死ぬ"
 
 #: maps/map_list.gd
+msgid "Final Descent"
+msgstr "最後の降下"
+
+#: maps/map_list.gd
+msgid "A dying ore carrier slopes from the bridge down to the bow\nCabins to port lead back up; the torn starboard side drops into the clouds"
+msgstr "瀕死の鉱石運搬船。ブリッジから船首へ下る甲板\n左舷の船室から上へ戻れる。右舷の裂け目の下は雲海"
+
+#: maps/map_list.gd
+msgid "The last ore carrier left ANVIL-7 with its holds full, and gravity took it back. Its foredeck is gone, its engines are dead, and the bow points straight into the eye of the storm. Everything still worth taking is on this deck, for the few minutes it has left."
+msgstr "最後の鉱石運搬船は船倉を満たして ANVIL-7 を離れたが、重力に引き戻された。前甲板は失われ、エンジンは止まり、船首は嵐の目をまっすぐ指している。奪う価値のある物はすべてこの甲板にある。残された時間はあと数分だ。"
+
+#: maps/map_list.gd
 msgid "Arena (test)"
 msgstr "Arena（テスト用）"
 

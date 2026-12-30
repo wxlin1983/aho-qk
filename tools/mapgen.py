@@ -87,6 +87,7 @@ class MapGen:
         # at: azimuth from north over east, and elevation, in degrees; size: diameter in degrees; lightning: number of
         # flashing storms on the night side. The bright side is not a setting: it follows from sun_dir.
         self.planet = dict(at=(0.0, 17.0), size=48.0, lightning=0)
+        self.storm = False       # Inside the atmosphere: planet["at"] is the eye of the storm (maps/storm_sky.gdshader).
         self.planet_map = "res://maps/planets/mineshaft2.webp"      # Its clouds, drawn by tools/bake_planets.sh.
         # Use fixed ambient color rather than the black space sky to keep dark corners readable.
         self.ambient = (0.52, 0.5, 0.49)
@@ -257,10 +258,11 @@ class MapGen:
             near = min((d(gate, q) for q in others + exits), default=99)
             if near < 4:
                 probs.append(f"Teleporter {tname} gate distance to spawn/item/exit={near:.1f} m (requires >=4)")
-        gap, lit = planet_facts(self.planet, self.sun_dir)
-        if gap < 2:
-            probs.append(f"Star is {gap:.1f} deg outside the planet's edge (requires >=2, or the map would have no sunlight)")
-        print(f"  Sky: planet {self.planet['size']:g} deg wide, {100 * lit:.0f}% lit, star {gap:.0f} deg from its edge")
+        if not self.storm:
+            gap, lit = planet_facts(self.planet, self.sun_dir)
+            if gap < 2:
+                probs.append(f"Star is {gap:.1f} deg outside the planet's edge (requires >=2, or the map would have no sunlight)")
+            print(f"  Sky: planet {self.planet['size']:g} deg wide, {100 * lit:.0f}% lit, star {gap:.0f} deg from its edge")
         for p in probs:
             print("  WARNING: " + p)
         print(f"  Layout check: {'no issues' if not probs else f'{len(probs)} issues'}")
@@ -273,7 +275,7 @@ class MapGen:
                f'[ext_resource type="Script" path="{self.script}" id="1_base"]',
                '[ext_resource type="Script" path="res://maps/jump_pad.gd" id="2_pad"]',
                '[ext_resource type="Script" path="res://items/item.gd" id="3_item"]',
-               '[ext_resource type="Shader" path="res://maps/space_sky.gdshader" id="4_sky"]',
+               f'[ext_resource type="Shader" path="res://maps/{'storm' if self.storm else 'space'}_sky.gdshader" id="4_sky"]',
                '[ext_resource type="SystemFont" path="res://fonts/sign_font.tres" id="5_font"]',
                *(['[ext_resource type="Script" path="res://maps/teleporter.gd" id="7_tele"]'] if self.teleporters else []),
                *(['[ext_resource type="Script" path="res://maps/hazard.gd" id="8_hazard"]'] if self.hazards else []),
@@ -281,10 +283,11 @@ class MapGen:
                *(['[ext_resource type="PackedScene" path="res://player/player.tscn" id="10_player"]'] if self.player else []),
                *([f'[ext_resource type="LightmapGIData" path="{self.lightmap}" id="9_light"]'] if self.lightmap else []),
                f'[ext_resource type="Texture2D" path="{self.planet_map}" id="11_planet"]',
-               *(['[ext_resource type="Script" path="res://maps/planet_lightning.gd" id="12_flash"]'] if self.planet.get("lightning") else []), '',
+               *(['[ext_resource type="Script" path="res://maps/planet_lightning.gd" id="12_flash"]'] if self.planet.get("lightning") else []),
+               *(['[ext_resource type="Script" path="res://maps/storm_fx.gd" id="13_storm"]'] if self.storm else []), '',
                '[sub_resource type="ShaderMaterial" id="sky_mat"]', 'shader = ExtResource("4_sky")',
                f'shader_parameter/planet_dir = {vec(sky_dir(*self.planet["at"]))}',
-               f'shader_parameter/planet_radius = {_f(math.radians(self.planet["size"] / 2))}',
+               *([] if self.storm else [f'shader_parameter/planet_radius = {_f(math.radians(self.planet["size"] / 2))}']),
                f'shader_parameter/star_dir = {vec([-c for c in self.sun_dir])}',
                'shader_parameter/planet_map = ExtResource("11_planet")',
                *(['shader_parameter/indoors = true',         # In the colors of the ambient light.
@@ -311,6 +314,7 @@ class MapGen:
                'shadow_enabled = true', 'directional_shadow_mode = 0', 'directional_shadow_max_distance = 70.0', '',
                *(['[node name="PlanetLightning" type="MeshInstance3D" parent="."]', 'script = ExtResource("12_flash")',
                   f'storms = {self.planet["lightning"]}', ''] if self.planet.get("lightning") else []),
+               *(['[node name="StormFx" type="Node3D" parent="."]', 'script = ExtResource("13_storm")', ''] if self.storm else []),
                '[node name="Level" type="Node3D" parent="."]', '']
         if self.model:
             # Imported visual meshes plus -convcolonly StaticBody3D colliders (bots/bot_nav.gd reads both).

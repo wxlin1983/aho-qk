@@ -14,7 +14,22 @@ const SIDE_ROOM := 0.75                    # Distance of the side lines from the
 const SIDE_ROOM_CURVED := 1.0              # ...and 0.71 m along the diagonal, as it does not turn.
 
 ## Lines blocked by something in plain sight, with the reason.
-const KNOWN := {}
+const KNOWN := {
+	# The main deck is one 16 m wide ramp. Broken ribs across it are cover; the way around them is an S.
+	"descent Deck1 up center": "rib used as cover",
+	"descent Deck1 up side +7.3": "rib used as cover",
+	"descent Deck1 down side -7.3": "rib used as cover",
+	"descent Deck1 down center": "rib used as cover",
+	"descent Deck3 up side -7.3": "rib used as cover",
+	"descent Deck3 up center": "rib used as cover",
+	"descent Deck3 down center": "rib used as cover",
+	"descent Deck3 down side +7.3": "rib used as cover",
+	"descent Deck3 up side +7.3": "landing of the port gantry",
+	"descent Deck5 up center": "rib used as cover",
+	"descent Deck5 up side +7.3": "rib used as cover",
+	"descent Deck5 down side -7.3": "rib used as cover",
+	"descent Deck5 down center": "rib used as cover",
+}
 
 var fails := 0
 var world: Node3D
@@ -39,7 +54,10 @@ func _run() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/stair_ends.json"))
 	for info in MapList.LIST + MapList.PRACTICE:
 		if ids.is_empty() or info.id in ids:
-			await _map_stairs(info, data[info.id])
+			if data.has(info.id):
+				await _map_stairs(info, data[info.id])
+			else:
+				check("%s: listed in tests/stair_ends.json" % info.id, false, "run tools/blender/stair_ends.py")
 	print("\n%s (%d failed)" % ["ALL PASS" if fails == 0 else "FAILURES", fails])
 	quit(1 if fails else 0)
 

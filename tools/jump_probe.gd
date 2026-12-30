@@ -19,6 +19,10 @@ const CASES := {
 		{"name": "runway -> south bank (8 m chasm)", "start": Vector3(-8, 0.05, -4.0), "dir": Vector2(0, 1),
 				"edge": 9.5, "target": [-22.0, 22.0, 13.5, 18.0, 0.5]},
 	],
+	"descent": [
+		{"name": "S1: upper platform -> lower platform", "start": Vector3(-10, 6.05, 17.0), "dir": Vector2(1, 0), "edge": 8.5,
+				"target": [9.0, 26.0, 12.0, 22.0, 3.0]},
+	],
 }
 const OFFSETS := [-1.5, 0.0, 1.5]          # Start offset across the heading (m).
 const TAKEOFF := [0.2, 0.6, 1.0]           # Jump this far before the edge (player center, m).

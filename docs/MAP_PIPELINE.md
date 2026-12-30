@@ -170,6 +170,7 @@ bash tools/map_build.sh --check <id> ...  # 只檢查現況
 - **只動行星不用重烘光照**：烘進去的是燈具、發光面、恆星的反彈光和固定顏色的環境光，都不看天空；恆星的直射光和影子是遊戲即時算的。移動恆星 (`sun`) 要重烘，因為反彈光會對不上。
 - `bake_planets.sh` 要開視窗，但不需要獨顯；沒有螢幕的電腦用 `xvfb-run -a` 跑。新的貼圖會附上匯入設定，`.webp` 和 `.webp.import` 要一起進 git。
 - **不要在天空 shader 裡用 `TIME`**：Godot 會每一幀重畫反射。會動的東西做成獨立的網格，像閃電的 `maps/planet_lightning.gd`。
+- **在大氣層裡的地圖** (`planet` 設 `storm_sky=True`，例如終墜)：沒有行星圓盤，`at` 是風暴眼的方位和仰角。樣子在 `tools/storm_surface.gdshader` 裡調，再跑 `bake_planets.sh`；移動恆星 (`sun`) 或風暴眼也要重畫，因為雲的亮面畫在圖裡。
 - Blender 預覽裡的行星只是替身，大小和亮面以遊戲截圖為準。
 
 ## 地圖分析 (bot 對戰)

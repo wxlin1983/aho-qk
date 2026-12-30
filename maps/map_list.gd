@@ -44,6 +44,9 @@ const LIST := [
 	{"id": "mooring", "name": "Mooring Yard", "scene": "res://maps/mooring.tscn", "players": "4~8",
 			"desc": "Five platforms hang in space, linked by jump pads\nCargo holds lie under the deck; falling off is fatal",
 			"intro": "Barges and workboats once moored beside these decks, with supplies stored in the cargo holds below. Now the platforms hang over the void, a few crates remain beneath the cranes, and the evacuation ships are long gone."},
+	{"id": "descent", "name": "Final Descent", "scene": "res://maps/descent.tscn", "players": "6~8",
+			"desc": "A dying ore carrier slopes from the bridge down to the bow\nCabins to port lead back up; the torn starboard side drops into the clouds",
+			"intro": "The last ore carrier left ANVIL-7 with its holds full, and gravity took it back. Its foredeck is gone, its engines are dead, and the bow points straight into the eye of the storm. Everything still worth taking is on this deck, for the few minutes it has left."},
 ]
 ## Open test ground with fixed coordinates for the automated tests; servers can host it, menus do not list it.
 const TEST_MAPS := [

@@ -160,7 +160,7 @@ CSG 的 Arena (自動測試用) 仍是**純色 PBR**。
 
 ### 燈光
 - **一盞主光** (DirectionalLight3D)：暖白 `#FFEDD9`，斜上方，開陰影 (`directional_shadow_max_distance` 70 m)。
-- **天空**：所有地圖共用 `maps/space_sky.gdshader` (星空、恆星、氣態行星)。每張的行星大小和狀態不同 (MAP_PLAN.md「行星：越晚越近」)。行星的亮面、天上的恆星和地上的影子都由太陽的方向算，不要為了好看另外打亮行星。
+- **天空**：除了終墜 (大氣層裡，`maps/storm_sky.gdshader`)，所有地圖共用 `maps/space_sky.gdshader` (星空、恆星、氣態行星)。每張的行星大小和狀態不同 (MAP_PLAN.md「行星：越晚越近」)。行星的亮面、天上的恆星和地上的影子都由太陽的方向算，不要為了好看另外打亮行星。
 - **金屬的反光** (決策)：室內圖的金屬反射一個假想的廠房 (一排排燈條、暗色牆面)，不反射黑色的太空；由天空 shader 只在算反射時畫，顏色跟著環境色，不增加每幀成本。露天的繫泊場和散熱陣列反射太空 (`make_maps.py` 的 `open`)。不用反射探針：熔爐實測每幀多約 1 ms，爐火的光還會穿牆。
 - **烘焙光照**是死鬥圖的主要照明，由 `tools/bake_lightmap.sh <id>` 產生，設定在 `tools/bake/plugin.gd`：
   - 每條燈條前的光源、高處的大燈、房間補光、熔岩照亮周圍的火光，都只在烘焙時存在。遊戲中不花效能，所以數量不受限制。
@@ -273,7 +273,7 @@ CSG 的 Arena (自動測試用) 仍是**純色 PBR**。
 | 烘焙的燈和補光 | `tools/bake/plugin.gd` 的 `MAPS` |
 | 引導色、重要物品的台座和聚光燈、區號牌下的警示條紋 | `maps/map_base.gd` |
 | 跳台 | `maps/jump_pad.gd` |
-| 天空 | 光和星空 `maps/space_sky.gdshader`、行星的雲層 `tools/planet_surface.gdshader`、閃電 `maps/planet_lightning.gd` |
+| 天空 | 光和星空 `maps/space_sky.gdshader`、行星的雲層 `tools/planet_surface.gdshader`、閃電 `maps/planet_lightning.gd`；終墜的風暴 `tools/storm_surface.gdshader`、`maps/storm_fx.gd` |
 | 角色、武器的外型和材質 | `tools/blender/build_marines.py`、`build_guns.py`、`hardsurface.py` |
 | 角色、武器的貼圖接法 | `tools/skin_import.gd` |
 | 爆炸和其他特效 | `weapons/fx.gd`、`weapons/fx_*.gdshader`；彈孔和焦痕 `weapons/fx_marks.gd` |

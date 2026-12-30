@@ -73,7 +73,7 @@ func _deathmatch(id: String) -> void:
 		await measure("%s %s" % [id, view], 1.5)
 	var env: Environment = (m.get_node("WorldEnvironment") as WorldEnvironment).environment
 	for child in m.get_children():
-		if child is Node3D and child != cam and child.name != "PlanetLightning":
+		if child is Node3D and child != cam and child.name not in ["PlanetLightning", "StormFx"]:
 			child.hide()
 	cam.look_at_from_position(Vector3.ZERO, env.sky.sky_material.get_shader_parameter("planet_dir"))
 	await measure(id + " (only sky)")

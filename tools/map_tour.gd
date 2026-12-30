@@ -138,6 +138,17 @@ const VIEWS := {
 		"tender": [Vector3(-37.8, 6, 17), Vector3(-10, 1.8, 6)],
 		"aerial": [Vector3(35, 40, -35), Vector3(-6, 0, 6)],
 	},
+	"descent": {
+		"concept": [Vector3(-27, 10.6, 5), Vector3(20, 10, 1)],
+		"door": [Vector3(-32, 10.6, 5), Vector3(20, 9, 4)],
+		"reverse": [Vector3(41, 1.6, 4), Vector3(-20, 9, 0)],
+		"bow": [Vector3(24, 4.6, 5), Vector3(60, 3, -2)],
+		"starboard": [Vector3(-8, 7.6, 13), Vector3(20, 4, 18)],
+		"lower": [Vector3(22, 4.6, 20), Vector3(-16, 9, 6)],
+		"cabin": [Vector3(5, 7.6, -10), Vector3(-9, 7, -16)],
+		"gantry": [Vector3(9, 8.6, -9), Vector3(38, 1, 2)],
+		"aerial": [Vector3(46, 40, 52), Vector3(0, 3, 0)],
+	},
 	"crusher2": {
 		"tele": [Vector3(-23.5, -2.8, 22), Vector3(-31.2, -3, 22.5)],
 		"teleexit": [Vector3(29.5, 5.8, 1), Vector3(22, 4.8, 5)],

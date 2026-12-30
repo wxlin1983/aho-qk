@@ -20,7 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "layouts"))
-from mapgen import MapGen, face_center  # noqa: E402
+from mapgen import MapGen, face_center, sky_dir  # noqa: E402
 
 GLOW = ["glow_enabled = true", "glow_intensity = 0.6", "glow_bloom = 0.05", "glow_hdr_threshold = 0.9"]
 PAD_RISE = 3.5                  # Pad apex above the higher end of the jump.
@@ -49,6 +49,8 @@ _tower = polar(13.5, 160.0, 6.9)
 #   face: latitude and longitude in the middle of the disc (the red storm is at -21, 20). roll: tilt of the bands,
 #   clockwise. storm: 0 calm .. 1 violent. marks: number of impact marks in a row, mark: latitude and longitude of the
 #   first one, step: longitude between them, mark_size: 1 = normal.
+#   storm_sky: the map is inside the atmosphere. There is no disc: the sky is one picture of clouds around a storm whose
+#   eye is at "at", drawn by tools/storm_surface.gdshader (its look is set there). Only at applies.
 #   Everything is in degrees. Moving a planet only needs this script; after any other change to it, first run
 #   tools/bake_planets.sh <id>. The lit side is not a setting: it follows from sun, and m.check() prints how much is lit.
 # open (optional): True for a map under the open sky, whose metal then reflects space instead of lamps.
@@ -119,6 +121,12 @@ MAPS = {
         planet=dict(at=(348, 7), size=56, face=(-14, 8), roll=-14, storm=0.25, marks=5, mark=(2, -20), step=11),
         sun=(0.447, -0.799, -0.403), ambient=(0.5, 0.47, 0.44), fog=(0.3, 0.26, 0.24), fog_density=0.0005,
         lights=[]),
+    "descent": dict(
+        root="Descent", open=True, lightmap=False, sign=("12", "Z9", "終墜", "FINAL DESCENT"),     # Gray box: not baked yet.
+        signs=[((-27.9, 13.7, 0.0), 90.0, 0.65)],
+        theme=(0.6, 0.42, 0.36),
+        planet=dict(at=(90, 13), storm_sky=True),
+        sun=(-0.35, -0.55, 0.75), ambient=(0.46, 0.49, 0.54), fog=(0.26, 0.14, 0.11), fog_density=0.001, lights=[]),
 }
 
 
@@ -140,6 +148,7 @@ def build(map_id, write=True):
         m.lightmap = f"res://maps/lightmaps/{map_id}.lmbake"
     m.theme_color = c["theme"]
     m.planet = c["planet"]
+    m.storm = m.planet.get("storm_sky", False)
     m.planet_map = f"res://maps/planets/{map_id}.webp"
     m.sun_dir = c["sun"]
     m.ambient, m.fog_color = c["ambient"], c["fog"]
@@ -242,9 +251,13 @@ def build_practice(map_id):
     m.write(HERE.parent / "maps" / f"{map_id}.tscn")
 
 
-def planet_surface(planet):
-    """Picture size and parameters of tools/planet_surface.gdshader (radians) for one planet."""
+def planet_surface(planet, sun):
+    """Picture size and parameters of tools/planet_surface.gdshader (radians) or tools/storm_surface.gdshader."""
     r = math.radians
+    if planet.get("storm_sky"):
+        az, el = planet["at"]
+        dist, d = 10.5, sky_dir(az, el + 18)      # The glow deep in the tilted eye shows below the middle of its rim.
+        return dict(pixels=4096, storm_sky=True, surface=dict(star_dir=[-v for v in sun], eye_pos=[dist * v for v in d]))
     return dict(pixels=1024 if planet["size"] <= 70 else 2048, surface=dict(
         planet_radius=r(planet["size"] / 2), face=[r(a) for a in planet["face"]], roll=r(planet["roll"]),
         storm=planet["storm"], marks=planet.get("marks", 0), mark=[r(a) for a in planet.get("mark", (0, 0))],
@@ -257,7 +270,7 @@ def main():
         return
     if "--planets" in sys.argv:
         ids = [a for a in sys.argv[1:] if a != "--planets"] or [*MAPS]
-        print(json.dumps({i: planet_surface(MAPS[i]["planet"]) for i in ids}, indent=1))
+        print(json.dumps({i: planet_surface(MAPS[i]["planet"], MAPS[i]["sun"]) for i in ids}, indent=1))
         return
     check_only = "--check" in sys.argv     # Practice levels have no layout check.
     failed = []
