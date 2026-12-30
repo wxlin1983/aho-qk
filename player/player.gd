@@ -980,6 +980,9 @@ func take_damage(amount: float, attacker: Node, dir: Vector3, weapon := "", spla
 			var aid: int = game.id_of(attacker) if attacker and attacker.has_method("is_local") else 0
 			game.apply_hit(aid, self, amount, dir, weapon, splash)
 			return
+		var attacker_id: int = game.id_of(attacker) if attacker else 0
+		if game.frozen() or not game.permits_weapon_hit(attacker_id, game.id_of(self)):
+			return
 		if is_local():
 			apply_knockback(amount, dir)
 			if attacker != self:

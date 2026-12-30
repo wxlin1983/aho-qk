@@ -833,7 +833,7 @@ func apply_hit(attacker_id: int, victim: Node, amount: float, dir: Vector3, weap
 	if amount <= 0.0:
 		return false
 	var self_hit := attacker_id == vid
-	if not self_hit and same_team(attacker_id, vid) and not match_flow.friendly_fire:
+	if not permits_weapon_hit(attacker_id, vid):
 		return false
 	if victim.is_simulated():
 		victim.apply_knockback(amount, dir)
@@ -1203,6 +1203,12 @@ func team_of(id: int) -> int:
 func same_team(a: int, b: int) -> bool:
 	var team := team_of(a)
 	return team != Teams.NONE and team == team_of(b)
+
+
+## Share the team boundary between authoritative damage and local projectile prediction.
+## Self hits keep rocket jumping enabled even when friendly fire is disabled.
+func permits_weapon_hit(attacker: int, victim: int) -> bool:
+	return attacker == victim or not same_team(attacker, victim) or match_flow.friendly_fire
 
 
 func won_match(id: int) -> bool:

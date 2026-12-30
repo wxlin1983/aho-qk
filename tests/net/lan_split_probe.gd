@@ -49,6 +49,31 @@ func action(token: String, operation: String, args: Array) -> void:
 			p.get_node("Weapons").require_capture = false
 			CombatInput.fire(p.get_node("Weapons"))
 			await get_tree().create_timer(0.35).timeout
+		"seed_round_projectiles":
+			var shooter: Node = game.local_player(int(args[0]))
+			for visual in [false, true]:
+				var p := preload("res://weapons/projectile.gd").new()
+				p.setup(WeaponDefs.LIST[WeaponDefs.index_of("gl")], shooter, Vector3(0, 10, 10), Vector3.FORWARD)
+				p.quiet = true
+				p.resting = true
+				p.life = 30.0
+				p.net_id = 888001 if visual else 888000
+				p.visual_only = visual
+				(game.shot_fx if visual else game).add_child(p)
+				if visual:
+					game.shot_fx._visual_proj["%d:%d" % [game.id_of(shooter), p.net_id]] = p
+				else:
+					game.shot_fx.track_prediction(p)
+		"predict_hit":
+			var victim: Node = game.player_node(int(args[0]))
+			var attacker: Node = game.player_node(int(args[1]))
+			var w: Node = attacker.get_node("Weapons")
+			var velocity: Vector3 = victim.velocity
+			var hits: int = w.total_accuracy()[1]
+			w.begin_shot("rl", 900000 + int(token))
+			victim.take_damage(20.0, attacker, Vector3.RIGHT, "rl", true)
+			w.end_shot()
+			result = {"knockback": victim.velocity.distance_to(velocity), "hits": w.total_accuracy()[1] - hits}
 		"denied_weapon":
 			var p: Node = game.local_player(int(args[0]))
 			var w: Node = p.get_node("Weapons")
@@ -82,6 +107,8 @@ func action(token: String, operation: String, args: Array) -> void:
 			var p: Node = game.local_player(int(args[0]))
 			result = {"cpm": p.cpm, "health": p.health, "armor": p.armor, "dead": p.dead,
 				"local": p.is_local(), "weapon": p.get_node("Weapons").def().id,
+				"projectiles": get_tree().get_nodes_in_group("projectiles").filter(func(n): return game.is_ancestor_of(n)).size(),
+				"predictions": game.shot_fx._predicted.size(), "visual_projectiles": game.shot_fx.visual_projectile_count(),
 				"owned_rg": p.get_node("Weapons").owned[WeaponDefs.index_of("rg")], "split": game.split,
 				"position": p.global_position, "life": p.get_node("Net").life_id, "teleport": p.get_node("Net").teleport_id,
 				"hits": p.get_node("Weapons").total_accuracy()[1],

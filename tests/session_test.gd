@@ -1,11 +1,12 @@
 extends SceneTree
 ## State kept across menus, death and intermission, and what shots may pass through:
 ##   godot --headless -s tests/session_test.gd
-## Each case is a bug found by the 2026-12-25 audit.
+## Includes regressions from the December 2026 audits.
 
 const PORT := 27985
 const SfxLog := preload("res://audio/sfx.gd")
 const KeybindPanel := preload("res://ui/keybind_panel.gd")
+const Projectile := preload("res://weapons/projectile.gd")
 const TargetDummy := preload("res://player/target_dummy.gd")
 
 var game: Node
@@ -69,6 +70,7 @@ func _run() -> void:
 	_accuracy()
 	await _close()
 	await _split()
+	await _round_boundaries()
 	await _intermission()
 	await _practice_clock()
 	print("ALL PASS" if fails == 0 else "FAILURES (%d failed)" % fails)
@@ -370,3 +372,54 @@ func _press_start() -> void:
 		Input.parse_input_event(event)
 		await process_frame
 		await process_frame
+
+
+## New lives cannot be hit by countdown flights, and results cannot gain late pickups.
+func _round_boundaries() -> void:
+	await _host("arena")
+	game.set_process(false)
+	me.set_physics_process(false)
+	game.match_flow.set_phase(game.Phase.COUNTDOWN, 30.0)
+	var old := []
+	for kind in ["local", "server", "visual", "predicted"]:
+		var p := Projectile.new()
+		p.setup(WeaponDefs.LIST[WeaponDefs.index_of("gl")], me, Vector3(0, 10, 10), Vector3.FORWARD)
+		p.quiet = true
+		p.resting = true
+		p.net_id = old.size() + 1
+		p.visual_only = kind == "visual"
+		(game.shot_fx if kind == "visual" else game).add_child(p)
+		if kind == "visual": game.shot_fx._visual_proj["1:3"] = p
+		if kind == "predicted": game.shot_fx.track_prediction(p)
+		old.append(p)
+	var life: int = me.get_node("Net").life_id
+	game.match_flow._start_match()
+	check("Match start immediately cancels every kind of old projectile", old.all(func(p): return p.is_queued_for_deletion() and not p.is_physics_processing()))
+	check("Match start clears visual and prediction indexes", game.shot_fx._visual_proj.is_empty() and game.shot_fx._predicted.is_empty())
+	me.global_position = Vector3(0, 9.5, 10)
+	# Even a pending physics callback must not let the old fuse damage the new life.
+	for p in old:
+		p.life = 0.0
+		p.step(0.1)
+	check("Old fuses cannot damage the next life", me.get_node("Net").life_id == life + 1 and me.health == 125.0, str(me.health))
+	await frames(3)
+	check("Old projectile nodes are released", old.all(func(p): return not is_instance_valid(p)))
+	game.match_flow.set_phase(game.Phase.INTERMISSION, 60.0)
+	var sync: Node = game.item_sync
+	var idx: int = sync.index_of("weapon_rl")
+	var item: Node = sync.item_at(idx)
+	var weapons: Node = me.get_node("Weapons")
+	var rl := WeaponDefs.index_of("rl")
+	me.global_position = item.global_position
+	await frames(3)
+	sync._scan_pickups()
+	sync._try_pickup(1, idx)
+	check("Intermission rejects scanned and requested pickups", not weapons.owned[rl] and sync.is_available(idx) and me.items_taken.is_empty())
+	check("Intermission contact keeps pickups visible without a pending request", item.available and item._pending == 0.0)
+	for phase in [game.Phase.WARMUP, game.Phase.COUNTDOWN, game.Phase.PLAYING]:
+		game.match_flow.set_phase(phase, 30.0)
+		sync.reset_all()
+		weapons.owned[rl] = false
+		sync._scan_pickups()
+		check("Pickups still work in phase %d" % phase, weapons.owned[rl] and not sync.is_available(idx))
+	await _close()

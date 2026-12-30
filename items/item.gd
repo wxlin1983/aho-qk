@@ -70,6 +70,8 @@ func _physics_process(delta: float) -> void:
 		if p.dead or not touching(p) or not p.can_pick_up(def):
 			continue
 		var game: Node = p.online_game()
+		if game and game.frozen():
+			continue                    # Results must not hide items or send pickup requests.
 		if game:
 			game.item_sync.request_pickup(index, p)
 			set_available(false)           # Hide optimistically; rejection restores the item.
@@ -86,7 +88,7 @@ func _bot_touch() -> void:
 	for b in get_tree().get_nodes_in_group("bots"):
 		if not b.dead and touching(b) and b.can_pick_up(def):
 			var game: Node = b.online_game()
-			if game:
+			if game and not game.frozen():
 				game.item_sync.bot_pickup(b, index)
 			return
 

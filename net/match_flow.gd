@@ -294,6 +294,7 @@ func _announcement(event: String, count: int) -> void:
 ## Reset accuracy at match start; respawning resets equipment and health.
 @rpc("authority", "call_local", "reliable")
 func _match_reset() -> void:
+	game.shot_fx.reset_match()
 	for b in get_tree().get_nodes_in_group("bots"):
 		b.get_node("Weapons").stats.clear()
 	for me in get_tree().get_nodes_in_group("local_player"):

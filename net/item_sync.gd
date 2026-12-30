@@ -101,7 +101,7 @@ func _try_pickup(id: int, idx: int, notify := true) -> void:
 	var v: Dictionary = game.roster[id]
 	var picker: Node = game.player_node(id)
 	var reached: bool = picker != null and item.overlaps(picker, PICKUP_SLOP)
-	var ok: bool = not v.dead and is_available(idx) and reached and ItemDefs.vitals_allow(item.def, v.health, v.armor)
+	var ok: bool = not game.frozen() and not v.dead and is_available(idx) and reached and ItemDefs.vitals_allow(item.def, v.health, v.armor)
 	if ok and not game.is_server_local(id) and id != 1 and item.def.type == "ammo":
 		ok = game.combat.can_take_ammo(v, item.def)
 	if not ok:
@@ -157,7 +157,7 @@ func update(now: float) -> void:
 ## Grant health, armor, weapons and powerups the body is touching. Ammo is not scanned.
 ## Runs for every body and item in each frame, so compare distances before the exact but slower overlap test.
 func _scan_pickups() -> void:
-	if game.roster.is_empty():
+	if game.frozen() or game.roster.is_empty():
 		return
 	var candidates := all_items().filter(func(item: Node) -> bool:
 			return item.def.type != "ammo" and is_available(item.index))

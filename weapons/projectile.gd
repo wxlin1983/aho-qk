@@ -41,6 +41,7 @@ func setup(weapon: Dictionary, from: Node3D, pos: Vector3, dir: Vector3) -> void
 
 
 func _ready() -> void:
+	add_to_group("projectiles")
 	if quiet:
 		return
 	var color: Color = def.color
@@ -124,7 +125,7 @@ func _physics_process(delta: float) -> void:
 
 ## Advance delta seconds and explode on collision; used for prestep and physics updates.
 func step(delta: float) -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	life -= delta
 	if life <= 0.0:

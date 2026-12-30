@@ -17,6 +17,19 @@ var _predicted := {}                # "shooter:id" -> [node, weapon, predicted i
 var _beams := {}                   # Shooter ID -> [line, remaining seconds, start, end].
 
 
+## Discard every old-round flight on this peer before players enter their new lives.
+func reset_match() -> void:
+	for projectile in get_tree().get_nodes_in_group("projectiles"):
+		if game.is_ancestor_of(projectile):
+			projectile.set_physics_process(false)
+			projectile.queue_free()
+	_visual_proj.clear()
+	_predicted.clear()
+	for beam: Array in _beams.values():
+		beam[0].queue_free()
+	_beams.clear()
+
+
 ## Broadcast a shot, carrying the seat identity separately from its transport peer.
 func send_fire(weapon: int, a: Vector3, b: Vector3, points: PackedVector3Array, proj_id: int, shooter := 0) -> void:
 	_fire.rpc(shooter, weapon, a, b, points, proj_id)
