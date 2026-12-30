@@ -46,13 +46,15 @@ static func title(text: String, selected: bool) -> Label:
 
 
 ## Give the leading labels of the rows in box one width: the widest text, so translations keep the columns straight.
-static func align_labels(box: Container) -> void:
+## more: further containers whose rows belong to the same column.
+static func align_labels(box: Container, more: Array = []) -> void:
 	var labels: Array[Label] = []
 	var width := 0.0
-	for row in box.get_children():
-		if row is HBoxContainer and row.get_child_count() > 1 and row.get_child(0) is Label:
-			labels.append(row.get_child(0))
-			width = maxf(width, row.get_child(0).get_combined_minimum_size().x)
+	for container: Container in [box] + more:
+		for row in container.get_children():
+			if row is HBoxContainer and row.get_child_count() > 1 and row.get_child(0) is Label:
+				labels.append(row.get_child(0))
+				width = maxf(width, row.get_child(0).get_combined_minimum_size().x)
 	for label in labels:
 		label.custom_minimum_size.x = width
 

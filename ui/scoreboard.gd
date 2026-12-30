@@ -14,11 +14,24 @@ var rules: Label
 var table: GridContainer
 var stats: VBoxContainer         # stats_panel.gd
 
+var _scroll: ScrollContainer
+var _body: VBoxContainer
+var _scroll_hint: Label
+var _height_spec := []
+var _scroll_position := 0.0
 var _scores: Array               # The score array last drawn; NetGame replaces it on each broadcast.
 var _phase := -1
 var _cells: Array[Label] = []
 var _cell_specs := []            # What each label in _cells currently shows.
 var _cells_used := 0
+
+
+## Language can change from the pause menu while the results remain visible behind it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(_scroll_hint):
+		_scroll_hint.text = Lang.t("Left stick or movement keys: scroll results")
+		_phase = -1
+		_height_spec = []
 
 
 ## The outer container follows the viewport. The panel can shrink again when stats disappear.
@@ -43,9 +56,20 @@ func setup(g: Node) -> void:
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.visible = false
 	add_child(panel)
+	var column := VBoxContainer.new()
+	panel.add_child(column)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	var v := VBoxContainer.new()
+	_body = v
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 12 if game.split else 18)
-	panel.add_child(v)
+	_scroll.add_child(v)
+	_scroll_hint = StatsPanel.label(Lang.t("Left stick or movement keys: scroll results"), Color(0.75, 0.78, 0.83), 14)
+	_scroll_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_scroll_hint.visible = false
+	column.add_child(_scroll_hint)
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 12)
 	v.add_child(heading)
@@ -70,10 +94,42 @@ func show_board(shown: bool, my_id: int, me: Node) -> void:
 	if shown and (not panel.visible or _phase != game.phase or not is_same(_scores, game.scores)):
 		_update(my_id, me)
 	panel.visible = shown
+	if shown:
+		_fit_height()
+
+
+## Bound long results to the logical viewport without shrinking the chosen text size.
+func _fit_height() -> void:
+	var needed := _body.get_combined_minimum_size().y
+	var available := maxf(100.0, get_viewport_rect().size.y - offset_top - 24.0 - panel.get_theme_stylebox("panel").get_minimum_size().y)
+	var hint: bool = game.phase == game.Phase.INTERMISSION and needed > available
+	_scroll_hint.visible = hint
+	# Wrapping settles after the container receives its width; include it in the cache key.
+	var hint_height := _scroll_hint.get_combined_minimum_size().y if hint else 0.0
+	var spec := [needed, available, hint, hint_height]
+	if spec == _height_spec:
+		return
+	_height_spec = spec
+	if hint:
+		available = maxf(80.0, available - hint_height - 8.0)
+	_scroll.custom_minimum_size.y = minf(needed, available)
+
+
+## Each seat scrolls only its own results with the same movement input used in gameplay.
+func scroll_results(delta: float, direction: float) -> void:
+	if is_zero_approx(direction):
+		_scroll_position = _scroll.scroll_vertical
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	_scroll_position = clampf(_scroll_position + direction * delta * 420.0, 0.0, maxf(0.0, bar.max_value - bar.page))
+	_scroll.scroll_vertical = roundi(_scroll_position)
 
 
 ## Keep the name column flexible so that deaths, scores and ping stay aligned for long names.
 func _update(my_id: int, me: Node) -> void:
+	if _phase != game.phase:
+		_scroll_position = 0.0
+		_scroll.scroll_vertical = 0
 	_phase = game.phase
 	_scores = game.scores
 	var ending: bool = game.phase == game.Phase.INTERMISSION

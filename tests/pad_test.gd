@@ -147,6 +147,26 @@ func _single() -> void:
 	p.head.rotation.y += PI * 0.5
 	await frames(2)
 	check("Aim assist ends when looking away", not p.enemy_under_crosshair(), "")
+	p._open_menu()
+	check("Single-player ANY pad can open pause", p.pause_menu.visible, "")
+	p._open_menu()
+	check("Single-player ANY pad can resume", not p.pause_menu.visible, "")
+	p.pad.device = 41
+	p.pad.fake = {"ly": 0.0}
+	p._open_menu()
+	var resume := InputEventJoypadButton.new()
+	resume.device = 41
+	resume.button_index = JOY_BUTTON_START
+	resume.pressed = true
+	p.pad.fake = {JOY_BUTTON_START: true}
+	root.push_input(resume, true)
+	await frames(3)
+	check("Offline Start resumes without immediately reopening pause", not p.pause_menu.visible and not paused, "")
+	resume = resume.duplicate()
+	resume.pressed = false
+	root.push_input(resume, true)
+	p.pad.fake = {"ly": 0.0}
+	await frames(2)
 	scene.queue_free()
 	await frames(3)
 
@@ -154,6 +174,7 @@ func _single() -> void:
 # ---------------------------------------------------------------- Split-screen logic without rendering
 
 func _split() -> void:
+	root.size = Vector2i(1920, 1080)
 	var game: Node = load("res://game.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
@@ -176,6 +197,91 @@ func _split() -> void:
 	check("2P roster entry", game.roster[game.GUEST_ID].name == "二號" and not game.roster[game.GUEST_ID].bot, "")
 	game.bots.remove_all()
 	await frames(4)
+
+	# NetGame deliberately skips presentation headless; build it explicitly for this regression.
+	var split_node: Node = preload("res://ui/split_view.gd").new()
+	split_node.game = game
+	game.add_child(split_node)
+	game.split_view = split_node
+	split_node.setup([p1, p2])
+	var pixels: Vector2i = split_node._vps[0].size
+	var logical: Vector2i = split_node._vps[0].size_2d_override
+	Settings.ui_large = true
+	Settings.notify_interface()
+	await frames(3)
+	check("Large split HUD preserves native 3D size", split_node._vps[0].size == pixels, str(split_node._vps[0].size))
+	check("Large split HUD gets a smaller logical canvas", split_node._vps[0].size_2d_override.y < logical.y, str(split_node._vps[0].size_2d_override))
+	Settings.ui_large = false
+	Settings.notify_interface()
+	await frames(3)
+
+	# Opening the shared settings from 2P must update both global camera settings.
+	var old_fov: float = Settings.fov
+	p2._open_menu()
+	var pause: Node = p1.pause_menu
+	check("2P opens the shared pause menu as its opener", pause.visible and pause._opener == p2, "")
+	check("Shared settings scope includes both local players", pause._scope.text == Lang.t("Settings apply to both local players."), pause._scope.text)
+	var fov_slider: HSlider
+	for slider in pause.find_children("*", "HSlider", true, false):
+		if slider.max_value == Settings.FOV_MAX:
+			fov_slider = slider
+	fov_slider.value = old_fov - 5 if old_fov > Settings.FOV_MIN else old_fov + 5
+	check("Global FOV updates both local cameras", is_equal_approx(p1.camera.fov, Settings.vertical_fov())
+			and is_equal_approx(p2.camera.fov, Settings.vertical_fov()), "1P %.2f / 2P %.2f" % [p1.camera.fov, p2.camera.fov])
+	# Changing the language rebuilds the menu; the selection must stay on that row.
+	var old_language := Settings.language
+	var pages: Node = pause.find_child("SettingsPages", true, false)
+	pages._category.selected = 3
+	pages._category.item_selected.emit(3)
+	var columns: Array = pages._sections[3].get_children().filter(func(row: Node) -> bool: return row is HBoxContainer) + [pages._category.get_parent()]
+	check("Category and settings share one label column", columns.all(func(row: Node) -> bool:
+			return row.get_child(0).custom_minimum_size.x == columns[0].get_child(0).custom_minimum_size.x), "")
+	pause.find_child("Language", true, false).grab_focus()
+	for i in 2:
+		var before := Settings.language
+		root.gui_get_focus_owner().step(1)
+		await frames(3)
+		check("Language row keeps the selection after change %d" % (i + 1), root.gui_get_focus_owner().name == "Language"
+				and Settings.language != before, str(root.gui_get_focus_owner()))
+	Settings.language = old_language
+	Settings.save_all()
+	Lang.apply("zh_TW")
+	await frames(3)
+	check("No takeover hint without a second controller", not get_first_node_in_group("pad_navigation")._owner_hint.visible, "")
+	# A takeover Start is not also a request to resume the match.
+	var nav := get_first_node_in_group("pad_navigation")
+	p1.pad.device = 41
+	p2.pad.device = 42
+	nav.claim(42)
+	var start := InputEventJoypadButton.new()
+	start.device = 41
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	root.push_input(start, true)
+	p1._open_menu()
+	check("Other seat takes over without closing shared pause", nav.menu_device == 41 and pause.visible, "")
+	start = start.duplicate()
+	start.pressed = false
+	root.push_input(start, true)
+	nav.claim(42)
+	pause._show_help()
+	check("2P can reach controls help without a keyboard", pause._help_panel.visible and not pause._settings.visible, "")
+	pause.close()
+	check("B returns from help to settings", pause.visible and pause._settings.visible, "")
+	pause.close()
+	Settings.fov = old_fov
+	Settings.save_all()
+	pause._apply_settings()
+	var pad_event := InputEventJoypadButton.new()
+	pad_event.pressed = true
+	pad_event.button_index = JOY_BUTTON_A
+	p1.pad.device = PadInput.ANY
+	p1.game_hud._input(pad_event)
+	check("1P active controller gets controller help prompt", p1.game_hud.startup_hint() == Lang.t("[%s] Menu / Controls help") % "Start", p1.game_hud.startup_hint())
+	p1.game_hud._input(InputEventKey.new())
+	check("Keyboard restores keyboard help prompt", p1.game_hud.startup_hint().contains("Esc"), p1.game_hud.startup_hint())
+	p1.pad.device = PadInput.NONE
+	p2.pad.device = PadInput.NONE
 
 	# Move 2P with the gamepad.
 	p2.global_position = Vector3(0, 0.1, 30)
@@ -223,5 +329,35 @@ func _split() -> void:
 	p2.global_position = item.global_position + Vector3(0, 0.1, 0)
 	await frames(6)
 	check("2P collects rockets", w2.owned[rl] and not game.item_sync.is_available(idx), "")
+	game.set_process(false)
+	Settings.ui_large = true
+	Settings.notify_interface()
+	for player in [p1, p2]:
+		for weapon in ["mg", "sg", "rl", "lg"]:
+			player.get_node("Weapons").stats[weapon] = {"shots": 20, "hits": 10, "kills": 1}
+	game.match_flow.phase = game.Phase.INTERMISSION
+	game.match_flow.phase_end = game.now() + 60.0
+	for i in 14:                               # Too long for the view with any system font.
+		game.scores.append({"id": 1000100 + i, "name": "Row%d" % i, "color": i, "dead": false,
+				"frags": 0, "deaths": 0, "ping": 0, "bot": true})
+	await frames(5)
+	var hud1: Node = split_node._vps[0].get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://ui/net_hud.gd"))[0]
+	var hud2: Node = split_node._vps[1].get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://ui/net_hud.gd"))[0]
+	check("Large results remain inside each viewport", hud1.board.panel.get_global_rect().end.y <= split_node._vps[0].get_visible_rect().size.y,
+			str(hud1.board.panel.get_global_rect()))
+	check("Long results use the available viewport height", hud1.board.panel.get_global_rect().end.y > split_node._vps[0].get_visible_rect().size.y - 48.0,
+			str(hud1.board.panel.get_global_rect()))
+	p2.pad.fake = {"ly": 1.0}
+	await frames(8)
+	p2.pad.fake = {"ly": 0.0}
+	check("2P can scroll long results independently", hud2.board._scroll.scroll_vertical > 0 and hud1.board._scroll.scroll_vertical == 0,
+			"1P %d / 2P %d" % [hud1.board._scroll.scroll_vertical, hud2.board._scroll.scroll_vertical])
+	Lang.apply("en")
+	await frames(3)
+	check("Open results update the scroll hint after a language change", hud1.board._scroll_hint.text == "Left stick or movement keys: scroll results"
+			and hud2.board._scroll_hint.text == hud1.board._scroll_hint.text, hud1.board._scroll_hint.text)
+	Lang.apply("zh_TW")
+	Settings.ui_large = false
+	Settings.notify_interface()
 	game.leave()
 	await frames(3)

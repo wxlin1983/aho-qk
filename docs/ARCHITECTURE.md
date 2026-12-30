@@ -26,7 +26,8 @@ ui/
   menu_values.gd          選單欄位讀寫，保留同一設定檔裡的其他設定
   stepper.gd              選項元件：左右箭頭加目前的值，取代下拉選單
   number_field.gd         數字元件：同樣有左右箭頭，也能直接打字
-  pad_nav.gd              手把操作選單：移動選取、長按連續移動、左右改數值、選取框
+  pad_nav.gd              手把操作選單：移動選取、長按連續移動、左右改數值、選取框、操作權與斷線清理
+  pad_text_entry.gd       手把文字輸入；數字欄位用數字鍵盤，X 刪除、Y 清空、Start 完成
   menu_widgets.gd         選單共用的配色、標籤、按鈕、地圖縮圖和面板樣式 (靜態函式)
   room_list.gd            選單的加入頁：區網房間清單和手動 IP，用訊號回報要加入哪裡
   match_launcher.gd       從選單進遊戲：練習、開房、本機對戰、加入、專用伺服器，失敗時帶訊息回選單
@@ -37,11 +38,12 @@ ui/
   game_hud.gd             血量、護甲、彈藥、武器列、速度、按鍵說明
   weapon_icons.png        武器剪影圖集，由 tools/make_weapon_icons.py 從模型產生
   net_hud.gd              擊殺訊息、比分、比賽時間、公告、死亡畫面
-  scoreboard.gd           Tab 計分板：標題、排名表 (標籤重複使用)；團隊死鬥按隊伍分組
+  scoreboard.gd           Tab 計分板：標題、排名表 (標籤重複使用)；團隊死鬥按隊伍分組，長結算可各席捲動
   stats_panel.gd          計分板下方的個人統計：最常用的四把武器、撿到的物品
   strafe_hud.gd           strafe jump 訓練器，即時提示最佳角度；只有訓練場預設打開，其他地圖按 F3
-  settings_ui.gd          選單和暫停選單共用的設定介面
-  keybind_panel.gd        鍵盤與手把按鍵設定
+  settings_ui.gd          選單和暫停選單共用的分類設定頁，記住分類與焦點
+  keybind_panel.gd        鍵盤與手把按鍵設定，分頁保留一次復原，重設前確認
+  guarded_confirmation.gd 內嵌確認視窗，先套用目前手把操作權再處理按鈕
   pause_menu.gd           暫停選單
   split_view.gd           左右分割畫面：兩個 SubViewport 共用世界，各有跟隨鏡頭和 HUD
   thumbs/<id>.png         選關卡片和確認頁共用的截圖，由 tools/map_thumbs.gd 產生
@@ -239,11 +241,16 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 
 **手把** (`core/pad_input.gd`)：真人的 player/player.gd 都有一個 `pad`，`input_move()` 等函式同時讀鍵盤滑鼠和手把 (bot 照舊讀 `bot_cmd`)。
 - 一個人玩：任何一支手把都能和鍵盤滑鼠一起用 (`device = ANY`)。
+- 設定分為手把、鍵盤滑鼠、畫面與聲音、介面；`SettingsUI` 同時是可建立的 VBoxContainer 與共用列工具。分類以左右箭頭切換，保留上次分類及各分類的焦點。暫停頁也會顯示焦點設定的說明。
+- 按鍵標示由 `Settings.pad_label_of(code, device)` 統一產生，支援自動辨識或指定 Xbox、PlayStation、Nintendo。HUD 使用各座位最後操作的裝置，選單使用取得操作權的裝置；這個設定不更動綁定。PlayStation 使用文字名稱，避免缺字型符號造成字型備援查找。
+- 按鍵頁的更改、清除和恢復預設可復原一次，鍵盤滑鼠與手把各保留一份快照；衝突交換的兩個動作一起還原。恢復預設先開確認視窗，預設焦點是取消，只重設目前頁面。
 - 按鍵：預設在 `Settings.PAD_ACTIONS`，改過的存在 `Settings.pad_bindings` (設定檔的 `[pad_keys]`)，在「按鍵設定 → 手把」改。
   寫法 `"j:<JoyButton>"`、扳機 `"t:l"` / `"t:r"`；搖桿 (移動、視角) 和 Start (選單) 固定。按鈕的「剛按下」在每個物理步驟 `_pad_tick()` 判斷，視角在 `_process` 每張畫面轉 (`Settings.pad_speed` 度/秒，推到底一陣子加速)。
 - 類比移動：推一半就是半速 (PM_CmdScale)；很小的左右 / 前後分量當作 0，CPM 的「只按 A/D」空中加速才用得到。
 - 瞄準輔助 (`Settings.aim_assist`)：準星的線離敵人中心 1 m 以內、看得到，轉速降到 0.45 倍。不會自動拉準星。
-- 選單：A 確定、B 返回 (settings.gd 加到 `ui_accept` / `ui_cancel`)、Start 下一步；有手把時換頁會自動選一個按鈕。
+- 選單：A 確定、B 返回 (settings.gd 加到 `ui_accept` / `ui_cancel`)、Start 下一步；有手把時換頁會自動選一個按鈕。第一支操作的手把取得選單操作權，其他手把按 Start 接管；接管的那次 Start 只接管，不同時下一步或關閉。接了兩支以上手把時，右上角才顯示由誰操作。鍵盤滑鼠仍可操作。
+- 手把斷線、視窗失焦、頁面或彈出視窗切換會清除長按狀態；搖桿須回到中央才恢復導覽。斷線釋出選單操作權，重新連接不會自動接管。
+- 暫停選單可開「操作說明」，列出目前手把綁定；單機還能使用連跳、自傷、訓練器與重生工具。HUD 的武器提示和開場說明使用相同的目前輸入裝置判斷。
 
 **雙人分割畫面** (`rules.split`，本機模式及區網開房／加入皆可)：
 - 一條連線可操作兩個玩家，2P id 由 `guest_id(peer)` 計算，authority 是 owner peer。`GUEST_ID`（2_000_001）只表示開房端 2P；bot 與 owner=1 的 2P 才是 `is_server_local()`。客戶端 2P 讀本機手把（`seat=2`、`keyboard=false`），傷害、物品與重生回報送到 owner，再以玩家 id 選正確角色。
@@ -253,6 +260,7 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 - 畫面 (`ui/split_view.gd`)：整個視窗不畫 3D (`root.disable_3d`)，兩個 SubViewport 共用 World3D，各有一台跟隨鏡頭 (複製玩家 Camera3D，身體用插值後的位置)。
   每個人的 HUD 搬進自己那一半，多人 HUD (NetHud) 一人一個 (`me_id`)。分割畫面的計分板只顯示四欄，個人武器與物品統計在結算時顯示。
 - 互相看得到：第一人稱武器掛在自己的跟隨鏡頭下、畫在第 11 / 12 層；自己的角色模型 (含手上的武器、碎片) 畫在第 13 / 14 層，自己的鏡頭不畫。
+- 暫停選單由兩人共用，開啟者的手把取得操作權；設定頁標示套用範圍。目前 FOV、轉速等設定仍為全域共用，修改 FOV 會即時更新兩人的鏡頭。
 - 這台電腦的真人可能有兩個：`game.local_ids()`、群組 `local_player`；死因和重生等待用 `death_text(id)`、`respawn_wait(id)`。
 
 ## 要加東西時改哪裡
@@ -303,6 +311,13 @@ bot 就是伺服器上的普通角色 (`is_bot = true`)，由 `bots/bot_brain.gd
 - 沒有設定檔時，選單先開「歡迎」頁選語言、解析度和全螢幕，按「開始」才存檔，之後不再出現。中途關掉遊戲，下次會再問。這一頁出現前就有設定檔的玩家不會被問 (`setup_done`)。
 - **全螢幕永遠是螢幕的原生解析度** (決策)：選較低的解析度只降低 3D 的解析度 (`scaling_3d_scale`)，介面和文字維持清晰。視窗模式的解析度就是視窗大小，比桌面大時改為最大化；玩家自己拉過的視窗大小不會被改回去。
 - 自動測試用 `AHOQK_SETUP=skip` 跳過這一頁 (`tests/with_test_data.sh` 會設)；要看這一頁就設成 `ask`。
+
+## 介面尺寸
+
+- `Settings.ui_large` 存在設定檔 `[ui] large`，預設關閉；標準為 100%，大字為 125%。`Settings.pad_scheme` 存在同節的 `pad_scheme`，0 為自動，1／2／3 分別是 Xbox／PlayStation／Nintendo。
+- `Settings.apply_interface()` 使用現有 `canvas_items` 的 `Window.content_scale_factor` 放大選單與 HUD，不改 `scaling_3d_scale`。`Settings.notify_interface()` 同時送出 App 的 `interface_changed`，讓按鍵提示即時更新。
+- 結算表依各座位視窗限制高度。內容超出時顯示捲動提示，用既有 `input_move()` 讀取該席的移動操作，只有結算時捲動自己的表，暫停選單開啟時停止捲動。
+- 大字時邏輯畫布縮小：首頁、練習與角色清單可捲動，設定頁收起側欄並在設定下方顯示說明，重綁頁依剩餘高度配置捲動清單。雙人視窗繼續按實際像素繪製 3D，只縮小 `size_2d_override`；分隔線也換算，讓兩個渲染目標的實際尺寸保持不變。
 
 ## 紀錄 (core/log.gd)
 

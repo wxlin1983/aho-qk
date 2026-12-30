@@ -109,14 +109,16 @@ func _layout() -> void:
 	var px := Vector2(root.size)                            # Physical pixels.
 	var scale := Vector2(px.x / vis.x, px.y / vis.y) if vis.x > 0.0 and vis.y > 0.0 else Vector2.ONE
 	var n := _vps.size()
-	var w := (vis.x - DIVIDER * (n - 1)) / n
+	# Preserve the physical divider and render-target sizes when only the interface is enlarged.
+	var divider := DIVIDER / root.content_scale_factor
+	var w := (vis.x - divider * (n - 1)) / n
 	for i in n:
-		_rects[i].position = Vector2(i * (w + DIVIDER), 0)
+		_rects[i].position = Vector2(i * (w + divider), 0)
 		_rects[i].size = Vector2(w, vis.y)
 		_vps[i].size = Vector2i(maxi(roundi(w * scale.x), 16), maxi(roundi(vis.y * scale.y), 16))
 		_vps[i].size_2d_override = Vector2i(roundi(w), roundi(vis.y))
 	_divider.position = Vector2(w, 0)
-	_divider.size = Vector2(DIVIDER, vis.y)
+	_divider.size = Vector2(divider, vis.y)
 
 
 func _process(_delta: float) -> void:

@@ -70,6 +70,9 @@ const FOV_MAX := 130.0
 
 ## Quake sensitivity: each mouse count rotates sensitivity * 0.022 degrees.
 static var sensitivity := 3.0
+static var ui_large := false
+## Prompt appearance only: auto, Xbox, PlayStation, Nintendo. Gameplay bindings never change with the labels.
+static var pad_scheme := 0
 static var language := ""               # Key of Lang.LIST; "" follows the system.
 ## Quake Live cg_fov is 4:3 horizontal FOV; wider screens extend horizontally (Hor+).
 static var fov := 115.0
@@ -108,6 +111,8 @@ static func load_all(force := false) -> void:
 	var err := cfg.load(PATH)
 	sensitivity = clampf(float(cfg.get_value("mouse", "sensitivity", 3.0)), 0.1, 30.0)
 	language = str(cfg.get_value("ui", "language", ""))
+	ui_large = bool(cfg.get_value("ui", "large", false))
+	pad_scheme = clampi(int(cfg.get_value("ui", "pad_scheme", 0)), 0, 3)
 	invert_y = bool(cfg.get_value("mouse", "invert_y", false))
 	fov = clampf(float(cfg.get_value("video", "fov", 115.0)), FOV_MIN, FOV_MAX)
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
@@ -139,6 +144,8 @@ static func save_all() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)                              # Preserve unrelated menu settings.
 	cfg.set_value("ui", "language", language)
+	cfg.set_value("ui", "large", ui_large)
+	cfg.set_value("ui", "pad_scheme", pad_scheme)
 	cfg.set_value("ui", "setup_done", setup_done)
 	cfg.set_value("mouse", "sensitivity", sensitivity)
 	cfg.set_value("mouse", "invert_y", invert_y)
@@ -162,6 +169,22 @@ static func save_all() -> void:
 		Log.warn("settings", "Settings save failed: path=%s error=%s" % [PATH, error_string(err)])
 	else:
 		Log.debug("settings", "Settings saved: %s" % summary())
+
+
+## canvas_items scales menus and HUDs while 3D remains at its configured pixel resolution.
+static func apply_interface() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree:
+		tree.root.content_scale_factor = 1.25 if ui_large else 1.0
+
+
+## Notify visible prompt panels after changing their presentation, without changing input bindings.
+static func notify_interface() -> void:
+	apply_interface()
+	var tree := Engine.get_main_loop() as SceneTree
+	var app := tree.root.get_node_or_null("App") if tree else null
+	if app:
+		app.interface_changed.emit()
 
 
 ## Window mode to switch to. Without fullscreen a maximized or minimized window is the player's own choice: keep it.
@@ -394,8 +417,58 @@ const PAD_BUTTON_NAMES := {
 }
 
 
-## Human-readable Xbox button label.
-static func pad_label_of(code: String) -> String:
+## A device name is only a hint. The explicit presentation setting always wins.
+static func prompt_scheme(device_name: String) -> int:
+	if pad_scheme != 0:
+		return pad_scheme
+	var lower := device_name.to_lower()
+	for part in ["sony", "playstation", "dualshock", "dualsense", "ps4", "ps5"]:
+		if part in lower:
+			return 2
+	for part in ["nintendo", "switch", "joy-con"]:
+		if part in lower:
+			return 3
+	return 1
+
+
+static func prompt_device() -> int:
+	var tree := Engine.get_main_loop() as SceneTree
+	var nav := tree.get_first_node_in_group("pad_navigation") if tree else null
+	if nav and nav.menu_device >= 0:
+		return nav.menu_device
+	var pads := Input.get_connected_joypads()
+	return pads[0] if not pads.is_empty() else -1
+
+
+## Human-readable labels avoid unsupported symbol glyphs and follow each seat's actual device.
+static func pad_label_of(code: String, device := -1) -> String:
+	var chosen := device if device >= 0 else prompt_device()
+	var scheme := prompt_scheme(Input.get_joy_name(chosen) if chosen >= 0 else "")
+	if scheme == 2:
+		match code:
+			"t:l": return "L2"
+			"t:r": return "R2"
+			"j:%d" % JOY_BUTTON_A: return Lang.t("Cross")
+			"j:%d" % JOY_BUTTON_B: return Lang.t("Circle")
+			"j:%d" % JOY_BUTTON_X: return Lang.t("Square")
+			"j:%d" % JOY_BUTTON_Y: return Lang.t("Triangle")
+			"j:%d" % JOY_BUTTON_BACK: return "Share"
+			"j:%d" % JOY_BUTTON_START: return "Options"
+			"j:%d" % JOY_BUTTON_LEFT_SHOULDER: return "L1"
+			"j:%d" % JOY_BUTTON_RIGHT_SHOULDER: return "R1"
+	if scheme == 3:
+		match code:
+			"t:l": return "ZL"
+			"t:r": return "ZR"
+			"j:%d" % JOY_BUTTON_A: return "B"
+			"j:%d" % JOY_BUTTON_B: return "A"
+			"j:%d" % JOY_BUTTON_X: return "Y"
+			"j:%d" % JOY_BUTTON_Y: return "X"
+			"j:%d" % JOY_BUTTON_BACK: return "Minus"
+			"j:%d" % JOY_BUTTON_START: return "Plus"
+			"j:%d" % JOY_BUTTON_LEFT_SHOULDER: return "L"
+			"j:%d" % JOY_BUTTON_RIGHT_SHOULDER: return "R"
+
 	match code:
 		"t:l": return "LT"
 		"t:r": return "RT"
@@ -471,3 +544,16 @@ static func label_of(code: String) -> String:
 		MOUSE_BUTTON_XBUTTON1: return Lang.t("Mouse button 4")
 		MOUSE_BUTTON_XBUTTON2: return Lang.t("Mouse button 5")
 	return Lang.t("Mouse button %s") % parts[1]
+
+
+## Localized sentences use named button placeholders; this also works for remapped gameplay labels elsewhere.
+static func pad_hint(sentence: String, device := -1) -> String:
+	return sentence.format({
+		"accept": pad_label_of("j:%d" % JOY_BUTTON_A, device),
+		"cancel": pad_label_of("j:%d" % JOY_BUTTON_B, device),
+		"delete": pad_label_of("j:%d" % JOY_BUTTON_X, device),
+		"clear": pad_label_of("j:%d" % JOY_BUTTON_Y, device),
+		"menu": pad_label_of(PAD_FIXED, device),
+		"previous": pad_label_of("j:%d" % JOY_BUTTON_LEFT_SHOULDER, device),
+		"next": pad_label_of("j:%d" % JOY_BUTTON_RIGHT_SHOULDER, device),
+	})

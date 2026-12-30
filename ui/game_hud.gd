@@ -20,6 +20,7 @@ const HELP_FONT_SIZE := 19
 var player: CharacterBody3D
 var weapons: Node
 var _using_pad := false
+var _last_pad_device := -1
 
 var show_help := false
 var _font: Font
@@ -70,6 +71,7 @@ func _input(event: InputEvent) -> void:
 			return
 		if (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
 			_using_pad = true
+			_last_pad_device = event.device
 	elif player.keyboard and (event is InputEventKey or event is InputEventMouseButton or
 			(event is InputEventMouseMotion and event.relative.length_squared() > 0.0)):
 		_using_pad = false
@@ -81,7 +83,7 @@ func weapon_binding_hint(index: int) -> String:
 	var codes := Settings.pad_binding_of(action) if _using_pad else Settings.binding_of(action)
 	if codes.is_empty():
 		return "—"
-	var label := Settings.pad_label_of(codes[0]) if _using_pad else Settings.label_of(codes[0])
+	var label := Settings.pad_label_of(codes[0], _last_pad_device if _last_pad_device >= 0 else player.pad.device) if _using_pad else Settings.label_of(codes[0])
 	if not _using_pad:
 		match codes[0]:
 			"m:1": return Lang.t("Mouse L")
@@ -157,11 +159,16 @@ func _draw() -> void:
 	if show_help:
 		_draw_help(size_px)
 	elif _hint_time > 0.0:
-		var hk := Settings.binding_of("toggle_help")
-		var hint := Lang.t("[%s] Controls help   [Esc] Settings") % (Settings.label_of(hk[0]) if not hk.is_empty() else "—")
-		if not player.keyboard:
-			hint = Lang.t("[Start] Menu")
+		var hint := startup_hint()
 		_text(hint, Vector2(24, size_px.y - 24.0 - 150.0 - 110.0), Color(1, 1, 1, clampf(_hint_time, 0.0, 1.0) * 0.8), 16)
+
+
+## The same device choice drives weapon hints and the help/menu prompt.
+func startup_hint() -> String:
+	if _using_pad:
+		return Lang.t("[%s] Menu / Controls help") % Settings.pad_label_of(Settings.PAD_FIXED, _last_pad_device if _last_pad_device >= 0 else player.pad.device)
+	var keys := Settings.binding_of("toggle_help")
+	return Lang.t("[%s] Controls help   [Esc] Settings") % (Settings.label_of(keys[0]) if not keys.is_empty() else "—")
 
 
 # ---------------------------------------------------------------- HUD regions
@@ -365,7 +372,7 @@ func _help_lines(width: float) -> Array[String]:
 		return " / ".join(Array(list).map(func(c): return Settings.label_of(c))) if not list.is_empty() else "—"
 	var groups := []
 	if player.pad and (player.pad.connected() or not player.keyboard):
-		var pl: Array = player.PadInput.help().map(func(h): return "%s %s" % [h[0], h[1]])
+		var pl: Array = player.PadInput.help(_last_pad_device if _last_pad_device >= 0 else player.pad.device).map(func(h): return "%s %s" % [h[0], h[1]])
 		pl[0] = Lang.t("Controller: ") + pl[0]
 		groups.append(pl)
 	if player.keyboard:

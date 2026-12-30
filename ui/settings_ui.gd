@@ -1,5 +1,5 @@
 class_name SettingsUI
-extends RefCounted
+extends VBoxContainer
 ## Shared settings rows for the menu and in-game pause panel.
 ##   SettingsUI.build(box,on_change) adds mouse/FOV/audio/display/gamepad/binding controls.
 ##   on_change applies updates immediately, e.g. player FOV.
@@ -10,21 +10,122 @@ const W := preload("res://ui/menu_widgets.gd")
 const LABEL_W := 100.0
 
 
-## Build shared settings controls inside box and call on_change after each update.
-static func build(box: VBoxContainer, on_change := Callable()) -> void:
+## The selected category survives menu/pause rebuilds; each category keeps its own focus target.
+static var last_category := 0
+var _category: Button
+var _sections: Array[VBoxContainer] = []
+var _focus_by_category := {}
+var tip: Label
+
+
+## Build the same categorized controls in the main menu and shared pause menu.
+static func build(box: VBoxContainer, on_change := Callable()) -> SettingsUI:
+	var pages := SettingsUI.new()
+	pages.name = "SettingsPages"
+	pages.add_theme_constant_override("separation", 12)
+	box.add_child(pages)
+	pages._build(on_change)
+	return pages
+
+
+func _build(on_change: Callable) -> void:
 	Settings.load_all()
 	var changed := func() -> void:
 		Settings.save_all()
 		if on_change.is_valid():
 			on_change.call()
+	_category = Stepper.new()
+	_category.name = "SettingsCategory"
+	for label in [Lang.t("Controller"), Lang.t("Keyboard and mouse"), Lang.t("Video and audio"), Lang.t("Interface")]:
+		_category.add_item(label)
+	_row(self, Lang.t("Category")).add_child(_category)
+	for i in 4:
+		var section := VBoxContainer.new()
+		section.add_theme_constant_override("separation", 12)
+		add_child(section)
+		_sections.append(section)
+	_controller(_sections[0], changed)
+	_mouse(_sections[1], changed)
+	_video(_sections[2], changed)
+	_interface(_sections[3], changed)
+	for index in _sections.size():
+		var section := _sections[index]
+		for control: Control in section.find_children("*", "Control", true, false):
+			if control.focus_mode == Control.FOCUS_ALL:
+				control.focus_entered.connect(func() -> void: _focus_by_category[index] = control)
+	align_with(self)
+	tip = W.dim("")
+	add_child(tip)
+	for control: Control in find_children("*", "Control", true, false):
+		if not control.tooltip_text.is_empty():
+			control.focus_entered.connect(func() -> void: tip.text = control.tooltip_text)
+			control.focus_exited.connect(func() -> void: tip.text = "")
+	_category.selected = last_category
+	_category.item_selected.connect(_select_category)
+	_select_category(last_category)
 
-	_language_row(box)
+
+## One label column for every category and for the rows of box around these pages.
+func align_with(box: Container) -> void:
+	W.align_labels(box, _sections + ([] if box == self else [self]))
+
+
+func _select_category(index: int) -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	for i in _sections.size():
+		if focused and _sections[i].is_ancestor_of(focused):
+			_focus_by_category[i] = focused
+		_sections[i].visible = i == index
+	last_category = index
+	var target: Control = _focus_by_category.get(index)
+	if not is_instance_valid(target):
+		for control in _sections[index].find_children("*", "Control", true, false):
+			if control.focus_mode == Control.FOCUS_ALL:
+				target = control
+				break
+	if target:
+		_category.focus_neighbor_bottom = _category.get_path_to(target)
+	var nav := get_tree().get_first_node_in_group("pad_navigation")
+	if nav:
+		nav.reset_navigation()
+
+
+static func _controller(box: VBoxContainer, changed: Callable) -> void:
+	# Full-stick gamepad angular speed in degrees/s.
+	_slider_row(box, Lang.t("Controller speed"), Settings.PAD_SPEED_MIN, Settings.PAD_SPEED_MAX, 10.0, Settings.pad_speed,
+			func(v: float) -> String: return "%d°" % roundi(v),
+			func(v: float) -> void:
+				Settings.pad_speed = v
+				changed.call(),
+			Lang.t("Degrees turned per second with the right stick fully tilted (it speeds up further when held, for turning around)"))
+	var pad_checks := HBoxContainer.new()
+	pad_checks.add_theme_constant_override("separation", 18)
+	box.add_child(pad_checks)
+	_check(pad_checks, Lang.t("Invert controller Y"), Settings.pad_invert_y, func(on: bool) -> void:
+		Settings.pad_invert_y = on
+		changed.call())
+	_check(pad_checks, Lang.t("Aim assist"), Settings.aim_assist, func(on: bool) -> void:
+		Settings.aim_assist = on
+		changed.call())
+	pad_checks.get_child(-1).tooltip_text = Lang.t("Slows the controller while the crosshair is on an enemy (it never aims for you)")
+
+	_bindings_button(box, true)
+
+
+static func _mouse(box: VBoxContainer, changed: Callable) -> void:
 	# Sensitivity uses Q3/Quake Live units so existing player settings transfer directly.
 	_slider_row(box, Lang.t("Sensitivity"), 0.5, 15.0, 0.1, Settings.sensitivity,
 			func(v: float) -> String: return "%.1f" % v,
 			func(v: float) -> void:
 				Settings.sensitivity = v
 				changed.call())
+	_check(box, Lang.t("Invert mouse Y"), Settings.invert_y, func(on: bool) -> void:
+		Settings.invert_y = on
+		changed.call())
+	_bindings_button(box, false)
+
+
+static func _video(box: VBoxContainer, changed: Callable) -> void:
 	# FOV follows Quake Live cg_fov.
 	_slider_row(box, "FOV", Settings.FOV_MIN, Settings.FOV_MAX, 1.0, Settings.fov,
 			func(v: float) -> String: return "%d" % roundi(v),
@@ -47,9 +148,6 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 	var checks := HBoxContainer.new()
 	checks.add_theme_constant_override("separation", 18)
 	box.add_child(checks)
-	_check(checks, Lang.t("Invert mouse Y"), Settings.invert_y, func(on: bool) -> void:
-		Settings.invert_y = on
-		changed.call())
 	_check(checks, Lang.t("Fullscreen"), Settings.fullscreen, func(on: bool) -> void:
 		Settings.fullscreen = on
 		Settings.apply_display()
@@ -68,32 +166,41 @@ static func build(box: VBoxContainer, on_change := Callable()) -> void:
 		changed.call())
 	fps_row.add_child(opt)
 
-	# Full-stick gamepad angular speed in degrees/s.
-	_slider_row(box, Lang.t("Controller speed"), Settings.PAD_SPEED_MIN, Settings.PAD_SPEED_MAX, 10.0, Settings.pad_speed,
-			func(v: float) -> String: return "%d°" % roundi(v),
-			func(v: float) -> void:
-				Settings.pad_speed = v
-				changed.call(),
-			Lang.t("Degrees turned per second with the right stick fully tilted (it speeds up further when held, for turning around)"))
-	var pad_checks := HBoxContainer.new()
-	pad_checks.add_theme_constant_override("separation", 18)
-	box.add_child(pad_checks)
-	_check(pad_checks, Lang.t("Invert controller Y"), Settings.pad_invert_y, func(on: bool) -> void:
-		Settings.pad_invert_y = on
-		changed.call())
-	_check(pad_checks, Lang.t("Aim assist"), Settings.aim_assist, func(on: bool) -> void:
-		Settings.aim_assist = on
-		changed.call())
-	pad_checks.get_child(-1).tooltip_text = Lang.t("Slows the controller while the crosshair is on an enemy (it never aims for you)")
 
-	var kb := Button.new()
-	kb.text = Lang.t("Key bindings…")
-	kb.custom_minimum_size = Vector2(0, 36)
-	kb.pressed.connect(func() -> void:
+
+static func _interface(box: VBoxContainer, changed: Callable) -> void:
+	_language_row(box)
+	var large := Stepper.new()
+	large.name = "InterfaceSize"
+	large.add_item(Lang.t("Standard (100%)"))
+	large.add_item(Lang.t("Large (125%)"))
+	large.selected = 1 if Settings.ui_large else 0
+	large.item_selected.connect(func(index: int) -> void:
+		Settings.ui_large = index == 1
+		changed.call()
+		Settings.notify_interface())
+	_row(box, Lang.t("Interface size")).add_child(large)
+	box.add_child(W.dim(Lang.t("Enlarges menus and HUDs without lowering the 3D resolution.")))
+	var scheme := Stepper.new()
+	scheme.name = "ControllerLabels"
+	for label in [Lang.t("Automatic"), "Xbox", "PlayStation", "Nintendo"]:
+		scheme.add_item(label)
+	scheme.selected = Settings.pad_scheme
+	scheme.item_selected.connect(func(index: int) -> void:
+		Settings.pad_scheme = index
+		changed.call()
+		Settings.notify_interface())
+	_row(box, Lang.t("Button labels")).add_child(scheme)
+	box.add_child(W.dim(Lang.t("Labels only. The physical buttons and your bindings stay the same.")))
+
+
+static func _bindings_button(box: VBoxContainer, pad: bool) -> void:
+	var button := W.button(Lang.t("Key bindings…"), func() -> void:
 		var panel := KeybindPanel.new()
+		panel.initial_pad = pad
 		box.get_tree().root.add_child(panel))
-	box.add_child(kb)
-	W.align_labels(box)
+	button.name = "OpenBindings"
+	box.add_child(button)
 
 
 ## The menu and the pause panel rebuild themselves when the language changes.
@@ -165,7 +272,7 @@ static func _slider_row(box: VBoxContainer, label: String, lo: float, hi: float,
 	return s
 
 
-static func _check(row: HBoxContainer, label: String, on: bool, cb: Callable) -> void:
+static func _check(row: Container, label: String, on: bool, cb: Callable) -> void:
 	var c := W.check_box(label, on)
 	c.toggled.connect(cb)
 	row.add_child(c)
