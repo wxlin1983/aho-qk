@@ -584,6 +584,7 @@ func _page_settings() -> void:
 	scroll.add_child(box)
 	_name_field(box)
 	var pages := SettingsUI.build(box)
+	pages.align_with(box)
 	pages.tip.visible = get_viewport_rect().size.x < 1400
 	for control: Control in box.find_children("*", "Control", true, false):
 		if control is BaseButton or control is LineEdit or control is Slider:

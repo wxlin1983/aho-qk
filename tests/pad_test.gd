@@ -228,6 +228,26 @@ func _split() -> void:
 	fov_slider.value = old_fov - 5 if old_fov > Settings.FOV_MIN else old_fov + 5
 	check("Global FOV updates both local cameras", is_equal_approx(p1.camera.fov, Settings.vertical_fov())
 			and is_equal_approx(p2.camera.fov, Settings.vertical_fov()), "1P %.2f / 2P %.2f" % [p1.camera.fov, p2.camera.fov])
+	# Changing the language rebuilds the menu; the selection must stay on that row.
+	var old_language := Settings.language
+	var pages: Node = pause.find_child("SettingsPages", true, false)
+	pages._category.selected = 3
+	pages._category.item_selected.emit(3)
+	var columns: Array = pages._sections[3].get_children().filter(func(row: Node) -> bool: return row is HBoxContainer) + [pages._category.get_parent()]
+	check("Category and settings share one label column", columns.all(func(row: Node) -> bool:
+			return row.get_child(0).custom_minimum_size.x == columns[0].get_child(0).custom_minimum_size.x), "")
+	pause.find_child("Language", true, false).grab_focus()
+	for i in 2:
+		var before := Settings.language
+		root.gui_get_focus_owner().step(1)
+		await frames(3)
+		check("Language row keeps the selection after change %d" % (i + 1), root.gui_get_focus_owner().name == "Language"
+				and Settings.language != before, str(root.gui_get_focus_owner()))
+	Settings.language = old_language
+	Settings.save_all()
+	Lang.apply("zh_TW")
+	await frames(3)
+	check("No takeover hint without a second controller", not get_first_node_in_group("pad_navigation")._owner_hint.visible, "")
 	# A takeover Start is not also a request to resume the match.
 	var nav := get_first_node_in_group("pad_navigation")
 	p1.pad.device = 41
@@ -317,7 +337,7 @@ func _split() -> void:
 			player.get_node("Weapons").stats[weapon] = {"shots": 20, "hits": 10, "kills": 1}
 	game.match_flow.phase = game.Phase.INTERMISSION
 	game.match_flow.phase_end = game.now() + 60.0
-	for i in 6:
+	for i in 14:                               # Too long for the view with any system font.
 		game.scores.append({"id": 1000100 + i, "name": "Row%d" % i, "color": i, "dead": false,
 				"frags": 0, "deaths": 0, "ping": 0, "bot": true})
 	await frames(5)

@@ -233,10 +233,11 @@ func _stick_side(event: InputEventJoypadMotion) -> int:
 
 func _process(delta: float) -> void:
 	_sync_context()
-	_owner_hint.visible = _context != null and menu_device >= 0
-	_owner_hint.text = Lang.t("Controller %d in control · Other controller: %s to take over") % [menu_device + 1, Settings.pad_label_of(Settings.PAD_FIXED, menu_device)]
-	_owner_hint.position = Vector2(16, 8)
-	_owner_hint.size.x = maxf(0, get_viewport().get_visible_rect().size.x - 32)
+	_owner_hint.visible = _context != null and menu_device >= 0 and Input.get_connected_joypads().size() > 1
+	if _owner_hint.visible:
+		_owner_hint.text = Lang.t("Controller %d in control · Other controller: %s to take over") % [menu_device + 1, Settings.pad_label_of(Settings.PAD_FIXED, menu_device)]
+		_owner_hint.position = Vector2(16, 8)
+		_owner_hint.size.x = maxf(0, get_viewport().get_visible_rect().size.x - 32)
 	var focus := _target()
 	_frame.visible = _pad_used and focus != null
 	if focus == null:

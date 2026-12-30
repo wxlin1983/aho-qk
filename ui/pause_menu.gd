@@ -59,6 +59,8 @@ func _rebuild() -> void:
 		return
 	var confirming := _confirming
 	var helping := is_instance_valid(_help_panel) and _help_panel.visible
+	var focused := get_viewport().gui_get_focus_owner()
+	var kept := str(focused.name) if focused and _panel.is_ancestor_of(focused) else ""
 	_help_panel = null
 	for child in _panel.get_children():
 		_panel.remove_child(child)
@@ -73,7 +75,9 @@ func _rebuild() -> void:
 	elif helping:
 		_show_help()
 	elif visible:
-		(box.find_child("SettingsCategory", true, false) as Control).grab_focus()
+		# Stay on the language row: the next press left or right must pick another language, not another category.
+		var target := box.find_child(kept, true, false) as Control if kept != "" else null
+		(target if target else box.find_child("SettingsCategory", true, false) as Control).grab_focus()
 
 
 func _build(v: VBoxContainer) -> void:

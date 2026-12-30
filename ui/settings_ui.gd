@@ -50,10 +50,10 @@ func _build(on_change: Callable) -> void:
 	_interface(_sections[3], changed)
 	for index in _sections.size():
 		var section := _sections[index]
-		W.align_labels(section)
 		for control: Control in section.find_children("*", "Control", true, false):
 			if control.focus_mode == Control.FOCUS_ALL:
 				control.focus_entered.connect(func() -> void: _focus_by_category[index] = control)
+	align_with(self)
 	tip = W.dim("")
 	add_child(tip)
 	for control: Control in find_children("*", "Control", true, false):
@@ -63,6 +63,11 @@ func _build(on_change: Callable) -> void:
 	_category.selected = last_category
 	_category.item_selected.connect(_select_category)
 	_select_category(last_category)
+
+
+## One label column for every category and for the rows of box around these pages.
+func align_with(box: Container) -> void:
+	W.align_labels(box, _sections + ([] if box == self else [self]))
 
 
 func _select_category(index: int) -> void:
