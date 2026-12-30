@@ -16,8 +16,8 @@ var game: Node
 var me_id := 0
 var _fire_was := true              # Require release before accepting fire to respawn.
 
-var _feed: Array = []              # [bbcode, remaining seconds].
-var _feed_label: RichTextLabel
+var _feed: Array = []              # [label, remaining seconds], oldest first.
+var _feed_box: VBoxContainer       # One label per line: a kill lays out only the new line, not the whole feed.
 var _frag_name := ""
 var _frag_time := 0.0
 var _team_kill := false
@@ -45,18 +45,14 @@ func _ready() -> void:
 	layer = 5
 	Settings.ensure_input()          # Tab scoreboard; binding is configurable.
 
-	_feed_label = RichTextLabel.new()
-	_feed_label.bbcode_enabled = true
-	_feed_label.fit_content = true
-	_feed_label.scroll_active = false
-	_feed_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_feed_label.position = Vector2(24, 18)
-	_feed_label.size = Vector2(250 if game.split else 620, 10)
-	_feed_label.add_theme_font_size_override("normal_font_size", 16 if game.split else 19)
-	_feed_label.add_theme_font_size_override("bold_font_size", 16 if game.split else 19)
-	_feed_label.add_theme_constant_override("outline_size", 6)
-	_feed_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
-	add_child(_feed_label)
+	_feed_box = VBoxContainer.new()
+	_feed_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_feed_box.position = Vector2(24, 18)
+	_feed_box.size = Vector2(250 if game.split else 620, 10)
+	_feed_box.add_theme_constant_override("separation", 0)
+	add_child(_feed_box)
+	for i in FEED_MAX:
+		_feed_box.add_child(_feed_line())
 
 	_build_score_box()
 
@@ -213,9 +209,28 @@ func _tag(id: int) -> String:
 
 ## Append a BBCode line at upper left.
 func feed(bbcode: String) -> void:
-	_feed.append([bbcode, FEED_TIME])
-	while _feed.size() > FEED_MAX:
+	if _feed.size() == FEED_MAX:
 		_feed.pop_front()
+	# The box always holds FEED_MAX lines: reuse the first, which is hidden or the oldest, as the newest.
+	var line: RichTextLabel = _feed_box.get_child(0)
+	_feed_box.move_child(line, -1)
+	line.text = bbcode
+	line.visible = true
+	_feed.append([line, FEED_TIME])
+
+
+func _feed_line() -> RichTextLabel:
+	var line := RichTextLabel.new()
+	line.visible = false
+	line.bbcode_enabled = true
+	line.fit_content = true
+	line.scroll_active = false
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_font_size_override("normal_font_size", 16 if game.split else 19)
+	line.add_theme_font_size_override("bold_font_size", 16 if game.split else 19)
+	line.add_theme_constant_override("outline_size", 6)
+	line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	return line
 
 
 ## Server announcement such as match start, remaining frags, or sudden death.
@@ -234,6 +249,8 @@ func announce(text: String, event := "") -> void:
 
 ## Clear warmup feedback at match start.
 func on_match_start() -> void:
+	for e in _feed:
+		e[0].visible = false
 	_feed.clear()
 	_frag_time = 0.0
 
@@ -243,16 +260,14 @@ func on_match_start() -> void:
 func _process(delta: float) -> void:
 	for e in _feed:
 		e[1] -= delta
-	_feed = _feed.filter(func(e): return e[1] > 0.0)
-	var feed_text := "\n".join(_feed.map(func(e): return e[0]))
-	if feed_text != _feed_label.text:
-		_feed_label.text = feed_text
+	while not _feed.is_empty() and _feed[0][1] <= 0.0:
+		_feed.pop_front()[0].visible = false
 
 	var my_id: int = _me()
 	var me: Node = game.player_node(my_id)
 	var ending: bool = game.phase == game.Phase.INTERMISSION
 	var show_board: bool = ending or (me.input_scoreboard() if me else Input.is_action_pressed("scoreboard"))
-	_feed_label.visible = not show_board
+	_feed_box.visible = not show_board
 	var rank := 0
 	var frags := 0
 	for i in game.scores.size():
