@@ -511,8 +511,8 @@ def crest(k, path, role, thick=0.011, bevel=0.72):
 
 # Body sections (height or fraction of the bone, rx, ry, dx, dy). The undersuit is lofted through them and shell()
 # cuts the armor out of the same surface, so plates always sit close to the body.
-A_TORSO = [(0.86, 0.07, 0.07, 0, -0.004), (0.9, 0.15, 0.1, 0, -0.008), (0.95, 0.166, 0.114, 0, -0.012), (1.0, 0.16, 0.11, 0, -0.008),
-           (1.06, 0.145, 0.1, 0, 0), (1.12, 0.143, 0.1, 0, 0), (1.18, 0.155, 0.11, 0, 0), (1.26, 0.177, 0.124, 0, 0),
+A_TORSO = [(0.86, 0.07, 0.07, 0, -0.004), (0.9, 0.15, 0.1, 0, -0.008), (0.95, 0.166, 0.114, 0, -0.012), (1.0, 0.157, 0.109, 0, -0.008),
+           (1.06, 0.136, 0.097, 0, 0), (1.12, 0.134, 0.097, 0, 0), (1.18, 0.151, 0.108, 0, 0), (1.26, 0.177, 0.124, 0, 0),
            (1.34, 0.187, 0.122, 0, 0), (1.4, 0.17, 0.104, 0, -0.004), (1.44, 0.12, 0.084, 0, -0.008), (1.475, 0.076, 0.068, 0, -0.008),
            (1.51, 0.058, 0.06, 0, -0.004), (1.56, 0.054, 0.058, 0, 0)]
 A_THIGH = [(-0.3, 0.052, 0.088, 0, -0.006), (-0.12, 0.076, 0.11, -0.002, -0.006), (0.05, 0.09, 0.112, -0.008, -0.004), (0.3, 0.091, 0.104, -0.008, 0.004),
@@ -586,13 +586,35 @@ def assault_suit(k, st):
 
 
 def assault_chest(k, st):
-    """Flat pectoral plates over a bib that narrows to the navel; a wedge with two exhausts on the back."""
+    """Curved chest plates over a bib that narrows to the navel; a wedge with two exhausts on the back."""
     ch = dict(bone="chest")
-    pecs = [[(0.008, 0.143, 1.268), (0.05, 0.143, 1.256), (0.094, 0.133, 1.245), (0.136, 0.107, 1.258), (0.176, 0.054, 1.288)],
-            [(0.004, 0.151, 1.306), (0.05, 0.151, 1.3), (0.096, 0.141, 1.293), (0.142, 0.115, 1.304), (0.183, 0.046, 1.32)],
-            [(0.004, 0.13, 1.372), (0.054, 0.13, 1.382), (0.1, 0.12, 1.388), (0.146, 0.099, 1.386), (0.182, 0.042, 1.376)],
-            [(0.004, 0.114, 1.404), (0.046, 0.104, 1.424), (0.094, 0.08, 1.446), (0.136, 0.058, 1.442), (0.166, 0.03, 1.42)]]
-    mirror(k, pecs, "team", "chest", center=(0, 0, 1.33), thick=0.012, chamfer=0.005)
+
+    def curve(points, steps):
+        # Interpolate through the rim and crown without flattening the side return.
+        pts = [Vector(p) for p in points]
+        result = []
+        for i in range(len(pts) - 1):
+            a, b = pts[i:i + 2]
+            m = (b - pts[max(0, i - 1)]) * .5
+            n = (pts[min(i + 2, len(pts) - 1)] - a) * .5
+            for j in range(steps):
+                t = j / steps
+                result.append(a.lerp(b, t*t*(3 - 2*t)) + t*(1-t)*((1-t)*m - t*n))
+        return result + [pts[-1]]
+
+    rows = [
+        [(.003, .15, 1.274), (.045, .151, 1.239), (.106, .143, 1.255), (.16, .099, 1.283), (.181, .036, 1.291)],
+        [(.003, .16, 1.301), (.052, .169, 1.285), (.118, .155, 1.298), (.177, .099, 1.317), (.196, .036, 1.319)],
+        [(.003, .151, 1.347), (.06, .159, 1.354), (.123, .141, 1.364), (.165, .093, 1.364), (.187, .034, 1.35)],
+        [(.003, .114, 1.399), (.055, .114, 1.42), (.102, .097, 1.446), (.145, .067, 1.421), (.167, .032, 1.411)]
+    ]
+    columns = [curve(col, 3) for col in zip(*rows)]
+    surface = [curve(row, 3) for row in zip(*columns)]
+    panels = mirror(k, surface, "team", "chest", center=(0, 0, 1.30), thick=.011, chamfer=.003)
+    for panel in panels:
+        k.trace(panel, [(.018, .036), (.96, .036)], .009, st.second, bone="chest", steps=18)
+        k.trace(panel, [(.012, .035), (.012, .96)], .004, st.second, bone="chest", steps=12)
+
     shell(k, A_TORSO, [(-98, 1.262, 1.32), (-64, 1.206, 1.29), (-32, 1.138, 1.27), (-12, 1.088, 1.3), (12, 1.088, 1.3), (32, 1.138, 1.27), (64, 1.206, 1.29), (98, 1.262, 1.32)],
           st.main, thick=0.012, lift=0.003, **ch)
     # Straps between neck and shoulder.
@@ -633,12 +655,12 @@ def assault_legs(k, st, s, sx):
 def assault_arms(k, st, s, sx):
     ua, fa = f"upper_arm.{s}", f"forearm.{s}"
     # Deltoid cap with a light rim that rises toward the chest.
-    shell(k, A_UPPER, [(-34, -0.12, 0.06), (0, -0.2, 0.2), (36, -0.23, 0.32), (72, -0.245, 0.4), (108, -0.245, 0.4), (144, -0.23, 0.32), (180, -0.2, 0.2), (214, -0.12, 0.06)],
-          "team", sx, limb_of=ua, nv=6, split=2, thick=0.013, lift=0.004)
+    shell(k, A_UPPER, [(-34, -0.12, 0.06), (0, -0.2, 0.2), (36, -0.23, 0.276), (72, -0.245, 0.33), (108, -0.245, 0.33), (144, -0.23, 0.276), (180, -0.2, 0.2), (214, -0.12, 0.06)],
+          "team", sx, limb_of=ua, nv=6, split=2, thick=0.01, lift=0.003)
     # Crown under the cap: closes it when the arm swings forward.
     limb(k, ua, [(-0.3, 0.014, 0.018, -0.016 * sx, 0), (-0.265, 0.044, 0.05, -0.016 * sx, 0), (-0.17, 0.07, 0.076, -0.009 * sx, 0), (0.02, 0.079, 0.085, -0.002 * sx, 0)], "team", p=2.2, seg=16)
-    shell(k, A_UPPER, [(-34, 0.08, 0.15), (0, 0.22, 0.31), (36, 0.34, 0.45), (72, 0.42, 0.54), (108, 0.42, 0.54), (144, 0.34, 0.45), (180, 0.22, 0.31), (214, 0.08, 0.15)],
-          st.main, sx, limb_of=ua, nv=1, split=2, thick=0.013, lift=0.002, chamfer=0.004)
+    shell(k, A_UPPER, [(-34, 0.08, 0.15), (0, 0.22, 0.31), (36, 0.296, 0.372), (72, 0.35, 0.435), (108, 0.35, 0.435), (144, 0.296, 0.372), (180, 0.22, 0.31), (214, 0.08, 0.15)],
+          st.main, sx, limb_of=ua, nv=1, split=2, thick=0.01, lift=0.002, chamfer=0.004)
     f = shell(k, A_FORE, [(-24, 0.3, 0.82), (6, 0.16, 0.92), (40, 0.05, 0.96), (76, -0.06, 0.96), (110, -0.1, 0.96), (146, 0.02, 0.92), (184, 0.2, 0.82)],
               st.main, sx, limb_of=fa, nv=5, thick=0.01, lift=0.003, p=2.5)
     k.trace(f, [(0.36, 0.1), (0.42, 0.94)], 0.004, "bore", bone=fa)
@@ -684,7 +706,13 @@ def assault_helmet(k, st):
 def assault(k):
     st = Style(second="graphite", under=assault_suit, feet=assault_feet, chest=assault_chest, core=assault_core, legs=assault_legs, arms=assault_arms)
     suit(k, st)
-    assault_helmet(k, st)
+    # Scale the rigid helmet as a unit to keep the visor, trim and ear seals aligned.
+    helmet = hs.Kit()
+    helmet.sharp = k.sharp
+    assault_helmet(helmet, st)
+    pivot = Vector((0, 0, 1.62))
+    for verts, faces, role, bone in helmet.parts:
+        k.add([pivot + (v - pivot) * .97 for v in verts], faces, role, bone=bone)
 
 
 # ---------------------------------------------------------------- Heavy: massive shoulders, sunken helmet
