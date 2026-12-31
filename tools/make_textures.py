@@ -8,12 +8,17 @@ Run: python3 tools/make_textures.py, then godot --headless --import. Needs numpy
   rock   asteroid crust and ore: strata and cracks, no rust
   beam   bare rolled steel of roof ribs, trusses and gantries: no seams, almost no rust
 
+Large steel plates (tools/map_import.gd, STEEL_MAPS); equal squares look like tiles:
+  hull       no seams: the model's own pieces are the plates          bulkhead   4 x 8 m plates with welds and stiffeners
+  deckplate  4 x 2 m floor plates, staggered, a rivet every meter     wallplate  2 x 4 m upright panels for rooms
+  girder     polished structural steel: no seams, broad smooth and dull areas that break up reflections
+
 Every set has three maps:
   <set>_a  color multiplier. Its linear mean is ALBEDO_MEAN, and tools/map_import.gd divides the
            material color by the same number, so the palette in the build scripts keeps its brightness.
   <set>_r  roughness multiplier.
   <set>_n  tangent-space normal map (OpenGL, +Y up).
-One 1024 px texture covers 4 m, so 256 px = 1 m and seams land on whole meters in world space.
+One 1024 px texture covers 4 m (hull and bulkhead: 8 m), so seams land on whole meters in world space.
 """
 import os
 import struct
@@ -186,6 +191,73 @@ def make_beam(name):
     print("%-6s linear mean %.3f, rust covers %.1f%%" % (name, to_linear(albedo).mean(), (rust > .05).mean() * 100))
 
 
+def make_large(name, meters, plate=None, along="x", rivets=False, stiffeners=False, runs=.3, cloud=.5):
+    """Large steel plates. plate: width and height in meters, None for no seams; every other row (along x) or column
+    (along y) is shifted by half a plate. runs: strength of the rain streaks, 0 on floors. cloud:
+    strength of the broad light and dark areas; much of it looks like concrete."""
+    rng = np.random.default_rng(31)
+    m = N // meters
+    big, mid, fine = noise(rng, 2.0), noise(rng, 1.2, lo=8), noise(rng, .4, lo=40)
+    patch, chips = noise(rng, 1.7, lo=2), noise(rng, 1.1, lo=24)
+    streak = noise(rng, 1.5, sx=.3, sy=4, lo=3)      # Soft and few: dense thin ones look like wood grain.
+    scratch = scratches(rng, 150)
+    tone = 1 + cloud * (.05 * big + .045 * np.tanh(patch)) + .03 * mid + .025 * fine
+    height = .10 * mid + .05 * fine - .4 * scratch
+    seam = near = np.zeros((N, N))
+    if plate:
+        w, h = plate[0] * m, plate[1] * m
+        if along == "x":
+            row = yy // h
+            px, py = (xx + (row % 2) * w // 2) % N, yy
+        else:
+            row = xx // w
+            px, py = xx, (yy + (row % 2) * h // 2) % N
+        u, v = px % w, py % h
+        d = np.minimum(np.minimum(u, w - 1 - u), np.minimum(v, h - 1 - v))
+        seam = np.clip(1 - d / 2.0, 0, 1)
+        near = np.exp(-d / (.05 * m))
+        each = rng.uniform(-1, 1, (N // h, N // w))
+        tone = tone * (1 + .075 * each[py // h, px // w]) * (1 - .10 * near)
+        weld = np.exp(-((d - .02 * m) / (.012 * m)) ** 2)      # A thin bead beside the seam.
+        height = height - 1.6 * seam + .5 * weld * (1 + .4 * fine)
+        tone = tone + .05 * weld
+        if rivets:                                             # One per meter along the long edges: the distance scale.
+            ru, rv = (u + m // 2) % m - m // 2, np.minimum(v, h - 1 - v) - .13 * m
+            dot = np.clip(.036 * m - np.hypot(ru, rv), 0, 1.5) / 1.5 * ((u > .3 * m) & (u < w - .3 * m))
+            ring = np.exp(-((np.hypot(ru, rv) - .05 * m) / (.010 * m)) ** 2) * ((u > .3 * m) & (u < w - .3 * m))
+            tone, height = tone * (1 - .22 * ring) + .20 * dot, height + 2.2 * dot
+        if stiffeners:                                         # Shallow pressed ribs, two per plate.
+            for at in (1 / 3, 2 / 3):
+                s = (u - w * at) / (.055 * m)
+                inside = np.clip(np.minimum(v, h - 1 - v) / (.1 * m) - 3, 0, 1)
+                height = height + 5.0 * np.exp(-s ** 4) * inside
+                tone = tone * (1 - .07 * np.exp(-((np.abs(s) - 1.3) / .35) ** 2) * inside)
+    run = np.clip(streak - 1.1, 0, 1.4) * np.clip(.5 + .5 * patch, 0, 1) * runs
+    rust = np.clip(.55 * run + np.clip(chips + .6 * big - 3.0, 0, .6) + .12 * near * np.clip(mid, 0, 1), 0, .5)
+    gray = tone * (1 - .45 * seam) * (1 - .10 * run) + .12 * scratch
+    albedo = gray[..., None] * (1 + np.array([-.015, 0, .02]) * np.tanh(patch)[..., None])
+    albedo = level(albedo * (1 - rust[..., None]) + rust[..., None] * RUST * (1 + .12 * fine[..., None]))
+    png(name + "_a", albedo)
+    png(name + "_r", np.clip(.86 - .05 * np.tanh(patch) - .12 * scratch + .1 * rust, .3, 1))
+    png(name + "_n", normals(height))
+    print("%-9s linear mean %.3f, rust covers %.1f%%" % (name, to_linear(albedo).mean(), (rust > .05).mean() * 100))
+
+
+def make_girder(name):
+    """Structural steel that reads as metal: nearly even color, while the roughness varies in broad smears, so the
+    reflected lamps break up along the part. No spots: light speckles look like concrete."""
+    rng = np.random.default_rng(41)
+    big, mid, fine = noise(rng, 1.9, lo=2), noise(rng, 1.4, lo=8), noise(rng, .5, lo=60)
+    scratch = scratches(rng, 260)
+    smear = .5 + .5 * np.tanh(.8 * big + .25 * mid)
+    gray = 1 + .015 * np.tanh(big) + .008 * mid + .008 * fine + .08 * scratch
+    albedo = level(gray[..., None] * (1 + np.array([-.012, 0, .018]) * np.tanh(mid)[..., None]))
+    png(name + "_a", albedo)
+    png(name + "_r", np.clip(.29 + .06 * smear + .015 * fine - .06 * scratch, .2, 1))
+    png(name + "_n", normals(.04 * mid + .015 * fine - .2 * scratch))
+    print("%-9s linear mean %.3f" % (name, to_linear(albedo).mean()))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     make("plate", M, 200, False)
@@ -193,3 +265,8 @@ if __name__ == "__main__":
     make("grain", 0, 130, False)
     make_rock("rock")
     make_beam("beam")
+    make_large("hull", 8)
+    make_large("bulkhead", 8, (4, 8), "y", stiffeners=True)
+    make_large("deckplate", 4, (4, 2), "x", rivets=True, runs=0)
+    make_large("wallplate", 4, (2, 4), "y", runs=.2)
+    make_girder("girder")
