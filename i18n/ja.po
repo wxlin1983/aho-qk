@@ -234,10 +234,6 @@ msgstr "1P　キーボードとマウス　　　2P　%s"
 msgid "1P: first controller (%s)      2P: second controller (%s)"
 msgstr "1P　1台目（%s）　　　2P　2台目（%s）"
 
-#: menu.gd
-msgid "Selected"
-msgstr "選択中"
-
 #: ui/room_list.gd
 msgid "Rooms on the LAN"
 msgstr "LAN のルーム"

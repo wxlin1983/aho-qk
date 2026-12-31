@@ -169,7 +169,7 @@ func _menu() -> void:
 			menu._show()
 			await frames()
 			var option: Button = menu.find_child("MatchMode", true, false)
-			var friendly: CheckButton = menu.find_child("FriendlyFire", true, false)
+			var friendly: CheckBox = menu.find_child("FriendlyFire", true, false)
 			check("%s %s: team mode and friendly-fire choice reach rules" % [locale, mode], option.selected == 1 and friendly.visible and menu._rules().mode == "tdm" and menu._rules().friendly_fire)
 			friendly.button_pressed = false
 			check("%s %s: friendly fire can be turned off" % [locale, mode], not menu._rules().friendly_fire)

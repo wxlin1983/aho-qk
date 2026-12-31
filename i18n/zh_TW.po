@@ -234,10 +234,6 @@ msgstr "1P　鍵盤滑鼠　　　2P　%s"
 msgid "1P: first controller (%s)      2P: second controller (%s)"
 msgstr "1P　第一支手把（%s）　　　2P　第二支手把（%s）"
 
-#: menu.gd
-msgid "Selected"
-msgstr "已選"
-
 #: ui/room_list.gd
 msgid "Rooms on the LAN"
 msgstr "區網上的房間"

@@ -33,10 +33,7 @@ func _ready() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.11, 0.14, 0.96)
-	sb.set_content_margin_all(24)
-	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.add_theme_stylebox_override("panel", W.dialog_style())
 	center.add_child(_panel)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(440, 0)
@@ -83,10 +80,7 @@ func _rebuild() -> void:
 func _build(v: VBoxContainer) -> void:
 	_shown_lang = Lang.current
 	_settings = v
-	var title := Label.new()
-	title.text = Lang.t("Paused") if player.online_game() == null else Lang.t("Menu (the match continues)")
-	title.add_theme_font_size_override("font_size", 26)
-	v.add_child(title)
+	v.add_child(W.title(Lang.t("Paused") if player.online_game() == null else Lang.t("Menu (the match continues)"), false))
 	_scope = W.dim("")
 	_scope.custom_minimum_size.x = 440
 	v.add_child(_scope)
@@ -98,12 +92,8 @@ func _build(v: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	v.add_child(row)
-	var back := Button.new()
-	back.text = Lang.t("Quit to main menu")
-	back.custom_minimum_size = Vector2(0, 40)
-	W.style_button(back, false)
+	var back := W.button(Lang.t("Quit to main menu"), _request_leave)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back.pressed.connect(_request_leave)
 	row.add_child(back)
 	var resume := W.primary_button(Lang.t("Resume"), close, Vector2(0, 40))
 	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -264,6 +254,12 @@ func _show_help() -> void:
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.custom_minimum_size = Vector2(440, 30)
 		row.focus_mode = Control.FOCUS_ALL
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		for state: Array in [["normal", Color.TRANSPARENT], ["focus", W.C_ACCENT]]:
+			var style := W.panel_style(Color.TRANSPARENT, state[1])
+			style.content_margin_top = 2
+			style.content_margin_bottom = 2
+			row.add_theme_stylebox_override(state[0], style)
 		rows.add_child(row)
 	if _opener and _opener.online_game() == null:
 		var hop := W.check_box(Lang.t("Auto-hop"), _opener.auto_bhop)

@@ -7,6 +7,7 @@ extends CanvasLayer
 ##   Tab: ranked scores. Split screen keeps four columns and moves personal stats to intermission.
 ##   Top center: clock/phase and rules; center: countdown, announcements, intermission.
 
+const W := preload("res://ui/menu_widgets.gd")
 const FEED_TIME := 5.0
 const FEED_MAX := 5
 const Scoreboard := preload("res://ui/scoreboard.gd")
@@ -56,19 +57,19 @@ func _ready() -> void:
 
 	_build_score_box()
 
-	_frag_label = _label(28 if game.split else 34, Color(1, 0.84, 0.42))
+	_frag_label = _label(28 if game.split else 34, W.C_HIGHLIGHT)
 	_center_band(_frag_label, -200, -155)
 	_frag_sub = _label(20, Color(0.95, 0.95, 0.97))
 	_center_band(_frag_sub, -152, -124)
 
-	_death_label = _label(26 if game.split else 36, Color(1, 0.45, 0.4))
+	_death_label = _label(26 if game.split else 36, W.C_DANGER)
 	_center_band(_death_label, 40, 140)
 
 	_timer_label = _label(30, Color(1, 1, 1))
 	_top_band(_timer_label, 14, 52)
 	_rules_label = _label(15, Color(0.79, 0.81, 0.85))
 	_top_band(_rules_label, 50, 72)
-	_announce_label = _label(30, Color(1, 0.84, 0.42))
+	_announce_label = _label(30, W.C_HIGHLIGHT)
 	_center_band(_announce_label, -290, -246)
 	_big_label = _label(34 if game.split else 44, Color(1, 1, 1))
 	_big_sub = _label(20, Color(0.88, 0.9, 0.93))
@@ -369,17 +370,17 @@ func _update_match(delta: float, my_id: int) -> void:
 				Sfx.play("beep_count")
 			_beeped = n
 			_big_sub.text = Lang.t("Starts in %d s · warmup kills do not count") % n
-			_big_label.add_theme_color_override("font_color", Color(1, 0.84, 0.42) if n <= 3 else Color.WHITE)
+			_big_label.add_theme_color_override("font_color", W.C_HIGHLIGHT if n <= 3 else Color.WHITE)
 		P.PLAYING:
 			_beeped = 0
 			if game.overtime:
 				_timer_label.text = Lang.t("Sudden death")
-				_timer_label.add_theme_color_override("font_color", Color(1, 0.45, 0.4))
+				_timer_label.add_theme_color_override("font_color", W.C_DANGER)
 			elif game.timelimit > 0.0:
 				var sec := ceili(left)
 				_timer_label.text = "%d:%02d" % [sec / 60, sec % 60]
 				if sec <= 60:
-					_timer_label.add_theme_color_override("font_color", Color(1, 0.84, 0.42))
+					_timer_label.add_theme_color_override("font_color", W.C_HIGHLIGHT)
 			else:
 				_timer_label.text = ""
 		P.INTERMISSION:
@@ -394,7 +395,7 @@ func _update_match(delta: float, my_id: int) -> void:
 			_big_label.text = Lang.t("You win!") if won else Lang.t("%s wins") % game.match_flow.winner_name
 			if game.is_team_match():
 				_big_label.text = Lang.t("%s wins") % game.Teams.label(game.match_flow.winner_team)
-			_big_label.add_theme_color_override("font_color", Color(1, 0.84, 0.42) if won else Color.WHITE)
+			_big_label.add_theme_color_override("font_color", W.C_HIGHLIGHT if won else Color.WHITE)
 			_big_sub.text = Lang.t("Next match in %d s") % ceili(left)
 
 

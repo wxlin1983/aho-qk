@@ -3,13 +3,13 @@ extends PanelContainer
 
 const WeaponManagerScript := preload("res://weapons/weapon_manager.gd")
 const PREVIEW_COLOR := Color(0.9, 0.25, 0.2)
-const C_PANEL := Color(0.17, 0.18, 0.22)
+const W := preload("res://ui/menu_widgets.gd")
 var _preview: Node3D
 
 
 func _init(character: String) -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_theme_stylebox_override("panel", _panel_style())
+	add_theme_stylebox_override("panel", W.panel_style(W.C_PANEL, Color.TRANSPARENT))
 	var vc := SubViewportContainer.new()
 	vc.stretch = true
 	vc.custom_minimum_size = Vector2(480, 480)
@@ -21,7 +21,7 @@ func _init(character: String) -> void:
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = C_PANEL
+	env.environment.background_color = W.C_PANEL
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.55, 0.58, 0.65)
 	env.environment.ambient_light_energy = 0.6
@@ -81,11 +81,3 @@ static func clear_overrides(root: Node) -> void:
 		for i in mi.get_surface_override_material_count():
 			if mi.get_surface_override_material(i) != null:
 				mi.set_surface_override_material(i, null)
-
-
-func _panel_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = C_PANEL
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(10)
-	return sb

@@ -13,9 +13,11 @@ func _init(field: LineEdit) -> void:
 	_numeric = bool(field.get_meta("numeric_entry", false))
 	name = "PadTextEntry"
 	title = Lang.t("Enter text")
+	transparent = true
+	transparent_bg = true
 
 func open() -> void:
-	add_theme_stylebox_override("panel", W.panel_style(Color(0.09, 0.12, 0.17), W.C_ACCENT))
+	add_theme_stylebox_override("panel", W.dialog_style())
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	add_child(box)
@@ -31,6 +33,7 @@ func open() -> void:
 	_entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_entry.caret_blink = false
 	_entry.custom_minimum_size.y = 44
+	W.style_field(_entry)
 	box.add_child(_entry)
 	var grid := GridContainer.new()
 	grid.columns = 3 if _numeric else 10
@@ -57,12 +60,9 @@ func open() -> void:
 		[Lang.t("Cancel"), hide],
 		[Lang.t("Done"), _apply],
 	]:
-		var button := Button.new()
-		button.text = action[0]
-		button.custom_minimum_size.y = 46
-		W.style_button(button, false)
+		var size := Vector2(0, 46)
+		var button := W.primary_button(action[0], action[1], size) if action[1] == _apply else W.button(action[0], action[1], size)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(action[1])
 		actions.add_child(button)
 	popup_hide.connect(_restore_focus)
 	var hint := W.dim(Settings.pad_hint(Lang.t("{delete}: Delete    {clear}: Clear    {menu}: Done    {cancel}: Cancel")))

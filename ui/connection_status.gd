@@ -18,7 +18,7 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", W.panel_style(W.C_PANEL, W.C_ACCENT))
+	panel.add_theme_stylebox_override("panel", W.dialog_style())
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 440
