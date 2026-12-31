@@ -7,6 +7,8 @@ import bmesh
 import bpy
 from mathutils import Vector
 
+import character_rig as rigs
+
 
 def smooth(lo, hi, v):
     t = min(max((v - lo) / (hi - lo), 0.0), 1.0)
@@ -43,8 +45,8 @@ def torso_weights(v):
 
 def arm_weights(s):
     def fn(v):
-        return chain(v.z, [(1.4, 0.03, f"shoulder.{s}", f"upper_arm.{s}"), (1.11, 0.04, f"upper_arm.{s}", f"forearm.{s}"),
-                           (0.86, 0.02, f"forearm.{s}", f"hand.{s}")])
+        return chain(v.z, [(1.4, 0.03, f"shoulder.{s}", f"upper_arm.{s}"), (rigs.ELBOW, 0.04, f"upper_arm.{s}", f"forearm.{s}"),
+                           (rigs.WRIST, 0.02, f"forearm.{s}", f"hand.{s}")])
     return fn
 
 

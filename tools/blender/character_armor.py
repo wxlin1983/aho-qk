@@ -24,6 +24,7 @@ class Style:
     main: str = "plating"   # Neutral armor.
     second: str = "dark"
     skin: bool = True       # Undersuit; False for machines.
+    under: object = None    # Continuous skin below the armor.
     chest: object = None    # Body parts; None uses the shared defaults, see __post_init__.
     core: object = None
     legs: object = None
@@ -31,6 +32,7 @@ class Style:
     feet: object = None
 
     def __post_init__(self):
+        self.under = self.under or undersuit
         self.chest = self.chest or chest_keel
         self.core = self.core or core_plates
         self.legs = self.legs or leg_plates
@@ -465,7 +467,7 @@ def suit(k, st):
     """Everything below the neck except the shoulders and the back."""
     k.sharp = 24
     if st.skin:
-        undersuit(k, st)
+        st.under(k, st)
     st.chest(k, st)
     st.core(k, st)
     for s, sx in (("R", 1), ("L", -1)):
@@ -507,160 +509,182 @@ def crest(k, path, role, thick=0.011, bevel=0.72):
 
 # ---------------------------------------------------------------- Assault: athletic all-rounder
 
+# Body sections (height or fraction of the bone, rx, ry, dx, dy). The undersuit is lofted through them and shell()
+# cuts the armor out of the same surface, so plates always sit close to the body.
+A_TORSO = [(0.86, 0.07, 0.07, 0, -0.004), (0.9, 0.15, 0.1, 0, -0.008), (0.95, 0.166, 0.114, 0, -0.012), (1.0, 0.16, 0.11, 0, -0.008),
+           (1.06, 0.145, 0.1, 0, 0), (1.12, 0.143, 0.1, 0, 0), (1.18, 0.155, 0.11, 0, 0), (1.26, 0.177, 0.124, 0, 0),
+           (1.34, 0.187, 0.122, 0, 0), (1.4, 0.17, 0.104, 0, -0.004), (1.44, 0.12, 0.084, 0, -0.008), (1.475, 0.076, 0.068, 0, -0.008),
+           (1.51, 0.058, 0.06, 0, -0.004), (1.56, 0.054, 0.058, 0, 0)]
+A_THIGH = [(-0.3, 0.052, 0.088, 0, -0.006), (-0.12, 0.076, 0.11, -0.002, -0.006), (0.05, 0.09, 0.112, -0.008, -0.004), (0.3, 0.091, 0.104, -0.008, 0.004),
+           (0.55, 0.079, 0.091, -0.004, 0.005), (0.8, 0.064, 0.074, 0, 0.002), (1.02, 0.055, 0.061, 0, 0)]
+A_SHIN = [(-0.08, 0.055, 0.06, 0, 0.002), (0.1, 0.054, 0.062, 0, -0.004), (0.3, 0.062, 0.076, 0, -0.012), (0.55, 0.053, 0.064, 0, -0.01),
+          (0.8, 0.042, 0.048, 0, -0.004), (1.0, 0.04, 0.045, 0, 0)]
+A_UPPER = [(-0.26, 0.03, 0.036, -0.02, 0), (-0.16, 0.06, 0.066, -0.01, 0), (0.0, 0.072, 0.078, -0.002, 0), (0.2, 0.069, 0.075, 0, 0),
+           (0.45, 0.057, 0.066, 0, 0.003), (0.75, 0.048, 0.055, 0, 0.002), (1.02, 0.044, 0.048, 0, 0)]
+A_FORE = [(-0.06, 0.044, 0.048, 0, 0), (0.2, 0.053, 0.058, 0, 0), (0.45, 0.048, 0.053, 0, 0), (0.75, 0.038, 0.043, 0, 0), (1.02, 0.033, 0.038, 0, 0)]
+A_HEAD = [(1.495, 0.036, 0.062, 0, 0.034), (1.53, 0.06, 0.09, 0, 0.02), (1.575, 0.082, 0.112, 0, 0.007), (1.62, 0.092, 0.118, 0, 0),
+          (1.66, 0.092, 0.115, 0, -0.004), (1.695, 0.081, 0.1, 0, -0.009), (1.722, 0.058, 0.072, 0, -0.013), (1.738, 0.02, 0.026, 0, -0.015)]
+
+
+def section(profile, t):
+    """Body section at t, on a smooth curve through the profile."""
+    i = next((i for i in range(len(profile) - 1) if t <= profile[i + 1][0]), len(profile) - 2)
+    a, b = profile[i], profile[i + 1]
+    o, d = profile[max(i - 1, 0)], profile[min(i + 2, len(profile) - 1)]
+    w = b[0] - a[0]
+    x = min(max((t - a[0]) / w, 0.0), 1.0)
+    out = []
+    for q0, q1, q2, q3 in zip(o[1:], a[1:], b[1:], d[1:]):
+        m1 = (q2 - q0) / (b[0] - o[0]) * w
+        m2 = (q3 - q1) / (d[0] - a[0]) * w
+        out.append((2 * x ** 3 - 3 * x * x + 1) * q1 + (x ** 3 - 2 * x * x + x) * m1 + (3 * x * x - 2 * x ** 3) * q2 + (x ** 3 - x * x) * m2)
+    return out
+
+
+def shell(k, profile, cols, role, sx=1, bone=None, limb_of=None, nv=4, lift=0.0, p=2.2, split=1, **kw):
+    """Plate cut out of a body surface by its outline.
+
+    cols run around the body as (angle, from, to) or (angle, from, angle, to), so the ends can slant or point. split
+    adds that many steps between columns. limb_of names the bone whose frame and length the profile uses.
+    """
+    f, n = frame(limb_of) if limb_of else (None, 1.0)
+    cols = [c if len(c) == 4 else (c[0], c[1], c[0], c[2]) for c in cols]
+    line = [[a + (b - a) * i / split for a, b in zip(c, d)] for c, d in zip(cols, cols[1:]) for i in range(split)] + [cols[-1]]
+    grid, axis = [], []
+    for j in range(nv + 1):
+        row, v = [], j / nv
+        for a0, t0, a1, t1 in line:
+            t = t0 + (t1 - t0) * v
+            rx, ry, dx, dy = section(profile, t)
+            x, y = hs.superellipse(rx + lift, ry + lift, a0 + (a1 - a0) * v, p)
+            row.append((sx * (x + dx), y + dy, t * n))
+        grid.append(row)
+        axis.append((0, 0, sum(q[2] for q in row) / len(row)))
+    return k.slab(grid, role, axis=axis, frame=f, bone=bone or limb_of, **kw)
+
+
+def both(k, profile, cols, role, **kw):
+    return [shell(k, profile, cols, role, sx=sx, **kw) for sx in (1, -1)]
+
+
+def assault_suit(k, st):
+    v = hs.Kit()
+    v.loft(A_TORSO, "flex", p=2.2, seg=36)
+    for s in "LR":
+        sx = 1 if s == "R" else -1
+        side = lambda rows: [(r[0], r[1], r[2], r[3] * sx, r[4]) for r in rows]
+        limb(v, f"thigh.{s}", side([(-0.2, 0.045, 0.06, 0, -0.006)] + A_THIGH[1:]), "flex", p=2.2, seg=24)
+        limb(v, f"shin.{s}", side(A_SHIN), "flex", p=2.2, seg=24)
+    cb.body(k, v, "flex", cb.torso_weights, 2600, relax=4)
+    for s in "LR":
+        sx = 1 if s == "R" else -1
+        side = lambda rows: [(r[0], r[1], r[2], r[3] * sx, r[4]) for r in rows]
+        w = hs.Kit()
+        limb(w, f"upper_arm.{s}", side(A_UPPER), "flex", p=2.2, seg=24)
+        limb(w, f"forearm.{s}", side(A_FORE), "flex", p=2.2, seg=24)
+        cb.body(k, w, "flex", cb.arm_weights(s), 520, relax=4)
+
+
 def assault_chest(k, st):
-    """Sweep the chest shells around the rib cage, keeping the neckline clear of the collar."""
-    def curve(points, steps):
-        # Interpolate through the rim and crown without flattening the side return.
-        pts = [Vector(p) for p in points]
-        result = []
-        for i in range(len(pts) - 1):
-            a, b = pts[i:i + 2]
-            m = (b - pts[max(0, i - 1)]) * .5
-            n = (pts[min(i + 2, len(pts) - 1)] - a) * .5
-            for j in range(steps):
-                t = j / steps
-                result.append(a.lerp(b, t*t*(3 - 2*t)) + t*(1-t)*((1-t)*m - t*n))
-        return result + [pts[-1]]
-
-    rows = [
-        [(.003, .148, 1.273), (.045, .151, 1.239), (.106, .143, 1.255), (.16, .099, 1.283), (.181, .036, 1.291)],
-        [(.003, .16, 1.301), (.052, .169, 1.285), (.118, .155, 1.298), (.177, .099, 1.317), (.196, .036, 1.319)],
-        [(.003, .151, 1.347), (.06, .159, 1.354), (.123, .141, 1.364), (.165, .093, 1.364), (.187, .034, 1.35)],
-        [(.003, .114, 1.387), (.055, .114, 1.42), (.102, .097, 1.439), (.145, .067, 1.421), (.167, .025, 1.392)]
-    ]
-    columns = [curve(col, 3) for col in zip(*rows)]
-    shell = [curve(row, 3) for row in zip(*columns)]
-    panels = mirror(k, shell, "team", "chest", center=(0, 0, 1.30), thick=.011, chamfer=.003)
-    for panel in panels:
-        k.trace(panel, [(.018, .036), (.96, .036)], .009, st.second, bone="chest", steps=18)
-        k.trace(panel, [(.012, .035), (.012, .96)], .004, st.second, bone="chest", steps=12)
-
-    k.plate([(1.089, .137, .122, 0, 0, -20, 20), (1.125, .147, .14, 0, 0, -37, 37),
-             (1.193, .165, .134, 0, 0, -69, 69), (1.247, .188, .132, 0, 0, -82, 82),
-             (1.289, .19, .14, 0, 0, -78, 78)], st.main, nu=14, smooth=8, thick=.009, bone="chest")
-    mirror(k, [[(.064, .077, 1.405), (.118, .071, 1.418), (.191, .049, 1.405)],
-               [(.073, 0, 1.447), (.124, 0, 1.44), (.205, 0, 1.426)],
-               [(.064, -.079, 1.416), (.119, -.074, 1.416), (.19, -.052, 1.407)]],
-           st.main, "chest", center=(0, 0, 1.28), thick=.009)
-    # Flush twin exhaust channels converge toward the waist.
-    k.plate([(1.086, .146, .109, 0, 0, 169, 191), (1.22, .18, .127, 0, 0, 110, 250),
-             (1.31, .202, .138, 0, 0, 94, 266), (1.376, .192, .127, 0, 0, 98, 262),
-             (1.424, .148, .099, 0, 0, 126, 234)], "team", bone="chest", nu=12)
-    back = k.plate([(1.08, .15, .119, 0, 0, 176, 184), (1.196, .18, .144, 0, 0, 166, 194),
-                    (1.34, .204, .153, 0, 0, 145, 215), (1.393, .187, .137, 0, 0, 143, 217),
-                    (1.434, .14, .101, 0, 0, 152, 208)], st.main, bone="chest", nu=8)
-    for u in (.255, .745):
-        k.trace(back, [(u, .26), (u, .63)], .012, "bore", lift=.003, bone="chest")
-        k.trace(back, [(u, .70), (u, .79)], .01, "glow", lift=.003, bone="chest")
+    """Flat pectoral plates over a bib that narrows to the navel; a wedge with two exhausts on the back."""
+    ch = dict(bone="chest")
+    pecs = [[(0.008, 0.143, 1.268), (0.05, 0.143, 1.256), (0.094, 0.133, 1.245), (0.136, 0.107, 1.258), (0.176, 0.054, 1.288)],
+            [(0.004, 0.151, 1.306), (0.05, 0.151, 1.3), (0.096, 0.141, 1.293), (0.142, 0.115, 1.304), (0.183, 0.046, 1.32)],
+            [(0.004, 0.13, 1.372), (0.054, 0.13, 1.382), (0.1, 0.12, 1.388), (0.146, 0.099, 1.386), (0.182, 0.042, 1.376)],
+            [(0.004, 0.114, 1.404), (0.046, 0.104, 1.424), (0.094, 0.08, 1.446), (0.136, 0.058, 1.442), (0.166, 0.03, 1.42)]]
+    mirror(k, pecs, "team", "chest", center=(0, 0, 1.33), thick=0.012, chamfer=0.005)
+    shell(k, A_TORSO, [(-98, 1.262, 1.32), (-64, 1.206, 1.29), (-32, 1.138, 1.27), (-12, 1.088, 1.3), (12, 1.088, 1.3), (32, 1.138, 1.27), (64, 1.206, 1.29), (98, 1.262, 1.32)],
+          st.main, thick=0.012, lift=0.003, **ch)
+    # Straps between neck and shoulder.
+    mirror(k, [[(0.082, 0.082, 1.434), (0.126, 0.068, 1.434)], [(0.084, 0.04, 1.462), (0.132, 0.034, 1.449)],
+               [(0.084, -0.03, 1.47), (0.134, -0.03, 1.452)], [(0.08, -0.084, 1.444), (0.13, -0.078, 1.434)]],
+           st.main, "chest", center=(0.07, 0, 1.33), thick=0.01, chamfer=0.004)
+    both(k, A_TORSO, [(104, 1.25, 1.36), (128, 1.2, 1.405), (150, 1.15, 1.425), (172, 1.1, 1.43)], "team", thick=0.011, **ch)
+    back = shell(k, A_TORSO, [(168, 1.085, 136, 1.395), (174, 1.08, 150, 1.448), (180, 1.078, 180, 1.456), (186, 1.08, 210, 1.448), (192, 1.085, 224, 1.395)],
+                 st.main, thick=0.012, lift=0.009, nv=6, **ch)
+    for u, d in ((0.27, 1), (0.73, -1)):
+        k.trace(back, [(u + 0.03 * d, 0.38), (u, 0.76)], 0.013, "bore", lift=0.003, **ch)
+        k.trace(back, [(u - 0.015 * d, 0.83), (u - 0.025 * d, 0.92)], 0.009, "glow", lift=0.003, **ch)
 
 
 def assault_core(k, st):
-    """Keep the waist flexible between the torso and thigh shells."""
-    k.plate([(.936, .169, .129, 0, 0, -32, 32), (.99, .155, .124, 0, 0, -76, 76),
-             (1.047, .14, .118, 0, 0, -62, 62), (1.13, .144, .106, 0, 0, -38, 38)],
-            st.second, bone="spine", nu=8, thick=.007)
+    """Padded panels in the undersuit; they bend with it."""
+    pad = dict(bone=cb.torso_weights, thick=0.005, chamfer=0.003)
+    shell(k, A_TORSO, [(-34, 0.985, -26, 1.12), (-14, 0.965, -12, 1.1), (14, 0.965, 12, 1.1), (34, 0.985, 26, 1.12)], "flex", nv=5, **pad)
+    both(k, A_TORSO, [(42, 1.03, 36, 1.115), (66, 1.045, 62, 1.155), (92, 1.06, 90, 1.195)], "flex", split=2, **pad)
+    both(k, A_TORSO, [(172, 1.0, 1.065), (140, 1.02, 1.12), (108, 1.05, 1.2)], "flex", split=2, **pad)
 
 
 def assault_legs(k, st, s, sx):
-    """Long lateral team panels and a single shin guard frame the exposed flex zones."""
-    thigh, shin = f"thigh.{s}", f"shin.{s}"
-    # Curl the upper edge toward the hip and sweep the lower edge away from the kneecap.
-    plate(k, thigh, [(-.151, .052, .08, -.008, 0, 48, 118), (-.08, .088, .101, -.003, 0, 30, 140),
-                     (.035, .101, .114, 0, 0, 18, 148), (.21, .103, .114, 0, 0, 16, 141),
-                     (.39, .098, .108, 0, 0, 24, 131), (.59, .09, .098, 0, 0, 38, 117),
-                     (.735, .079, .09, 0, 0, 54, 99), (.79, .072, .082, 0, 0, 66, 83)],
-          st.main, sx, nu=10, smooth=13, thick=.007, chamfer=.003)
-    # A narrow team panel follows the same arc as the shell.
-    plate(k, thigh, [(.155, .11, .12, 0, 0, 91, 102), (.29, .11, .119, 0, 0, 68, 113),
-                     (.46, .102, .111, 0, 0, 55, 110), (.625, .094, .103, 0, 0, 57, 100),
-                     (.735, .085, .096, 0, 0, 70, 83)],
-          "team", sx, nu=5, smooth=9, thick=.006, chamfer=.002)
-    plate(k, shin, [(-.14, .061, .075, 0, .004, -33, 33), (-.025, .065, .083, 0, .006, -68, 68),
-                    (.12, .058, .074, 0, 0, -39, 39)], st.second, sx, nu=6, thick=.008)
-    plate(k, shin, [(.078, .064, .08, 0, 0, -44, 44), (.16, .073, .091, 0, -.005, -93, 93),
-                    (.32, .077, .09, 0, -.008, -111, 111), (.62, .061, .072, 0, -.004, -106, 106),
-                    (.85, .054, .066, 0, 0, -96, 96), (.95, .052, .06, 0, 0, -54, 54)],
-          st.main, sx, nu=10, smooth=8, thick=.009, p=2.15)
-    plate(k, shin, [(.16, .069, .078, 0, -.012, 109, 251), (.31, .074, .091, 0, -.014, 106, 254),
-                    (.61, .059, .067, 0, -.012, 118, 242), (.85, .049, .057, 0, -.006, 150, 210)],
-          st.second, sx, nu=7, thick=.008)
+    tg, sh = f"thigh.{s}", f"shin.{s}"
+    # Hip and thigh shell: starts at the front of the hip, sweeps back and ends in a point above the knee.
+    shell(k, A_THIGH, [(8, -0.13, 32, 0.4), (32, -0.24, 46, 0.7), (62, -0.23, 66, 0.8), (92, -0.17, 88, 0.74), (122, -0.06, 112, 0.48), (138, 0.06, 126, 0.24)],
+          st.main, sx, limb_of=tg, nv=7, thick=0.009, lift=0.003, chamfer=0.004)
+    shell(k, A_THIGH, [(52, 0.24, 54, 0.46), (74, 0.08, 70, 0.66), (96, 0.08, 90, 0.64), (114, 0.2, 106, 0.42)],
+          "team", sx, limb_of=tg, nv=5, thick=0.008, lift=0.011, chamfer=0.004)
+    # Knee pad, then a greave whose sides rise past the knee.
+    shell(k, A_SHIN, [(-52, -0.02, 0.05), (-26, -0.09, 0.12), (0, -0.1, 0.14), (26, -0.09, 0.12), (52, -0.02, 0.05)], st.second, sx, limb_of=sh, nv=3, thick=0.012)
+    f = shell(k, A_SHIN, [(-128, 0.24, -110, 0.7), (-92, 0.15, -86, 0.82), (-54, 0.1, -50, 0.88), (-20, 0.17, -18, 0.9), (20, 0.17, 18, 0.9), (54, 0.1, 50, 0.88), (92, 0.15, 86, 0.82), (128, 0.24, 110, 0.7)],
+              st.main, sx, limb_of=sh, nv=6, thick=0.012, lift=0.002, p=2.4)
+    k.trace(f, [(0.5, 0.12), (0.5, 0.9)], 0.004, "bore", bone=sh)
+    shell(k, A_SHIN, [(136, 0.26, 128, 0.66), (158, 0.2, 154, 0.76), (180, 0.18, 180, 0.8), (202, 0.2, 206, 0.76), (224, 0.26, 232, 0.66)], st.second, sx, limb_of=sh, nv=4, thick=0.008)
 
 
 def assault_arms(k, st, s, sx):
-    """Low-profile caps on the arm bones follow the aiming pose."""
-    upper, fore = arm(sx), f"forearm.{s}"
-    limb(k, upper, [(-.25, .034, .038), (-.17, .066, .074), (-.04, .079, .082),
-                    (.12, .076, .078), (.26, .063, .069)], st.second, p=2.1, seg=14)
-    cap = plate(k, upper, [(-.295, .026, .038, -.024, 0, -43, 223), (-.238, .063, .072, -.012, 0, -28, 208),
-                           (-.102, .086, .094, -.004, 0, -14, 194), (.068, .09, .098, 0, 0, 3, 177),
-                           (.203, .084, .089, 0, 0, 32, 148), (.266, .079, .078, 0, 0, 67, 113)],
-                "team", sx, p=2.02, nu=11, smooth=10, thick=.009)
-    k.trace(cap, [(.02, .56), (.2, .76), (.5, .94), (.8, .76), (.98, .56)],
-            .011, st.main, lift=.0025, bone=upper)
-    plate(k, fore, [(.08, .051, .057, 0, 0, 59, 127), (.22, .059, .063, 0, 0, 8, 164),
-                    (.45, .056, .06, 0, 0, -34, 173), (.79, .047, .05, 0, 0, -37, 180),
-                    (.96, .042, .045, 0, 0, -16, 161)], st.main, sx, nu=9, smooth=7, thick=.008)
+    ua, fa = f"upper_arm.{s}", f"forearm.{s}"
+    # Deltoid cap with a light rim that rises toward the chest.
+    shell(k, A_UPPER, [(-34, -0.12, 0.06), (0, -0.2, 0.2), (36, -0.23, 0.32), (72, -0.245, 0.4), (108, -0.245, 0.4), (144, -0.23, 0.32), (180, -0.2, 0.2), (214, -0.12, 0.06)],
+          "team", sx, limb_of=ua, nv=6, split=2, thick=0.013, lift=0.004)
+    # Crown under the cap: closes it when the arm swings forward.
+    limb(k, ua, [(-0.3, 0.014, 0.018, -0.016 * sx, 0), (-0.265, 0.044, 0.05, -0.016 * sx, 0), (-0.17, 0.07, 0.076, -0.009 * sx, 0), (0.02, 0.079, 0.085, -0.002 * sx, 0)], "team", p=2.2, seg=16)
+    shell(k, A_UPPER, [(-34, 0.08, 0.15), (0, 0.22, 0.31), (36, 0.34, 0.45), (72, 0.42, 0.54), (108, 0.42, 0.54), (144, 0.34, 0.45), (180, 0.22, 0.31), (214, 0.08, 0.15)],
+          st.main, sx, limb_of=ua, nv=1, split=2, thick=0.013, lift=0.002, chamfer=0.004)
+    f = shell(k, A_FORE, [(-24, 0.3, 0.82), (6, 0.16, 0.92), (40, 0.05, 0.96), (76, -0.06, 0.96), (110, -0.1, 0.96), (146, 0.02, 0.92), (184, 0.2, 0.82)],
+              st.main, sx, limb_of=fa, nv=5, thick=0.01, lift=0.003, p=2.5)
+    k.trace(f, [(0.36, 0.1), (0.42, 0.94)], 0.004, "bore", bone=fa)
+
+
+def assault_feet(k, st, s, sx):
+    """Low shoe: ribbed sole, dark upper, toe cap and heel cup."""
+    b = dict(bone=f"foot.{s}")
+    # Sections run from heel to toe: Z of this frame is forward, Y is up.
+    fr = Matrix.Translation((0.12 * sx, 0, 0)) @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    k.loft([(-0.088, 0.034, 0.015, 0, 0.018), (-0.062, 0.045, 0.017, 0, 0.017), (0.02, 0.042, 0.014, 0, 0.016), (0.1, 0.052, 0.015, 0, 0.015),
+            (0.152, 0.043, 0.014, 0, 0.018), (0.178, 0.024, 0.011, 0, 0.024)], "rubber", p=5, seg=16, frame=fr, **b)
+    k.loft([(-0.08, 0.029, 0.045, 0, 0.066), (-0.048, 0.042, 0.067, 0, 0.088), (0.0, 0.044, 0.07, 0, 0.092), (0.045, 0.044, 0.05, 0, 0.072),
+            (0.1, 0.048, 0.032, 0, 0.054), (0.15, 0.038, 0.022, 0, 0.042), (0.17, 0.022, 0.012, 0, 0.034)], st.second, p=2.6, seg=18, frame=fr, **b)
+    cap = [(0.092, 0.051, 0.034, 0, 0.054, -84, 84), (0.118, 0.05, 0.031, 0, 0.05, -90, 90), (0.152, 0.04, 0.025, 0, 0.042, -92, 92), (0.176, 0.023, 0.013, 0, 0.034, -92, 92)]
+    k.plate(cap, st.main, p=2.8, nu=6, frame=fr, thick=0.006, chamfer=0.003, **b)
+    k.plate([(0.028, 0.046, 0.06, 0, 0.08, -58, 58), (0.054, 0.046, 0.05, 0, 0.07, -66, 66), (0.078, 0.048, 0.04, 0, 0.06, -58, 58)], st.main, p=2.6, nu=4, frame=fr, thick=0.007, chamfer=0.003, **b)
+    heel = Matrix.Translation((0.12 * sx, -0.03, 0))
+    k.plate([(0.036, 0.047, 0.054, 0, 0, 112, 248), (0.07, 0.046, 0.054, 0, 0, 122, 238), (0.108, 0.042, 0.048, 0, 0.002, 142, 218)], st.main, p=2.6, nu=5, frame=heel, thick=0.007, chamfer=0.003, **b)
+
+
+def assault_helmet(k, st):
+    """Shell, visor and jaw share one head surface, so their edges meet without crossing."""
+    b = dict(bone="head")
+    k.loft([(t, rx - 0.004, ry - 0.004, dx, dy) for t, rx, ry, dx, dy in A_HEAD[:-1]], "bore", p=2.2, seg=20, **b)
+    shell(k, A_HEAD, [(-84, 1.606, 1.652), (-54, 1.584, 1.662), (-20, 1.574, 1.664), (20, 1.574, 1.664), (54, 1.584, 1.662), (84, 1.606, 1.652)],
+          "coated", nv=4, split=3, thick=0.004, chamfer=0.001, **b)
+    low = [(0, 1.654), (24, 1.654), (54, 1.65), (82, 1.642), (104, 1.622), (128, 1.606), (154, 1.6), (180, 1.6)]
+    rim = [(-a, z) for a, z in low[:0:-1]] + low
+    shell(k, A_HEAD, [(a, z, 1.734) for a, z in rim], st.main, nv=7, split=2, thick=0.011, chamfer=0.004, **b)
+    # Ridge over the skull, seated in the shell.
+    crest(k, [(0.117, 1.672, 0.012), (0.1, 1.71, 0.022), (0.056, 1.741, 0.027), (-0.012, 1.752, 0.028), (-0.08, 1.744, 0.027), (-0.127, 1.698, 0.025), (-0.141, 1.64, 0.022), (-0.137, 1.598, 0.018)], st.main, thick=0.006)
+    f = shell(k, A_HEAD, [(-114, 1.562, 1.618), (-88, 1.543, 1.602), (-58, 1.524, 1.584), (-22, 1.499, 1.574), (22, 1.499, 1.574), (58, 1.524, 1.584), (88, 1.543, 1.602), (114, 1.562, 1.618)],
+              st.main, nv=4, split=2, thick=0.012, lift=0.001, **b)
+    for u in (0.43, 0.57):
+        k.trace(f, [(u, 0.0), (u, 1.0)], 0.0035, "bore", **b)
+    shell(k, A_HEAD, [(118, 1.55, 1.6), (150, 1.535, 1.594), (180, 1.53, 1.594), (210, 1.535, 1.594), (242, 1.55, 1.6)], st.second, nv=3, split=2, thick=0.008, **b)
+    for sx in (1, -1):
+        k.cyl(0.027, 0.016, (sx * 0.1, -0.012, 1.612), st.main, axis="x", seg=16, bevel=0.005, **b)
+        k.cyl(0.013, 0.02, (sx * 0.1, -0.012, 1.612), st.second, axis="x", seg=12, bevel=0.003, **b)
 
 
 def assault(k):
-    st = Style(second="graphite", chest=assault_chest, core=assault_core, legs=assault_legs, arms=assault_arms)
+    st = Style(second="graphite", under=assault_suit, feet=assault_feet, chest=assault_chest, core=assault_core, legs=assault_legs, arms=assault_arms)
     suit(k, st)
-    gorget(k, st, r=.073, z=1.409, h=.066, gap=12)
-    # One uninterrupted dark band between a swept brow and an angular chin.
-    b = dict(bone="head")
-    k.loft([(1.48, .058, .067), (1.53, .082, .094), (1.59, .093, .11),
-            (1.655, .096, .11, 0, -.004), (1.705, .078, .089, 0, -.009),
-            (1.73, .049, .056, 0, -.012)], "bore", p=2.3, seg=20, **b)
-    k.plate([(1.562, .099, .13, 0, .001, -28, 28), (1.58, .102, .132, 0, .002, -58, 58),
-             (1.616, .103, .132, 0, 0, -77, 77), (1.659, .104, .125, 0, 0, -73, 73)],
-            "coated", p=2.28, nu=14, smooth=6, thick=.006, chamfer=.002, **b)
-    k.loft([(1.649, .105, .13), (1.664, .106, .133), (1.701, .097, .112, 0, -.005),
-            (1.731, .074, .087, 0, -.009), (1.746, .044, .054, 0, -.011),
-            (1.75, .022, .029, 0, -.012)], st.main, p=2.48, seg=18, **b)
-    k.plate([(1.481, .06, .105, 0, 0, -21, 21), (1.511, .079, .125, 0, 0, -41, 41),
-             (1.556, .097, .134, 0, 0, -56, 56), (1.573, .099, .13, 0, 0, -46, 46)],
-            st.main, nu=6, p=2.12, thick=.01, chamfer=.004, **b)
-    pair(k, [(1.5, .079, .098, 0, -.004, 41, 132), (1.54, .097, .116, 0, -.004, 37, 156),
-             (1.586, .104, .123, 0, -.004, 58, 166), (1.623, .106, .121, 0, -.005, 76, 176),
-             (1.653, .105, .119, 0, -.006, 74, 178)], st.main, "head", nu=6, p=2.35, thick=.008)
-    k.plate([(1.505, .086, .104, 0, -.004, 144, 216), (1.56, .097, .117, 0, -.004, 143, 217),
-             (1.611, .102, .125, 0, -.004, 155, 205), (1.652, .104, .124, 0, -.004, 166, 194)],
-            st.second, nu=6, thick=.008, **b)
-    crest(k, [(.131, 1.656, .033), (.115, 1.70, .037), (.072, 1.742, .036),
-              (-.01, 1.754, .032), (-.088, 1.733, .031), (-.124, 1.67, .023)], st.main, thick=.006)
-    # Contour the suit and plates together while retaining the shared joint pivots.
-    for verts, _, _, bone in k.parts:
-        # Exclude hands and forearms from the hip profile even where they overlap in front view.
-        torso_or_leg = bone in (cb.torso_weights, "spine", "chest", "thigh.L", "thigh.R", "shin.L", "shin.R")
-        for v in verts:
-            z = v.z
-            if bone == "head":
-                chin = max(0, min(1, (1.59 - z) / .1))
-                v.x *= .82 - .11 * chin
-                v.y = .85 * v.y + .012 + .1 * (z - 1.6)
-                v.z = 1.715 + (z - 1.735) * .82 - .09 * v.y
-            elif z > 1.16 and abs(v.x) > .165:
-                t = min(1, (z - 1.16) / .2) * min(1, (abs(v.x) - .165) / .145)
-                v.x -= math.copysign(.047 * t, v.x)
-                v.z -= .029 * t
-            elif z > .72 and torso_or_leg:
-                waist = math.exp(-((z - 1.08) / .115) ** 2)
-                v.x *= 1 - .095 * waist
-                v.y *= 1 - .045 * waist
-                v.z += .038 * math.exp(-((z - .92) / .13) ** 2)
-            if .5 < z < 1.04 and torso_or_leg:
-                # Taper the outer shell and suit together, leaving the inner leg and knee pivot intact.
-                taper = math.exp(-((z - .798) / .198) ** 4)
-                outer = max(0, abs(v.x) - .115)
-                v.x -= math.copysign(.215 * outer * taper, v.x)
-                v.y *= 1 - .085 * taper
-                v.x *= 1 - .07 * math.exp(-((z - .59) / .14) ** 2)
-            elif z <= .5:
-                calf = math.exp(-((z - .35) / .103) ** 2)
-                width = .76 + .16 * calf + .18 * max(0, 1 - z / .12)
-                v.x = math.copysign(.12 + (abs(v.x) - .12) * width, v.x)
-                v.y *= .88 + .14 * calf
-
+    assault_helmet(k, st)
 
 
 # ---------------------------------------------------------------- Heavy: massive shoulders, sunken helmet

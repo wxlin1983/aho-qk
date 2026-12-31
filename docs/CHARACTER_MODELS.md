@@ -4,7 +4,7 @@
 
 | id | 名稱 | 外型 |
 |---|---|---|
-| assault | 突擊 | 標準體型，橫向深色面罩、貼身肩甲、分片胸甲、背部內嵌雙推進器，大腿外側帶玩家色 |
+| assault | 突擊 | 標準體型：橫向深色面罩、圓肩甲、平整的左右胸甲、往下收成 V 形的腹甲、背部內嵌雙推進器，大腿外側帶玩家色 |
 | heavy | 重裝 | 最寬厚：巨大方肩甲、低沉的頭盔、胸口反應爐、喇叭形護腿、兩根排氣管 |
 | scout | 斥候 | 瘦長：窄面罩、V 形胸甲、小腿推進器 |
 | engineer | 工兵 | 圓胖：潛水頭盔、頭燈、壓力錶、氣瓶和扳手、厚底工作靴 |
@@ -34,7 +34,7 @@
 
 ## 改法
 
-外型改 `character_armor.py` 的 `assault()`、`heavy()` 等函式。身體由可替換的部件組成：`Style` 的 `chest`、`core`、`legs`、`arms`、`feet` 各指定一個函式，沒指定就用共用的基礎部件；頭盔、肩甲和背後由每個角色自己做。材質改 `hardsurface.py` 的 `ROLES`，動作改 `character_rig.py` 的 `anim_*()`，然後：
+外型改 `character_armor.py` 的 `assault()`、`heavy()` 等函式。身體由可替換的部件組成：`Style` 的 `under` (緊身衣)、`chest`、`core`、`legs`、`arms`、`feet` 各指定一個函式，沒指定就用共用的基礎部件；頭盔、肩甲和背後由每個角色自己做。材質改 `hardsurface.py` 的 `ROLES`，動作改 `character_rig.py` 的 `anim_*()`，然後：
 
 ```
 blender -b --factory-startup -P tools/blender/build_marines.py -- assault --draft   # 草稿，約 15 秒
@@ -51,6 +51,7 @@ godot --headless --import
 - **裝甲零件**只跟一根骨頭動，不用畫權重。緊身衣是一整片連續的皮，關節附近的權重由 `character_body.py` 算好。炸開時依每個面主要跟著的骨頭切成碎片。
 - **持槍姿勢**：上身側轉、左肩在前，頭、手和武器朝正前方 (`character_rig.py` 的 `BLADE`)。
 - **甲片**用 `Kit.plate()` (沿著身體包一段，每一列各有起迄角度，0° 是正面、90° 是右側) 或 `Kit.slab()` (直接給頂點座標)。兩者都有厚度和倒角，並回傳表面函式，讓 `Kit.trace()` 在上面畫接縫線和發光線。
+- **突擊的甲片**用 `shell()`：在身體輪廓 (`A_TORSO`、`A_THIGH` 等) 上畫出邊緣，從同一個表面長出來。改體型只改輪廓，緊身衣和甲片會一起跟著變；不要在最後把整個模型再變形一次。
 - **WeaponMount**：Empty，掛在 `hand.R`，持槍姿勢時剛好在右手握把、朝前。
 - **遊戲裡的材質只有三個**：`body` (全部烘好)、`team` (烤漆，遊戲染成玩家色)、`team_glow` (發光條)。
 - **動作**：`idle`、`run`、`crouch`、`crouch_walk`、`air`，手臂都是持槍姿勢。新增動作的話，`character_model.gd` 要加播放的條件。
