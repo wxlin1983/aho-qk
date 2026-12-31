@@ -9,7 +9,7 @@ extends EditorScenePostImport
 ## After changing this file, touch the .glb or delete its .godot/imported copy to import again.
 
 const TEXTURES := "res://maps/textures/"
-const TEXTURE_METERS := 4.0
+const TEXTURE_METERS := {"hull": 8.0, "bulkhead": 8.0}      # Meters one texture covers; all others 4.
 const ALBEDO_MEAN := 0.6       # Linear mean of the *_a textures; keep equal to tools/make_textures.py.
 
 ## Surfaces with plate seams. Everything else opaque gets the seamless grain.
@@ -27,6 +27,36 @@ const BEAM_GROUPS := ["RoofRib", "WindowArch", "Rib", "RibFoot", "DomeRib", "Dom
 const BEAM_MATERIALS := ["steel", "steel_dark", "enamel", "enamel_dark", "slate", "slate_dark", "truss", "rib",
 		"tower", "drill_dark"]
 const BEAM_METALLIC := 0.7
+## Large steel plates instead of equal squares, which look like tiles (owner's choice). Material -> texture set, with
+## exceptions by mesh group. Materials not listed follow the rules above.
+const PLATE_SETS := {"floor": "deckplate", "deck": "deckplate", "plat": "deckplate",
+		"wall_frame": "bulkhead", "wall_panel": "bulkhead", "plat_side": "bulkhead", "plat_face": "bulkhead",
+		"roof": "bulkhead", "steel": "bulkhead", "steel_dark": "bulkhead", "slate": "bulkhead", "slate_dark": "bulkhead",
+		"enamel": "hull", "enamel_dark": "hull", "room_wall": "wallplate", "room_ceil": "wallplate", "stair": "hull",
+		"riser": "hull", "rust_red": "hull", "steel_blue": "hull", "tower": "hull", "tower_base": "hull"}
+const PLATE_GROUPS := {"Crane": "hull", "Loader": "hull", "Console": "hull", "Portico": "hull", "Furniture": "hull",
+		"ColRing": "hull", "DeckSeam": "hull", "BandSeam": "hull", "BankEnd": "hull", "BankRidge": "hull",
+		"BaseCornice": "hull", "Buoy": "hull", "Cabinet": "hull", "Cart": "hull", "Hoist": "hull", "HoodPost": "hull",
+		"RiserDoor": "hull", "Shutter": "hull",
+		"Tender": "hull", "WallBankBase": "hull", "WallDoor": "hull", "WallEnd": "hull"}
+## Maps with large plates and polished girders.
+const STEEL_MAPS := ["foundry2", "mineshaft2", "dock2", "reactor2", "hydro2", "radiator2", "tower2", "crusher2",
+		"mooring"]
+## Structural steel of those maps reflects the lamps of the hall (maps/space_sky.gdshader): these materials everywhere,
+## BEAM_GROUPS, and the listed parts that share the material of a wall.
+## tests/map_material_test.py finds long parts that are missing.
+const GIRDER_MATERIALS := ["rib", "truss"]
+const GIRDER_GROUPS := ["CatPylon", "Derrick", "FeedBent", "FeedGalleryPost", "FeedTower", "Headframe", "HoodLintel",
+		"HoodSill", "HopperPost", "Mullion", "Pilaster", "Pillar", "PillarLeg", "PumpPortal", "CorridorRib", "RampStrut",
+		"Ring3BeamHanger", "RiserPilaster", "StairPortal", "StrutKnee", "WallPilaster", "WallSill", "WindowStrut"]
+const GIRDER_METALLIC := 0.92
+const GIRDER_COLOR := Color(0.72, 0.74, 0.77)  # The color of a metal is its reflectance: dark steel looks like concrete.
+const GIRDER_TINT := 0.35                  # Share of the color that the build script gave the part.
+## Open-air maps have no hall to reflect: polished steel mirrors black space and the planet there, so girders keep
+## their paint and only shine in the sun.
+const OPEN_MAPS := ["radiator2", "mooring"]
+const OPEN_GIRDER_METALLIC := 0.5
+const OPEN_GIRDER_TINT := 0.75
 ## Readability markings (guide strips, signs, hazard stripes, lane paint) and plants stay flat.
 const FLAT := ["sign_paint", "hazard", "hazard_dark", "paint_white", "paint_yellow", "paint_num", "orange_line",
 		"leaf", "leaf_dark", "leaf_light", "stem", "stalk", "fruit"]
@@ -35,9 +65,26 @@ const FLAT := ["sign_paint", "hazard", "hazard_dark", "paint_white", "paint_yell
 func _post_import(scene: Node) -> Object:
 	var done := {}
 	var beams := {}                            # Material -> its structural-steel copy.
+	var steel: bool = get_source_file().get_file().get_basename() in STEEL_MAPS
+	var open: bool = get_source_file().get_file().get_basename() in OPEN_MAPS
+	var copies := {}                           # [material, texture set] -> copy for girders and large plates.
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if steel and mat:
+				var group := String(mi.name).trim_suffix("_" + mat.resource_name)
+				var set_name: String = PLATE_GROUPS.get(group, PLATE_SETS.get(mat.resource_name, "")) \
+						if mat.resource_name in PLATE_SETS else ""
+				if mat.resource_name in GIRDER_MATERIALS or (set_name and group in GIRDER_GROUPS) \
+						or (mat.resource_name in BEAM_MATERIALS and group in BEAM_GROUPS and group not in PLATE_GROUPS):
+					set_name = "girder"
+				if set_name:
+					var key := [mat, set_name]
+					if not copies.has(key):
+						copies[key] = _girder(mat, done.has(mat), open) if set_name == "girder" \
+								else _plate(mat, set_name, done.has(mat))
+					mi.mesh.surface_set_material(i, copies[key])
+					continue
 			if mat and mat.resource_name in BEAM_MATERIALS \
 					and String(mi.name).trim_suffix("_" + mat.resource_name) in BEAM_GROUPS:
 				if not beams.has(mat):
@@ -78,6 +125,29 @@ func _beam(mat: StandardMaterial3D, dressed: bool) -> StandardMaterial3D:
 	return steel
 
 
+## Copy of a material with one of the large-plate textures; dressed as in _beam.
+func _plate(mat: StandardMaterial3D, set_name: String, dressed: bool) -> StandardMaterial3D:
+	var steel := mat.duplicate() as StandardMaterial3D
+	if not dressed:
+		_dress(steel)
+	steel.resource_name = "%s_%s" % [mat.resource_name, set_name]
+	_set_textures(steel, set_name)
+	return steel
+
+
+func _girder(mat: StandardMaterial3D, dressed: bool, open: bool) -> StandardMaterial3D:
+	var steel := _plate(mat, "girder", dressed)
+	var tint := mat.albedo_color.srgb_to_linear()      # Still divided by ALBEDO_MEAN here only if dressed.
+	if not dressed:
+		tint = Color(tint.r / ALBEDO_MEAN, tint.g / ALBEDO_MEAN, tint.b / ALBEDO_MEAN)
+	var bright := GIRDER_COLOR.srgb_to_linear()
+	steel.albedo_color = Color(bright.r / ALBEDO_MEAN, bright.g / ALBEDO_MEAN, bright.b / ALBEDO_MEAN) \
+			.lerp(tint, OPEN_GIRDER_TINT if open else GIRDER_TINT).linear_to_srgb()
+	steel.metallic = OPEN_GIRDER_METALLIC if open else GIRDER_METALLIC
+	steel.roughness = 1.0                      # girder_r holds the final roughness.
+	return steel
+
+
 func _set_textures(mat: StandardMaterial3D, set_name: String) -> void:
 	mat.albedo_texture = _texture(set_name + "_a")
 	mat.roughness_texture = _texture(set_name + "_r")
@@ -86,7 +156,7 @@ func _set_textures(mat: StandardMaterial3D, set_name: String) -> void:
 	mat.normal_texture = _texture(set_name + "_n")
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3.ONE / TEXTURE_METERS
+	mat.uv1_scale = Vector3.ONE / float(TEXTURE_METERS.get(set_name, 4.0))
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 

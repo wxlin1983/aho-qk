@@ -43,6 +43,7 @@ bash tests/run_all.sh map net
 | 烘焙流程 | `bake_workflow` | Python 模擬引擎檢查自動匯入、失敗保護和日誌；不執行 GPU 烘焙 |
 | 佈局來源 | `layout` | 只執行 Python 佈局檢查，不寫場景 |
 | 建模來源淨空 | `map_source` | 不匯入 Blender，檢查水耕樓梯側樑與碼頭階梯旁接合；不代表輸出模型已更新 |
+| 地圖材質 | `map_material` | 讀輸出的模型和 `map_import.gd` 的規則，長條結構件貼到有板縫的貼圖就失敗；只查 `STEEL_MAPS` 的地圖 |
 | 程式碼警告 | `warnings` | 沒用到的變數與私有成員、多餘的 `await`；這些警告平常只有 Godot 編輯器會顯示。撞名和整數除法不檢查 |
 | 移動與顯示插值 | `movement stair interp` | Q3／CPM、樓梯、蹲走、跳台與不同幀率的插值 |
 | 戰鬥特效 | `fx` | 爆炸和火花會自己清掉、彈孔和焦痕只留在牆上且有上限、腳下陰影 |
