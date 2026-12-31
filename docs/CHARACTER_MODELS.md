@@ -4,7 +4,7 @@
 
 | id | 名稱 | 外型 |
 |---|---|---|
-| assault | 突擊 | 標準體型：大面罩、頭頂中脊、胸口散熱孔、背後兩具推進器、天線 |
+| assault | 突擊 | 標準體型，橫向深色面罩、貼身肩甲、分片胸甲、背部內嵌雙推進器，大腿外側帶玩家色 |
 | heavy | 重裝 | 最寬厚：巨大方肩甲、低沉的頭盔、胸口反應爐、喇叭形護腿、兩根排氣管 |
 | scout | 斥候 | 瘦長：窄面罩、V 形胸甲、小腿推進器 |
 | engineer | 工兵 | 圓胖：潛水頭盔、頭燈、壓力錶、氣瓶和扳手、厚底工作靴 |
@@ -12,6 +12,10 @@
 | robot | 機械人 | 骨架外露：單眼鏡頭、活塞和關節、兩趾機械腳 |
 
 突擊是風格的基準 (決策)：銀灰裝甲配玩家色、有稜角的大面、少量接縫線和發光線。新角色照它的材質，輪廓要遠看就分得出來。
+
+## 突擊兵設定圖
+
+[整體輪廓與上身裝甲](concepts/assault-armor/silhouette.jpg) 是肩線、胸腹曲面和背部雙推進器的參考。[頭盔與腿甲](concepts/assault-armor/helmet-legs.jpg) 提供面罩切面、大腿外側玩家色和小腿護甲的造型參考。兩張圖都包含正面與背面。
 
 ## 檔案
 
@@ -30,7 +34,7 @@
 
 ## 改法
 
-外型改 `character_armor.py` 的 `assault()`、`heavy()` 等函式。身體由可替換的部件組成：`Style` 的 `chest`、`core`、`legs`、`arms`、`feet` 各指定一個函式，沒指定就用突擊的；頭盔、肩甲和背後由每個角色自己做。材質改 `hardsurface.py` 的 `ROLES`，動作改 `character_rig.py` 的 `anim_*()`，然後：
+外型改 `character_armor.py` 的 `assault()`、`heavy()` 等函式。身體由可替換的部件組成：`Style` 的 `chest`、`core`、`legs`、`arms`、`feet` 各指定一個函式，沒指定就用共用的基礎部件；頭盔、肩甲和背後由每個角色自己做。材質改 `hardsurface.py` 的 `ROLES`，動作改 `character_rig.py` 的 `anim_*()`，然後：
 
 ```
 blender -b --factory-startup -P tools/blender/build_marines.py -- assault --draft   # 草稿，約 15 秒
