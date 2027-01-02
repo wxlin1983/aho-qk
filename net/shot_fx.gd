@@ -135,7 +135,9 @@ func _fire(claimed: int, weapon: int, a: Vector3, b: Vector3, points: PackedVect
 func _draw_fire(shooter_id: int, weapon: int, a: Vector3, b: Vector3, points: PackedVector3Array, proj_id: int) -> void:
 	var shooter: Node = game.player_node(shooter_id)
 	if shooter and not shooter.is_simulated():
-		shooter.get_node("Weapons").last_fire = Time.get_ticks_msec()
+		var weapons := shooter.get_node("Weapons")
+		weapons.last_fire_weapon = weapon
+		weapons.last_fire = Time.get_ticks_msec()
 	if game.dedicated or weapon < 0 or weapon >= WeaponDefs.LIST.size():
 		return
 	if shooter == null or shooter.is_simulated():   # Locally simulated shooters already rendered the shot.

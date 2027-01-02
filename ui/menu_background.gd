@@ -83,6 +83,7 @@ func _set_character(id: String) -> void:
 	ap.play("idle")
 	var weapon := WeaponManagerScript.make_model(WeaponDefs.LIST[WeaponDefs.index_of(WEAPON)])
 	Fx.mark_figure(weapon)
+	CharacterModel.pose_preview(_figure, WEAPON)
 	_figure.find_child("WeaponMount", true, false).add_child(weapon)
 
 
