@@ -63,6 +63,7 @@ func _init(character: String) -> void:
 	ap.play("idle")
 	var mount := model.find_child("WeaponMount", true, false)
 	if mount:
+		CharacterModel.pose_preview(model, "rl")
 		mount.add_child(WeaponManagerScript.make_model(WeaponDefs.LIST[WeaponDefs.index_of("rl")]))
 
 

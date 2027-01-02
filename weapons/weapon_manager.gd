@@ -46,6 +46,7 @@ var _counted := {}                 # Shot IDs already credited with a hit.
 
 var view: Node3D                 # weapon_view.gd: first-person presentation (null on remote players).
 var _quad_sound_at := -10000     # Last quad shot sound in ms.
+var last_fire_weapon := -1
 var last_fire := -10000          # Last shot in ms; bots notice an invisible player who just fired.
 
 
@@ -370,6 +371,7 @@ func fire() -> bool:
 		if d.type != "melee" or game == null or game.multiplayer.is_server():
 			stat(d.id).shots += 1
 		view.on_fire(d)
+		last_fire_weapon = current
 		last_fire = Time.get_ticks_msec()
 		if quad_sound_due():
 			_sound("fire_quad", -4.0)

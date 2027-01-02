@@ -12,6 +12,9 @@ from mathutils import Matrix, Quaternion, Vector
 
 FPS = 30
 
+# Heights of the arm joints with the arms down.
+ELBOW, WRIST = 1.11, 0.86
+
 # Name, head, tail, parent, connected; left is -X.
 BONES = [
     ("hips", (0, 0, 0.93), (0, 0, 1.03), None, False),
@@ -26,9 +29,9 @@ for side, sx in (("L", -1), ("R", 1)):
         (f"shin.{side}", (0.12 * sx, 0.01, 0.51), (0.12 * sx, -0.01, 0.10), f"thigh.{side}", True),
         (f"foot.{side}", (0.12 * sx, -0.01, 0.10), (0.12 * sx, 0.15, 0.03), f"shin.{side}", True),
         (f"shoulder.{side}", (0.06 * sx, 0, 1.38), (0.225 * sx, 0, 1.38), "chest", False),
-        (f"upper_arm.{side}", (0.225 * sx, 0, 1.38), (0.255 * sx, 0, 1.11), f"shoulder.{side}", True),
-        (f"forearm.{side}", (0.255 * sx, 0, 1.11), (0.275 * sx, 0, 0.86), f"upper_arm.{side}", True),
-        (f"hand.{side}", (0.275 * sx, 0, 0.86), (0.275 * sx, 0, 0.78), f"forearm.{side}", True),
+        (f"upper_arm.{side}", (0.225 * sx, 0, 1.38), (0.255 * sx, 0, ELBOW), f"shoulder.{side}", True),
+        (f"forearm.{side}", (0.255 * sx, 0, ELBOW), (0.275 * sx, 0, WRIST), f"upper_arm.{side}", True),
+        (f"hand.{side}", (0.275 * sx, 0, WRIST), (0.275 * sx, 0, WRIST - 0.08), f"forearm.{side}", True),
     ]
 
 # Weapon-ready targets in chest-bone rest space: right grip, left support.

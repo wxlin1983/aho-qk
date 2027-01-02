@@ -33,6 +33,8 @@ ROLES = {
     "poly":   dict(color=(0.19, 0.193, 0.188), metal=0.0, rough=0.68, wear=0.12, dirt=0.4, grain="cast"),
     "rubber": dict(color=(0.055, 0.055, 0.058), metal=0.0, rough=0.82, wear=0.0, dirt=0.5, grain="cast"),
     "suit":   dict(color=(0.115, 0.118, 0.125), metal=0.0, rough=0.88, wear=0.0, dirt=0.45, grain="weave"),
+    # Smooth stretch material: reads as one dark surface at any distance, where a weave would shimmer.
+    "flex":   dict(color=(0.1, 0.102, 0.11), metal=0.0, rough=0.74, wear=0.0, dirt=0.3, grain="cast"),
     "gear":   dict(color=(0.29, 0.265, 0.215), metal=0.0, rough=0.9, wear=0.0, dirt=0.7, grain="weave"),
     "visor":  dict(color=(0.035, 0.04, 0.048), metal=0.6, rough=0.1, wear=0.0, dirt=0.12, grain="none"),
     # Coated glass: metallic, so it mirrors lights in color instead of reading as a black hole.

@@ -42,6 +42,19 @@ var aim: AimModifier
 var weapon_model: Node3D
 var render_layers := Fx.FIGURE_LAYER   # Render layers let split-screen cameras hide their own character; see ui/split_view.gd.
 var weapon_index := -1
+# Rearward travel (m), barrel rise (degrees), recovery (seconds).
+const KICK := {
+	"mg": Vector3(0.023, 1.9, 0.115),
+	"sg": Vector3(0.085, 8.5, 0.38),
+	"gl": Vector3(0.062, 5.5, 0.31),
+	"rl": Vector3(0.052, 4.0, 0.28),
+	"lg": Vector3(0.006, 0.35, 0.075),
+	"rg": Vector3(0.079, 4.4, 0.42),
+	"pg": Vector3(0.016, 1.25, 0.14),
+}
+var _seen_shot := -1
+var _kick := Vector3.ZERO
+var _kick_time := 0.0
 var current_anim := ""
 var _look := ""                        # Powerup look applied to the body and held weapon.
 var _quad_light: OmniLight3D
@@ -50,6 +63,14 @@ var _shadow := GroundShadow.new()
 var _prev_pos := Vector3.INF
 var _vel := Vector3.ZERO               # Smoothed visual velocity in m/s, estimated from displacement.
 var _air_time := 0.0
+var _fall_speed := 0.0
+var _momentum := Vector3.ZERO
+var _air_pose := false
+var _level_time := 0.0
+var _landing := 0.0
+var _impact := 0.0
+var _backwards := false
+const LAND_TIME := 0.24
 var _team_mats: Array[StandardMaterial3D] = []
 var _gib_sets := []                    # GibSet: prebuilt death pieces; a second set exists only if deaths overlap.
 
@@ -124,11 +145,16 @@ func play(a: String, speed := 1.0) -> void:
 
 ## Update animation, held weapon, body yaw, and aim pitch from player state each frame.
 func _process(delta: float) -> void:
-	if player == null or not visible:
+	if player == null:
+		return
+	if not visible:
+		aim.follow_floor = false
 		_prev_pos = Vector3.INF
+		_kick = Vector3.ZERO
+		aim.recoil = Vector2.ZERO
 		return
 	_update_motion(delta)
-	_update_weapon()
+	_update_weapon(delta)
 	_update_look()
 	rotation.y = player.head.rotation.y
 	aim.pitch = player.camera.rotation.x
@@ -139,54 +165,159 @@ func _process(delta: float) -> void:
 
 
 ## Derive animation from displacement because remote players only supply visual positions:
-##   enter air after 0.12 s off the floor to suppress flicker on steps and small hops.
+##   Start on a clear upward launch, but delay the falling pose on steps.
 ##   Select crouch/crouch_walk while crouched, run while moving, otherwise idle.
-##   Scale run playback by speed and reverse it when travel differs from facing by over 108 degrees.
-##   Turn legs toward travel up to MAX_LEG_TURN; AimModifier counter-rotates the torso toward the crosshair.
+##   Steer the stride continuously and add a short compression on touchdown.
 func _update_motion(delta: float) -> void:
 	var pos := player.global_position
+	var v := Vector3.ZERO
 	if _prev_pos != Vector3.INF and delta > 0.0:
-		var v := (pos - _prev_pos) / delta
-		if v.length() < 60.0:                          # Treat excessive displacement as a respawn teleport.
-			_vel = _vel.lerp(v, clampf(delta * 15.0, 0.0, 1.0))
+		v = (pos - _prev_pos) / delta
+	if _prev_pos == Vector3.INF or v.length_squared() >= 3600.0:
+		_vel = Vector3.ZERO
+		_momentum = Vector3.ZERO
+		_level_time = 0.0
+		_air_pose = false
+		aim.lift = 0.0
+		aim.clear_floor()
+		_air_time = 0.0
+		_fall_speed = 0.0
+		_landing = 0.0
+		_backwards = false
+		aim.leg_turn = 0.0
+		aim.swing = 0.0
+		aim.lean = Vector2.ZERO
+	else:
+		_vel = _vel.lerp(v, clampf(delta * 15.0, 0.0, 1.0))
 	_prev_pos = pos
-	# Use physics grounding for simulated bots and vertical motion for remote players.
-	var grounded: bool = player.is_on_floor() if player.is_simulated() else absf(_vel.y) < 1.5
-	_air_time = 0.0 if grounded else _air_time + delta
+	var grounded := player.is_on_floor()
+	if not player.is_simulated():
+		# The apex also has near-zero vertical speed. Keep the airborne state until descent.
+		_level_time = _level_time + delta if absf(v.y) < 0.05 else 0.0
+		grounded = absf(_vel.y) < 1.5
+		if _air_pose:
+			if _fall_speed > 1.5:
+				grounded = grounded or _level_time >= 0.03
+			else:
+				grounded = _level_time >= 0.1
+	aim.follow_floor = grounded and DisplayServer.get_name() != "headless"
+	if grounded:
+		if _air_pose and _fall_speed > 2.0:
+			_vel.y = 0.0
+			_landing = LAND_TIME
+			_impact = clampf((_fall_speed - 2.0) * 0.012, 0.0, 0.09)
+		_air_time = 0.0
+		_fall_speed = 0.0
+		_air_pose = false
+	else:
+		_air_time += delta
+		_fall_speed = maxf(_fall_speed, -_vel.y)
+		if _air_time > 0.12 or (_air_time >= 0.03 and _vel.y > 2.5):
+			_air_pose = true
+			_landing = 0.0
 
+	# Raise the leading leg on ascent and reach down before contact. Retain the
+	# reach through the air-to-ground blend so the feet do not pop back up.
+	var lift := 0.0
+	if _air_pose:
+		lift = smoothstep(0.0, 0.16, _air_time) * lerpf(0.065, -0.2, smoothstep(0.0, 5.0, -_vel.y))
+	aim.lift = lerpf(aim.lift, lift, 1.0 - exp(-22.0 * delta))
+	if absf(aim.lift) < 0.0005:
+		aim.lift = 0.0
+
+	_landing = maxf(0.0, _landing - delta)
+	var t := 1.0 - _landing / LAND_TIME
+	var compression := _impact * 9.48 * t * pow(1.0 - t, 3)
+	# Keep momentum in world space so looking around cannot trigger braking.
 	var flat := Vector3(_vel.x, 0, _vel.z)
-	var speed := flat.length()
-	# Reverse playback while moving backward and turn legs toward travel.
-	var leg_turn := 0.0
-	var backwards := false
+	_momentum = _momentum.lerp(flat, 1.0 - exp(-8.0 * delta))
+	var change := (flat - _momentum).rotated(Vector3.UP, -player.head.rotation.y)
+	var brake := 0.0
+	if grounded:
+		brake = clampf((_momentum.length() - flat.length() - 1.0) / 5.0, 0.0, 1.0)
+	aim.drop = maxf(compression, brake * 0.055) * (0.5 if player.crouching else 1.0)
+	var local := _vel.rotated(Vector3.UP, -player.head.rotation.y)
+	var travel := Vector2(local.x, -local.z)
+	var speed := travel.length()
+	var angle := 0.0
 	if speed > 0.5:
-		var local := flat.rotated(Vector3.UP, -player.head.rotation.y)
-		var ang := atan2(-local.x, -local.z)           # Zero faces forward; positive angles face left.
-		if absf(ang) > PI * 0.6:
-			backwards = true
-			ang = wrapf(ang + PI, -PI, PI)
-		leg_turn = clampf(ang, -MAX_LEG_TURN, MAX_LEG_TURN)
-	aim.leg_turn = lerp_angle(aim.leg_turn, leg_turn, clampf(delta * 10.0, 0.0, 1.0))
+		angle = atan2(-travel.x, travel.y)
+		# Hysteresis prevents repeated playback reversals near a lateral strafe.
+		_backwards = absf(angle) > deg_to_rad(98.0 if _backwards else 108.0)
+		if _backwards:
+			angle = wrapf(angle + PI, -PI, PI)
+	else:
+		_backwards = false
+	var turn := clampf(angle, -MAX_LEG_TURN, MAX_LEG_TURN)
+	var blend := 1.0 - exp(-14.0 * delta)
+	aim.leg_turn = lerpf(aim.leg_turn, turn, blend)
+	var moving := speed > (0.4 if player.crouching else 1.0)
+	var stride := angle - turn if moving and not _air_pose else 0.0
+	aim.swing = lerpf(aim.swing, stride, blend)
+	var lean := Vector2.ZERO
+	if moving:
+		lean = (travel / RUN_SPEED).limit_length() * Vector2(0.21, 0.09)
+		if player.crouching:
+			lean *= 0.5
+		elif _air_pose:
+			lean *= 0.65
+	if grounded:
+		var push := (Vector2(change.x, -change.z) / 5.0).limit_length()
+		lean += push * (0.11 if player.crouching else 0.23)
+	aim.lean = aim.lean.lerp(lean.limit_length(0.36), 1.0 - exp(-14.0 * delta))
 
-	if _air_time > 0.12:
+	if _air_pose:
 		play("air")
 	elif player.crouching:
 		if speed > 0.4:
-			play("crouch_walk", clampf(speed / CROUCH_WALK_SPEED, 0.5, 2.0) * (-1.0 if backwards else 1.0))
+			play("crouch_walk", clampf(speed / CROUCH_WALK_SPEED, 0.5, 2.0) * (-1.0 if _backwards else 1.0))
 		else:
 			play("crouch")
 	elif speed > 1.0:
-		play("run", clampf(speed / RUN_SPEED, 0.5, 1.8) * (-1.0 if backwards else 1.0))
+		play("run", clampf(speed / RUN_SPEED, 0.5, 1.8) * (-1.0 if _backwards else 1.0))
 	else:
 		play("idle")
 
 
-## Replace the held model when Weapons.current changes locally or through network state.
-func _update_weapon() -> void:
-	var w := int(player.get_node("Weapons").current)
+## Fast attack with a slower return. Retrigger a bounded pulse for automatic fire.
+func _advance_recoil(delta: float) -> void:
+	if _kick.z <= 0.0:
+		return
+	_kick_time += delta
+	var t := minf(_kick_time / _kick.z, 1.0)
+	var peak := minf(0.045 / _kick.z, 0.32)
+	var gain := smoothstep(0.0, peak, t) * (1.0 - smoothstep(peak, 1.0, t))
+	aim.recoil = Vector2(_kick.x, deg_to_rad(_kick.y)) * gain
+	if t >= 1.0:
+		_kick = Vector3.ZERO
+
+
+## Standalone menu figures do not run CharacterModel._process.
+static func pose_preview(model: Node3D, weapon_id: String) -> void:
+	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var modifier := AimModifier.new()
+	modifier.hold = AimModifier.HOLDS.get(weapon_id, [])
+	sk.add_child(modifier)
+
+
+## Use the original weapon ID even if a remote snapshot changes guns between shots.
+func _update_weapon(delta: float) -> void:
+	var weapons := player.get_node("Weapons")
+	var w := int(weapons.current)
+	var stamp := int(weapons.last_fire)
+	if w != weapon_index:
+		_kick = Vector3.ZERO
+		aim.recoil = Vector2.ZERO
+	if stamp != _seen_shot:
+		_seen_shot = stamp
+		if weapons.last_fire_weapon == w and w >= 0 and w < WeaponDefs.LIST.size() and Time.get_ticks_msec() - stamp < 150:
+			_kick = KICK.get(WeaponDefs.LIST[w].id, Vector3.ZERO)
+			_kick_time = 0.0
+	_advance_recoil(delta)
 	if w == weapon_index or mount == null:
 		return
 	weapon_index = w
+	aim.hold = AimModifier.HOLDS.get(WeaponDefs.LIST[w].id, [])
 	if weapon_model:
 		weapon_model.queue_free()
 	weapon_model = WeaponManager.make_model(WeaponDefs.LIST[w])
@@ -349,7 +480,35 @@ class GibSet extends Node3D:
 class AimModifier extends SkeletonModifier3D:
 	var pitch := 0.0
 	var leg_turn := 0.0
+	var swing := 0.0
+	var lean := Vector2.ZERO
+	var drop := 0.0
+	var lift := 0.0
+	# Grip from right shoulder, support wrist from grip (meters in aim space), elbow flare.
+	const HOLDS := {
+		"mg": [Vector3(-0.067, -0.107, -0.262), Vector3(-0.038, -0.035, -0.177), 0.46],
+		"sg": [Vector3(-0.043, -0.026, -0.305), Vector3(-0.035, -0.025, -0.182), 0.72],
+		"rl": [Vector3(0.009, 0.078, -0.155), Vector3(-0.043, -0.042, -0.158), 0.95],
+		"gl": [Vector3(-0.045, -0.083, -0.284), Vector3(-0.04, -0.034, -0.183), 0.69],
+		"lg": [Vector3(-0.065, -0.17, -0.31), Vector3(-0.049, -0.02, -0.146), 0.62],
+		"rg": [Vector3(-0.054, -0.044, -0.309), Vector3(-0.038, -0.026, -0.19), 0.59],
+		"pg": [Vector3(-0.062, -0.13, -0.286), Vector3(-0.04, -0.024, -0.141), 0.53],
+	}
+	var hold: Array = []
+	var recoil := Vector2.ZERO
 	var _bones := {}
+	# Foundry steps rise 0.375 m. Leave room for interpolation across the lip.
+	const PROBE := 0.42
+	var follow_floor := false
+	var _heights := Vector2.ZERO
+	var _normals := [Vector3.UP, Vector3.UP]
+	var _pelvis := 0.0
+
+	func clear_floor() -> void:
+		_heights = Vector2.ZERO
+		_normals[0] = Vector3.UP
+		_normals[1] = Vector3.UP
+		_pelvis = 0.0
 
 	func _bone(sk: Skeleton3D, n: String) -> int:
 		if not _bones.has(n):
@@ -367,11 +526,151 @@ class AimModifier extends SkeletonModifier3D:
 			return
 		# Turn hips and legs toward travel while counter-rotating the torso to preserve aim.
 		var g := sk.get_bone_global_pose(hips)
+		g.origin.y -= drop
 		g.basis = Basis(Vector3.UP, leg_turn) * g.basis
 		sk.set_bone_global_pose(hips, g)
+		var terrain := false
+		if follow_floor:
+			terrain = _sample_floor(sk)
+			if _pelvis < -0.0001:
+				g.origin.y += _pelvis
+				sk.set_bone_global_pose(hips, g)
+		else:
+			clear_floor()
+		if terrain or absf(swing) > 0.001 or drop > 0.0001 or lift != 0.0:
+			_stride(sk, "thigh.L", "shin.L", "foot.L")
+			_stride(sk, "thigh.R", "shin.R", "foot.R")
+		var bank := Basis(Vector3.BACK, -lean.x) * Basis(Vector3.RIGHT, -lean.y - drop)
 		g = sk.get_bone_global_pose(spine)
-		g.basis = Basis(Vector3.RIGHT, pitch * 0.5) * Basis(Vector3.UP, -leg_turn) * g.basis
+		g.basis = bank * Basis(Vector3.RIGHT, pitch * 0.5) * Basis(Vector3.UP, -leg_turn) * g.basis
 		sk.set_bone_global_pose(spine, g)
 		g = sk.get_bone_global_pose(chest)
-		g.basis = Basis(Vector3.RIGHT, pitch * 0.5) * g.basis
+		g.basis = Basis(Vector3.RIGHT, pitch * 0.5) * bank.transposed() * g.basis
 		sk.set_bone_global_pose(chest, g)
+		if not hold.is_empty():
+			_hold_weapon(sk)
+		if recoil != Vector2.ZERO:
+			_apply_kick(sk, chest, g)
+
+	## Retain the authored wrist orientations and the right-hand weapon socket.
+	## Pose both arms before recoil so the kick moves both grips together.
+	func _hold_weapon(sk: Skeleton3D) -> void:
+		var shoulder := _bone(sk, "upper_arm.R")
+		var wrist := _bone(sk, "hand.R")
+		if shoulder < 0 or wrist < 0:
+			return
+		var sight := Basis(Vector3.RIGHT, pitch)
+		var grip: Vector3 = sk.get_bone_global_pose(shoulder).origin + sight * hold[0]
+		var flare: float = hold[2]
+		_reach(sk, shoulder, _bone(sk, "forearm.R"), wrist, grip, sight * Vector3(flare, -1, 0.25))
+		var support: Vector3 = sk.get_bone_global_pose(wrist).origin + sight * hold[1]
+		_reach(sk, _bone(sk, "upper_arm.L"), _bone(sk, "forearm.L"), _bone(sk, "hand.L"),
+				support, sight * Vector3(-flare, -1, 0.0))
+
+	## Bend a two-link chain toward a target, keeping its lengths and end orientation.
+	func _reach(sk: Skeleton3D, root: int, joint: int, tip: int, goal: Vector3, pole: Vector3) -> void:
+		if root < 0 or joint < 0 or tip < 0:
+			return
+		var base := sk.get_bone_global_pose(root)
+		var mid := sk.get_bone_global_pose(joint)
+		var end_pose := sk.get_bone_global_pose(tip)
+		var a := mid.origin - base.origin
+		var b := end_pose.origin - mid.origin
+		var target := goal - base.origin
+		var axis := target.normalized()
+		var plane := pole.slide(axis)
+		if plane.length_squared() < 0.000001 or axis.is_zero_approx():
+			return
+		var length := clampf(target.length(), absf(a.length() - b.length()) + 0.001, a.length() + b.length() - 0.001)
+		var along := (a.length_squared() - b.length_squared() + length * length) / (2.0 * length)
+		var bent := axis * along + plane.normalized() * sqrt(maxf(0.0, a.length_squared() - along * along))
+		base.basis = Basis(Quaternion(a.normalized(), bent.normalized())) * base.basis
+		mid.origin = base.origin + bent
+		mid.basis = Basis(Quaternion(b.normalized(), (axis * length - bent).normalized())) * mid.basis
+		end_pose.origin = base.origin + axis * length
+		sk.set_bone_global_pose(root, base)
+		sk.set_bone_global_pose(joint, mid)
+		sk.set_bone_global_pose(tip, end_pose)
+
+	## Pivot both shoulder chains together so the support hand stays on the gun.
+	func _apply_kick(sk: Skeleton3D, chest: int, torso: Transform3D) -> void:
+		var left := _bone(sk, "shoulder.L")
+		var right := _bone(sk, "shoulder.R")
+		if left < 0 or right < 0:
+			return
+		var back := Vector3.BACK.rotated(Vector3.RIGHT, pitch)
+		var pivot := torso.origin + Vector3.UP.rotated(Vector3.RIGHT, pitch) * 0.06
+		var tilt := Basis(Vector3.RIGHT, recoil.y * 0.32)
+		torso.origin += back * recoil.x * 0.52
+		torso.basis = tilt * torso.basis
+		sk.set_bone_global_pose(chest, torso)
+		var rise := Basis(Vector3.RIGHT, recoil.y * 0.68)
+		for side in 2:
+			var index := left if side == 0 else right
+			var arm := sk.get_bone_global_pose(index)
+			arm.origin = pivot + rise * (arm.origin - pivot) + back * recoil.x * 0.48
+			arm.basis = rise * arm.basis
+			sk.set_bone_global_pose(index, arm)
+
+	## Probe the ankle after stride steering. Ignore steep faces and surfaces beyond a step.
+	## Heights are relative to the player origin, never fed back to character physics.
+	func _sample_floor(sk: Skeleton3D) -> bool:
+		var world := sk.get_world_3d()
+		var frame := sk.get_global_transform_interpolated()
+		var yaw := Basis(Vector3.UP, swing)
+		var blend := 1.0 - exp(-32.0 * get_process_delta_time())
+		for side in 2:
+			var foot := _bone(sk, "foot.L" if side == 0 else "foot.R")
+			var thigh := _bone(sk, "thigh.L" if side == 0 else "thigh.R")
+			if foot < 0 or thigh < 0:
+				clear_floor()
+				return false
+			var hip := sk.get_bone_global_pose(thigh).origin
+			var ankle := sk.get_bone_global_pose(foot).origin
+			var point := frame * (hip + yaw * (ankle - hip))
+			point.y = frame.origin.y
+			var hit := Damage.trace_map(world, point + Vector3.UP * PROBE, point - Vector3.UP * PROBE)
+			var height := 0.0
+			var normal := Vector3.UP
+			if not hit.is_empty() and hit.normal.y >= 0.7:
+				var contact := 1.0 - smoothstep(0.115, 0.245, ankle.y + drop)
+				var rise: float = hit.position.y - point.y
+				# Clear a higher step even during swing, but never pull a raised foot down.
+				if absf(rise) > 0.002:
+					height = rise * contact
+					if rise > 0.0:
+						height = maxf(height, rise + 0.10 - ankle.y - drop)
+				normal = Vector3.UP.lerp(frame.basis.inverse() * hit.normal, contact).normalized()
+				height += 0.1 * (1.0 / normal.y - 1.0)
+			# Clear a rising tread immediately. Smooth only the descent into open space.
+			_heights[side] = maxf(height, lerpf(_heights[side], height, blend))
+			_normals[side] = _normals[side].lerp(normal, blend).normalized()
+		_pelvis = clampf(minf(_heights.x, _heights.y), -0.32, 0.0)
+		return _heights.length_squared() > 0.00000001 or _normals[0].y < 0.99999 or _normals[1].y < 0.99999
+
+	## Steer the stride and solve two links when the ankle height changes.
+	## The shoe keeps its animated orientation without ground raycasts.
+	func _stride(sk: Skeleton3D, upper: String, lower: String, shoe: String) -> void:
+		var thigh := _bone(sk, upper)
+		var shin := _bone(sk, lower)
+		var foot := _bone(sk, shoe)
+		if thigh < 0 or shin < 0 or foot < 0:
+			return
+		var hip := sk.get_bone_global_pose(thigh)
+		var ankle := sk.get_bone_global_pose(foot)
+		var yaw := Basis(Vector3.UP, swing)
+		hip.basis = yaw * hip.basis
+		sk.set_bone_global_pose(thigh, hip)
+		var side := 0 if shoe == "foot.L" else 1
+		var correction := _heights[side] - _pelvis
+		if absf(correction) > 0.0001 or drop > 0.0001 or lift != 0.0:
+			var goal := hip.origin + yaw * (ankle.origin - hip.origin) + Vector3.UP * drop
+			var offset := lift * (1.0 if shoe == "foot.L" else 0.8)
+			goal.y += maxf(offset, minf(0.0, 0.1 + _pelvis - goal.y))
+			goal.y += correction
+			var pole := sk.get_bone_global_pose(shin).origin - hip.origin
+			if pole.slide((goal - hip.origin).normalized()).length_squared() < 0.00001:
+				pole = Vector3.FORWARD.rotated(Vector3.UP, leg_turn + swing)
+			_reach(sk, thigh, shin, foot, goal, pole)
+		var tilt := Basis(Quaternion(Vector3.UP, _normals[side]))
+		sk.set_bone_global_pose(foot, Transform3D(tilt * ankle.basis, sk.get_bone_global_pose(foot).origin))
