@@ -2,7 +2,7 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
-uid="uid://b1673dccaeot2"
+uid="uid://dvcl5fhi3kqob"
 path.bptc="res://.godot/imported/hydro2.exr-8941a9dd33bbbf973237e1ffca0dba83.bptc.ctexarray"
 metadata={
 "imported_formats": ["s3tc_bptc"],
@@ -27,4 +27,4 @@ compress/channel_pack=1
 mipmaps/generate=false
 mipmaps/limit=-1
 slices/horizontal=1
-slices/vertical=5
+slices/vertical=18

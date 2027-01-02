@@ -63,26 +63,16 @@ def levels(k):
     ir = L.ISLAND_R
     g0, g1 = L.GALLERY
     # Maintenance band floor and the island block (with the inspection ledge ring).
-    k.ring("Band", "floor", 0, 0, L.LOW_Y - 1.0, L.LOW_Y, ir - 0.2, g0 + 0.2, sides=N, bevel=0)
+    k.ring("Band", "floor", 0, 0, L.LOW_Y - 1.0, L.LOW_Y - 0.06, ir - 0.2, g0 + 0.2, sides=N, bevel=0)
+    k.ring_deck("BandDeck", "floor", 0, 0, L.LOW_Y - 0.06, L.LOW_Y, ir - 0.2, g0 + 0.2, sides=N)
     k.ring_collision("FloorBand", 0, 0, L.LOW_Y - 1.0, L.LOW_Y, ir - 0.2, g0 + 0.2, sides=N)
-    for i in range(24):
-        a = i * 15.0
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k.vbox_c("BandSeam", "wall_panel", (ca * 16.0, L.LOW_Y + 0.006, sa * 16.0), (8.4, 0.012, 0.1), 0.0, yaw_deg=a)
-    for r in (13.5, 17.5):
-        k.ring("BandSeam", "wall_panel", 0, 0, L.LOW_Y, L.LOW_Y + 0.012, r - 0.05, r + 0.05, sides=N, bevel=0)
     l0, l1, ly = L.LEDGE
     k.ring("Ledge", "plat_side", 0, 0, L.LOW_Y, ly, l0, l1, sides=N)
     k.ring("Ledge", "hazard", 0, 0, ly - 0.01, ly + 0.01, l1 - 0.3, l1 - 0.05, sides=N, bevel=0)
     k.ring_collision("PlatLedge", 0, 0, L.LOW_Y, ly, l0, l1, sides=N)
     k.prism("Island", "plat_side", 0, 0, L.LOW_Y - 1.0, L.G - 0.1, ir, sides=N, bevel=0.05)
     k.col_prism("FloorIsland", 0, 0, L.LOW_Y - 1.0, L.G, ir, sides=N)
-    k.ring("IslandDeck", "plat", 0, 0, L.G - 0.1, L.G, L.COLLAR_R[1] - 0.2, ir, sides=N, bevel=0.02)
-    for i in range(12):
-        a = i * 30.0 + 15.0
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k.vbox_c("IslandSeam", "plat_side", (ca * 9.0, L.G + 0.006, sa * 9.0), (4.0, 0.012, 0.08), 0.0, yaw_deg=a)
-    k.ring("IslandSeam", "plat_side", 0, 0, L.G, L.G + 0.012, 8.9, 9.0, sides=N, bevel=0)
+    k.ring_deck("IslandDeck", "plat", 0, 0, L.G - 0.1, L.G, L.COLLAR_R[1] - 0.2, ir, sides=N)
     for i in range(12):                              # Island skirt ribs and teal slots (seen from the band).
         a = i * 30.0
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
@@ -92,13 +82,8 @@ def levels(k):
         k.vbox_c("IslandSkirt", "teal_dim", (cb * (ir + 0.02), -1.0, sb * (ir + 0.02)), (0.05, 0.25, 1.8), 0.0, yaw_deg=b)
     # Outer gallery: solid ring whose inner face is the band's outer wall.
     k.ring("Gallery", "plat_side", 0, 0, L.LOW_Y - 1.0, L.G - 0.1, g0, g1 + 0.5, sides=N)
-    k.ring("GalleryDeck", "plat", 0, 0, L.G - 0.1, L.G, g0, g1 + 0.5, sides=N, bevel=0.02)
+    k.ring_deck("GalleryDeck", "plat", 0, 0, L.G - 0.1, L.G, g0, g1 + 0.5, sides=N)
     k.ring_collision("FloorGallery", 0, 0, L.LOW_Y - 1.0, L.G, g0, g1 + 0.5, sides=N)
-    for i in range(48):
-        a = i * 7.5
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k.vbox_c("GallerySeam", "plat_side", (ca * (g0 + g1) / 2, L.G + 0.006, sa * (g0 + g1) / 2), (g1 - g0, 0.012, 0.07),
-                 0.0, yaw_deg=a)
     # Band outer wall: pilasters, copper mains, teal-lit windows (concept: machinery visible in the gaps).
     for i in range(24):
         a = i * 15.0 + 7.5
@@ -413,19 +398,37 @@ def wall_and_portals(k):
         k.vbox_c("PortalLamp", "lamp", (ca * (s0 + 3.0), 6.0, sa * (s0 + 3.0)), (1.6, 0.06, 0.3), 0.0, yaw_deg=a)
     # Ring corridor behind the wall at 3 m.
     k.ring("Corridor", "plat_side", 0, 0, L.LOW_Y - 1.0, L.M - 0.08, c0, c1, sides=N)
-    k.ring("CorridorDeck", "plat", 0, 0, L.M - 0.08, L.M, c0, c1, sides=N, bevel=0.02)
+    k.ring_deck("CorridorDeck", "plat", 0, 0, L.M - 0.08, L.M, c0, c1, sides=N)
     k.ring_collision("FloorCorridor", 0, 0, L.LOW_Y - 1.0, L.M, c0, c1, sides=N)
     k.ring("CorridorRoof", "wall_frame", 0, 0, L.CORRIDOR_TOP - 0.05, L.CORRIDOR_TOP + 0.65, s1 - 0.6, c1 + 1.1, sides=N, bevel=0.0)
+    k.ring_ceiling("wall_frame", 0, 0, L.CORRIDOR_TOP - 0.05, s1 - 0.6, c1 + 1.1, N)
     k.ring_collision("WallCorridorRoof", 0, 0, L.CORRIDOR_TOP, L.CORRIDOR_TOP + 0.6, s1 - 0.5, c1 + 1.0, sides=N)
-    k.ring("CorridorWall", "wall_panel", 0, 0, L.M - 0.3, L.CORRIDOR_TOP, c1, c1 + 1.0, sides=N)
+    k.ring("CorridorWall", "wall_frame", 0, 0, L.M - 0.3, L.CORRIDOR_TOP, c1, c1 + 1.0, sides=N)
     k.ring_collision("WallCorridor", 0, 0, L.M, L.CORRIDOR_TOP, c1, c1 + 1.0, sides=N)
     for i in range(48):
         a = i * 7.5
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         k.vbox_c("CorridorRib", "wall_frame", (ca * (c1 - 0.1), 5.2, sa * (c1 - 0.1)), (0.2, 4.4, 0.6), 0.03, yaw_deg=a)
         if i % 2:
-            k.vbox_c("CorridorLamp", "lamp", (ca * (c0 + c1) / 2, L.CORRIDOR_TOP - 0.05, sa * (c0 + c1) / 2), (0.2, 0.05, 1.4),
+            k.vbox_c("CorridorLamp", "lamp", (ca * (c0 + c1) / 2, L.CORRIDOR_TOP - 0.05, sa * (c0 + c1) / 2), (0.3, 0.05, 1.8),
                      0.0, yaw_deg=a)
+        # Equipment of the bays on the outer wall, which has no doors. Within 0.2 m of the wall: visual only.
+        b = a + 3.75
+        cb, sb = math.cos(math.radians(b)), math.sin(math.radians(b))
+
+        def bay(group, mat, y, off, size, along=0.0, bevel=0.02):
+            r = c1 - off
+            k.vbox_c(group, mat, (cb * r - sb * along, y, sb * r + cb * along), size, bevel, yaw_deg=b)
+        bay("Cabinet", "wall_frame", L.M + 0.5, 0.0, (0.16, 1.0, 4.0))                      # Kick plate.
+        bay("Cabinet", "wall_frame", 6.75, 0.08, (0.24, 0.22, 4.7), bevel=0.0)              # Cable tray.
+        if i % 2 == 0:
+            bay("CorridorLamp", "lamp", 5.3, 0.05, (0.14, 0.14, 2.4), bevel=0.0)
+        elif i % 4 == 1:                                                                    # Switch cabinet.
+            bay("Cabinet", "wall_frame", 4.95, 0.05, (0.26, 1.6, 1.8), bevel=0.04)
+            bay("Cabinet", "teal_dim", 5.45, 0.19, (0.02, 0.1, 1.2), bevel=0.0)
+        else:                                                                               # Risers from the tray.
+            for o in (-0.7, -0.25, 0.7):
+                bay("Cabinet", "wall_frame", 5.35, 0.05, (0.2, 2.7, 0.26), o, 0.05)
 
 
 def wall_rooms(k):
@@ -451,8 +454,8 @@ def wall_rooms(k):
         ring("Wall", "wall_panel", L.G - 0.15, L.M - 0.06, s1, c0, c + 4.0, a1, "WallRoomBase", bevel=0.0)
         k.ring_collision("FloorRoom", 0, 0, L.M - 0.06, L.M, q0, q1, sides=N * 2, a0=a0, a1=c + 4.0)
         k.ring_collision("FloorRoom", 0, 0, L.M - 0.06, L.M, s1, q1, sides=N * 2, a0=c + 4.0, a1=a1)
-        ring("WallRoomDeck", "plat", L.M - 0.06, L.M, q0, q1, a0, c + 4.0)
-        ring("WallRoomDeck", "plat", L.M - 0.06, L.M, s1, q1, c + 4.0, a1)
+        k.ring_deck("WallRoomDeck", "plat", 0, 0, L.M - 0.06, L.M, q0, q1, sides=N * 4, a0=a0, a1=c + 4.0)
+        k.ring_deck("WallRoomDeck", "plat", 0, 0, L.M - 0.06, L.M, s1, q1, sides=N * 4, a0=c + 4.0, a1=a1)
         ring("Landing", "plat", -0.5, L.G, R - 0.5, s1, c + 16.0, a1, "FloorRoomLanding", bevel=0.0)
         k.arc_stairs(f"RoomStair{i}", "stair", 0, 0, s0, s1, c + 16.0, c + 4.0, L.G, L.M, edge_mat="guide")
         mapscene.edge_ring(k, s1, L.M, c + 4.0, a1)      # No rail (owner 2026-12-26): it left 2.1 m beside the stair.
@@ -463,6 +466,7 @@ def wall_rooms(k):
             ring("Wall", "wall_panel", L.M, L.WALL_H, q1, c0, lo, hi, "WallRoomOut")
         ring("Wall", "wall_panel", L.M + 3.6, L.WALL_H, q1, c0, do0, do1, "WallRoomOut")
         ring("Wall", "wall_panel", top, L.WALL_H, q0, q1, a0, a1, "WallCeilRoom")
+        k.ring_ceiling("wall_panel", 0, 0, top, q0, q1, N * 4, a0, a1)
         # Door frames and lamps.
         for e0, e1, y0, rr in ((di0, di1, L.G, (R - 0.1, q0 + 0.1)), (do0, do1, L.M, (q1 - 0.1, c0 + 0.1))):
             for e in (e0, e1):
@@ -501,6 +505,7 @@ def gallery_cover(k):
                  yaw_deg=ang)
     r0, r1, y = L.CANOPY
     k.ring("Canopy", "wall_frame", 0, 0, y, y + 0.35, r0, r1 + 0.5, sides=N * 2)
+    k.ring_ceiling("wall_frame", 0, 0, y, r0, r1 + 0.5, N * 2)
     k.ring_collision("WallCanopy", 0, 0, y, y + 0.35, r0, r1 + 0.5, sides=N * 2)
     k.ring("Canopy", "lamp", 0, 0, y - 0.04, y, r0 + 0.3, r0 + 0.45, sides=N * 2, bevel=0)
     for i in range(24):

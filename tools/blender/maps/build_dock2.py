@@ -63,11 +63,11 @@ def floor(k):
         k.block("Floor", "floor", x0, x1, -1.0, L.G - 0.08, z0, z1, bevel=0.0)
         k.col_box("FloorTop", x0, x1, L.G - 0.08, L.G, z0, z1)
     for x0, x1, z0, z1 in minus_chasm(-L.RAMP_X[0], L.RAMP_X[0], -HZ, HZ):
-        k.tiles("Deck", "deck", x0, x1, z0, z1, L.G, cell=3.0)
+        k.plates("Deck", "deck", x0, x1, z0, z1, L.G)
     for s in (-1, 1):
         a, b = sorted((s * L.RAMP_X[0], s * L.END_X))
-        k.tiles("Deck", "deck", a, b, -HZ, L.RUNWAY_Z[0], L.G, cell=3.0)
-        k.tiles("Deck", "deck", a, b, L.RUNWAY_Z[1], HZ, L.G, cell=3.0)
+        k.plates("Deck", "deck", a, b, -HZ, L.RUNWAY_Z[0], L.G)
+        k.plates("Deck", "deck", a, b, L.RUNWAY_Z[1], HZ, L.G)
     z0, z1 = L.RUNWAY_Z
     # Chevrons every 6 m pointing east, dashed yellow edge lines, drain grates along both edges.
     for x in range(-20, 21, 6):
@@ -104,7 +104,7 @@ def ends(k):
         x0, x1 = sorted((s * L.END_X, s * HX))
         k.block("PlatEnd", "plat_side", x0, x1, L.G, L.M - 0.08, -HZ, HZ)
         k.col_box("PlatEndTop", x0, x1, L.M - 0.08, L.M, -HZ, HZ)
-        k.tiles("EndDeck", "plat", x0, x1, -HZ, HZ, L.M, cell=2.0)
+        k.plates("EndDeck", "plat", x0, x1, -HZ, HZ, L.M)
         xf = s * L.END_X
         # Front face panels and a guide strip on the open runway lip.
         for z in range(-17, 18, 3):
@@ -119,13 +119,13 @@ def ends(k):
         # A visible 0.5 m apron removes opposing contacts that could pin a falling body between the two sides.
         ax0, ax1 = sorted((s * (L.END_X - 6.0), s * L.END_X))
         k.block("PlatBankApron", "plat_side", ax0, ax1, L.G - 0.2, L.WALKWAY_Y, 12.5, L.WALKWAY_Z[0], bevel=0.0)
-        k.tiles("BankApronDeck", "plat", ax0, ax1, 12.5, L.WALKWAY_Z[0], L.WALKWAY_Y + 0.01, cell=2.0)
+        k.plates("BankApronDeck", "plat", ax0, ax1, 12.5, L.WALKWAY_Z[0], L.WALKWAY_Y + 0.01)
         # Upper deck: west on the north half, east on the south half; stair along the end wall.
         ux0, ux1 = sorted((s * L.END_UPPER, s * HX))
         uz0, uz1 = (-HZ, -4.0) if s < 0 else (4.0, HZ)
         k.block("PlatUpper", "plat_side", ux0, ux1, L.M, L.U - 0.08, uz0, uz1)
         k.col_box("PlatUpperTop", ux0, ux1, L.U - 0.08, L.U, uz0, uz1)
-        k.tiles("UpperDeck", "plat", ux0, ux1, uz0, uz1, L.U, cell=2.0)
+        k.plates("UpperDeck", "plat", ux0, ux1, uz0, uz1, L.U)
         sx = s * (HX - 2.0)                          # As wide as the deck: its corner stood 0.5 m out beside the stair.
         if s < 0:
             k.stairs_c("UpperStair", "stair", (sx, 2.0), 270.0, 4.0, 6.0, L.M, L.U, edge_mat="guide")
@@ -142,7 +142,7 @@ def mezzanine(k):
     x0, x1 = L.MEZZ_X
     k.block("PlatMezz", "plat_side", x0, x1, L.G, L.M - 0.08, z0, z1)
     k.col_box("PlatMezzTop", x0, x1, L.M - 0.08, L.M, z0, z1)
-    k.tiles("MezzDeck", "plat", x0, x1, z0, z1, L.M, cell=2.0)
+    k.plates("MezzDeck", "plat", x0, x1, z0, z1, L.M)
     # Face: recessed bays with lamps under the lip (concept: lit stair foot, balcony undersides).
     for x in range(int(x0) + 2, int(x1) - 1, 4):
         k.vbox_c("MezzBay", "wall_panel", (x + 0.0, 1.35, z1 + 0.05), (3.2, 2.3, 0.1), 0.03)
@@ -165,7 +165,7 @@ def mezzanine(k):
     # South bank along the apertures.
     wz0, wz1 = L.WALKWAY_Z
     k.block("PlatWalkway", "plat_side", -L.END_X, L.END_X, L.G, L.WALKWAY_Y, wz0, wz1, bevel=0.04)
-    k.tiles("WalkDeck", "plat", -L.END_X, L.END_X, wz0, wz1, L.WALKWAY_Y + 0.01, cell=2.0)
+    k.plates("WalkDeck", "plat", -L.END_X, L.END_X, wz0, wz1, L.WALKWAY_Y + 0.01)
     for x in range(-28, 29, 4):
         k.vbox_c("WalkLamp", "flood", (x, L.WALKWAY_Y - 0.2, wz0 - 0.03), (0.9, 0.12, 0.05), 0.0)
 
@@ -264,6 +264,7 @@ def walls(k):
         k.arch("Roof", "roof", "z", xc, -10.0, 56.0 + 0.6, L.ROOF_Y - L.WALKWAY_Y + 0.3, L.WALKWAY_Y, 0.3, L.BAY + 0.02,
                segs=12, t0=tg, t1=math.pi / 2)
     k.vbox("Roof", "roof", -HX, HX, L.ROOF_Y + 0.3, L.ROOF_Y + 0.6, -HZ, -10.0, 0)
+    k.vbox("Roof", "roof", -HX, HX, L.ROOF_Y + 0.5, L.ROOF_Y + 0.8, -11.0, -9.0, 0)      # Laps the seam to the curved part: the sun came through.
     # South sill under the apertures and the parapet rail.
     k.block("WallSill", "wall_frame", -HX, HX, L.G - 0.3, L.WALKWAY_Y + 0.4, HZ, HZ + 0.8)
     k.rail("FieldRail", "rail", [(L.BROKEN_BAY[1] + 0.3, HZ - 0.2), (L.END_X - 0.5, HZ - 0.2)], L.WALKWAY_Y + 0.4,
@@ -642,11 +643,27 @@ def interiors(k):
     cool = (0.82, 0.9, 1.0)
     x0, x1, z0, z1 = L.CORRIDOR
     k.block("FloorCorridor", "plat_side", x0, x1, L.G, L.M - 0.06, z0, z1, bevel=0.0)
-    k.tiles("CorridorDeck", "plat", x0, x1, z0, z1, L.M, cell=2.0)
+    k.plates("CorridorDeck", "plat", x0, x1, z0, z1, L.M)
     k.col_box("FloorCorridorTop", x0, x1, L.M - 0.06, L.M, z0, z1)
     mapscene.room(k, "Corridor", x0, x1, z0, z1, L.M, 4.0, walls="nwe", light=900.0, light_color=cool)
     # One continuous line wall to wall (it used to be 7 m pieces with open 1 m gaps).
     k.pipe("CorridorPipe", "copper", [(x0, L.M + 3.4, z0 + 0.4), (x1, L.M + 3.4, z0 + 0.4)], 0.2)
+    # Lamps, switch cabinets and kick plates in the bays between the pilasters. Within 0.2 m of the walls: visual only.
+    step = (x1 - x0 + 0.8) / 23
+    for i in range(23):
+        xc = x0 - 0.4 + step * (i + 0.5)
+        near = lambda side, d: any(s == side and abs(xc - x) < d for s, x in L.CORRIDOR_BAFFLES)
+        if not near("n", 1.5):
+            k.vbox_c("Cabinet", "wall_frame", (xc, L.M + 0.72, z0 + 0.04), (3.2, 0.9, 0.08), 0.02)
+            if i % 2:
+                k.vbox_c("RoomLamp", "lamp", (xc, L.M + 2.4, z0 + 0.03), (2.2, 0.14, 0.06), 0.0)
+            elif i % 4 == 0:
+                k.vbox_c("Cabinet", "wall_frame", (xc, L.M + 2.0, z0 + 0.09), (1.8, 1.5, 0.18), 0.04)
+                k.vbox_c("Cabinet", "paint_yellow", (xc, L.M + 2.55, z0 + 0.185), (1.3, 0.12, 0.01), 0.0)
+                k.vbox_c("Cabinet", "wall_frame", (xc + 0.5, L.M + 3.0, z0 + 0.08), (0.14, 0.7, 0.14), 0.02)
+        if not near("s", 1.5) and not any(abs(xc - x) < 3.6 for x in L.CORRIDOR_DOORS_X):
+            k.vbox_c("Cabinet", "wall_frame", (xc, L.M + 0.5, z1 - 0.04), (3.4, 1.0, 0.08), 0.02)
+            k.vbox_c("RoomLamp", "lamp", (xc, L.M + 2.4, z1 - 0.03), (2.2, 0.14, 0.06), 0.0)
     for side, x in L.CORRIDOR_BAFFLES:
         # The free end is pointed: people cutting the corner slide off instead of stopping at a flat end.
         tip, wall, out = (z0 + L.BAFFLE_W, z0, 1.0) if side == "n" else (z1 - L.BAFFLE_W, z1, -1.0)
@@ -670,8 +687,8 @@ def interiors(k):
         k.block("FloorControl", "plat_side", rx0, rx1, L.G, L.U - 0.06, sz1, rz1, bevel=0.0)
         k.col_box("FloorControlTop", fx0, fx1, L.U - 0.06, L.U, rz0, sz1)
         k.col_box("FloorControlTop", rx0, rx1, L.U - 0.06, L.U, sz1, rz1)
-        k.tiles("ControlDeck", "plat", fx0, fx1, rz0, sz1, L.U, cell=2.0)
-        k.tiles("ControlDeck", "plat", rx0, rx1, sz1, rz1, L.U, cell=2.0)
+        k.plates("ControlDeck", "plat", fx0, fx1, rz0, sz1, L.U)
+        k.plates("ControlDeck", "plat", rx0, rx1, sz1, rz1, L.U)
         xe = fx0 + 0.06 if s < 0 else fx1 - 0.06
         mapscene.edge_line(k, xe, xe, rz0, sz1, L.U)    # No rail (owner 2026-12-26): its end caught everybody on the stair.
         side = "e" if s < 0 else "w"

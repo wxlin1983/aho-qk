@@ -113,8 +113,11 @@ func _query(shape: Shape3D, mask: int) -> PhysicsShapeQueryParameters3D:
 func _add_visual_bodies(level: Node, m: Node3D) -> int:
 	var n := 0
 	for mi: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
-		var mat := mi.get_active_material(0) as BaseMaterial3D
-		if mi.mesh == null or (mat and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+		if mi.mesh == null:
+			continue
+		var surface := mi.get_active_material(0)
+		var mat := surface as BaseMaterial3D
+		if (mat and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED) or (surface and surface.resource_name == "water"):
 			continue
 		var shape := mi.mesh.create_trimesh_shape()
 		if shape == null:

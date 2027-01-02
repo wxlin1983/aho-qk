@@ -2,7 +2,7 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
-uid="uid://7bma5ny65tlc"
+uid="uid://cwkee6vlnax5d"
 path.bptc="res://.godot/imported/mineshaft2.exr-4bb4420b2581f5995bc3584a2efbfa9c.bptc.ctexarray"
 metadata={
 "imported_formats": ["s3tc_bptc"],
@@ -27,4 +27,4 @@ compress/channel_pack=1
 mipmaps/generate=false
 mipmaps/limit=-1
 slices/horizontal=1
-slices/vertical=6
+slices/vertical=5

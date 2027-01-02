@@ -42,7 +42,7 @@ def materials(k):
     k.mat("olive", "#7A7A3E", metallic=0.15, roughness=0.75)        # Olive-ochre caution paint.
     k.mat("rust_red", "#8A4E42", metallic=0.1, roughness=0.8)
     k.mat("steel_blue", "#566E86", metallic=0.1, roughness=0.8)
-    k.mat("ore", "#1F1E1D", metallic=0.1, roughness=0.85)
+    k.mat("ore", "#37332F", metallic=0.1, roughness=0.85)
     k.mat("roller", "#625E58", metallic=0.55, roughness=0.45)
     k.mat("recess", "#24221F", roughness=0.9)
     k.mat("work_lamp", "#FFC080", emission=2.0)                     # Buried trench light.
@@ -72,10 +72,10 @@ def rolled_box(k, group, mat, center, size, roll_rad):
     k._append(group, mat, bm, m)
 
 
-def deck(k, name, mat, x0, x1, y0, y1, z0, z1, cell=2.0):
+def deck(k, name, mat, x0, x1, y0, y1, z0, z1):
     """Solid platform. Plates sit just above the walk surface so they do not share a face with the body."""
     k.block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0)
-    k.tiles(name + "Deck", "plat", x0, x1, z0, z1, y1 + 0.02, cell=cell, thick=0.018, bevel=0.0)
+    k.plates(name + "Deck", "plat", x0, x1, z0, z1, y1 + 0.02, thick=0.018, bevel=0.0)
 
 
 # ---------------------------------------------------------------- Floor, courtyard, trenches
@@ -98,20 +98,20 @@ def ground(k):
             k.block("Floor", "floor", x0, x1, -0.6, L.G, za, zb, bevel=0.0)
         else:
             k.block("FloorBase", "deck", x0, x1, -0.6, L.G, za, zb, bevel=0.0)
-    k.tiles("CourtDeck", "deck", -L.COURT_X, L.COURT_X, -6.0, L.BALCONY[2], L.G + 0.02, cell=4.0, thick=0.018, bevel=0.0)
+    k.plates("CourtDeck", "deck", -L.COURT_X, L.COURT_X, -6.0, L.BALCONY[2], L.G + 0.02, thick=0.018, bevel=0.0)
     for s in (-1, 1):
         x0, x1 = sorted((s * t1, s * L.BASE_X[0]))
-        k.tiles("SideDeck", "deck", x0, x1, -HZ, HZ, L.G + 0.02, cell=3.0, thick=0.018, bevel=0.0)
+        k.plates("SideDeck", "deck", x0, x1, -HZ, HZ, L.G + 0.02, thick=0.018, bevel=0.0)
         x0, x1 = sorted((s * t0, s * t1))
-        k.tiles("SideDeck", "deck", x0, x1, z1, HZ, L.G + 0.02, cell=3.0, thick=0.018, bevel=0.0)
+        k.plates("SideDeck", "deck", x0, x1, z1, HZ, L.G + 0.02, thick=0.018, bevel=0.0)
     # Painted olive lane lines, chevrons and drain grates (concept courtyard).
-    for x in (-3.2, 3.2):
+    for x in (-2.0, 2.0):                             # Between the cart tracks.
         for z in range(-4, 21, 4):
             k.vbox("CourtPaint", "olive", x - 0.09, x + 0.09, L.G, L.G + 0.012, z, z + 2.2, 0)
     for zc in (-4.0, 16.5):
         for s in (-1, 1):
-            for i in range(3):
-                x = s * (2.2 + i * 1.1)
+            for i in range(2):
+                x = s * (0.5 + i * 1.0)
                 k.vbox_c("CourtPaint", "olive", (x, L.G + 0.006, zc), (0.35, 0.012, 2.0), 0.0, yaw_deg=s * 35.0)
     for s in (-1, 1):
         for zc in (-1.0, 9.0):
@@ -226,6 +226,8 @@ def bases(k):
         # Holes in the floors have no rails (owner 2026-12-26: they narrow the way past and catch people): light strips.
         mapscene.edge_line(k, s * (ho - 0.06), s * (ho - 0.06), hz0, hz1, y2)
         mapscene.edge_line(k, *sx(ho, h1), hz1 + 0.06, hz1 + 0.06, y2)
+        for z in (-22.5, -17.5, -12.5, -8.0, -3.5, 1.0, 5.5, 11.0, 15.5):      # 1F ceiling lamps, clear of the stairs.
+            k.vbox_c("RoomLamp", "lamp", (s * 24.5, y2 - 0.525, z), (1.4, 0.05, 0.26), 0.0)
         # 2F rooms.
         a = R2["Control"]
         mapscene.room(k, f"Control{s}", *sx(a[0], a[1]), a[2], a[3], y2, yr - y2 - 0.4,
@@ -254,7 +256,7 @@ def bases(k):
         mapscene.light(k, f"Gallery{s}", "POINT", (s * 26.0, yr - 1.2, 8.0), 900.0, (1.0, 0.9, 0.78), 1.0)
         # Roof: tiles, open edges with a light strip, cornice, base markings, copper headers.
         for x0, x1, z0, z1 in deck:
-            k.tiles("RoofDeck", "plat", x0, x1, z0, z1, yr + 0.08, cell=2.0)
+            k.plates("RoofDeck", "plat", x0, x1, z0, z1, yr + 0.08)
         xf = s * 20.15
         mapscene.edge_line(k, xf, xf, -HZ + 0.6, 17.85, yr + 0.09)
         mapscene.edge_line(k, *sx(20.15, HX - 0.5), 17.85, 17.85, yr + 0.09)
@@ -276,19 +278,7 @@ def bases(k):
         k.col_box_c("PillarBasePipe", (xp, yr + 2.2, 7.0), (1.2, 4.4, 1.2))
         k.col_box_c("PillarBasePipe", (s * (HX - 0.8), (yr + 4.6) / 2, 19.5), (0.9, yr + 4.6, 0.9))
         wing_facade(k, s)
-        # Furniture as cover: armory crates in the corners, lockers along the wall (they stood in the doorway to the
-        # armory), control consoles.
-        for z, w in ((-5.0, 2.0), (7.0, 2.0)):
-            mapscene.crate(k, s * 30.6, z, 2.0, w, 1.4)
-        mapscene.crate(k, s * 24.5, -1.5, 1.6, 1.6, 2.4)
-        for x in (23.0, 24.8):
-            k.vbox_c("Locker", mark, (s * x, 1.25, 17.2), (1.8, 2.5, 0.8), 0.05)
-            k.col_box_c("CoverLocker", (s * x, 1.25, 17.2), (1.8, 2.5, 0.8))
-        for z in (-22.0, -8.0):
-            c = (s * 25.5, y2 + 0.55, z)
-            k.vbox_c("Console", "steel_dark", c, (3.0, 1.1, 1.0), 0.06)
-            k.col_box_c("CoverConsole", c, (3.0, 1.1, 1.0))
-            k.vbox_c("Console", "lamp", (s * 25.5, y2 + 1.12, z), (2.4, 0.03, 0.6), 0.0)
+        furniture(k, s)
         for z in (-2.0, 8.0):
             mapscene.crate(k, s * 26.0, z, 2.0, 2.0, 1.4, y=yr)
         # Stairwell from the locker down to the tunnel (enclosed below the floor).
@@ -300,6 +290,97 @@ def bases(k):
         mapscene.room(k, f"Well{s}", *sx(w0, w1), wz0, wz1, L.TUNNEL_Y, -L.TUNNEL_Y, walls=face + back + "n", ceil=False,
                       light=0)
         mapscene.edge_line(k, s * (w0 - 0.06), s * (w0 - 0.06), wz0, wz1, L.G)
+
+
+def furniture(k, s):
+    """Cover inside a base, the same boxes on both sides. West handles rough ore: sample bins, a tool cabinet, lockers, switch
+    desks. East sorts and tests: sieve machines, a lit inspection cabinet, sample racks, light tables."""
+    west = s < 0
+    mark = "rust_red" if west else "steel_blue"
+
+    def box(mat, x, y, z, size, bevel=0.02):
+        k.vbox_c("Furniture", mat, (x, y, z), size, bevel)
+    for z in (-5.0, 7.0):                                     # 2 x 2 m, 1.4 m high, in the corners of the armory.
+        x = s * 30.6
+        k.col_box_c("Cover", (x, 0.7, z), (2.0, 1.4, 2.0))
+        if west:                                              # Sample bin: open top, ore inside.
+            box("steel_dark", x, 0.5, z, (1.8, 1.0, 1.8))
+            for d in (-0.94, 0.94):
+                box(mark, x + d, 0.78, z, (0.12, 1.16, 1.9))
+                box(mark, x, 0.78, z + d, (1.9, 1.16, 0.12))
+                for e in (-0.94, 0.94):
+                    box("steel_dark", x + d, 0.7, z + e, (0.18, 1.4, 0.18))
+            for i in range(9):
+                k.rock("CartOre", "ore", (x + (i % 3 - 1) * 0.55, 1.0, z + (i // 3 - 1) * 0.55), RND.uniform(0.34, 0.42),
+                       seed=RND.randint(0, 99999), collide=False, subdiv=1, jag=0.3, squash=(1.0, 0.85, 1.0))
+        else:                                                 # Sieve machine: two screens on springs over a motor bed.
+            box(mark, x, 0.32, z, (2.0, 0.64, 2.0), 0.05)
+            box("steel_dark", x, 0.9, z, (1.6, 0.8, 1.6))
+            for y in (0.92, 1.28):
+                for d in (-0.92, 0.92):
+                    box(mark, x + d, y, z, (0.12, 0.2, 1.96))
+                    box(mark, x, y, z + d, (1.96, 0.2, 0.12))
+            for d in (-0.8, 0.8):
+                for e in (-0.8, 0.8):
+                    k.cyl("Furniture", "roller", (x + d, 0.6, z + e), (x + d, 1.34, z + e), 0.07, sides=10)
+            for i in range(11):
+                box("roller", x + (i - 5) * 0.16, 1.32, z, (0.05, 0.04, 1.76), 0.0)
+            box("hazard", x - s * 1.005, 0.5, z, (0.01, 0.1, 1.8), 0.0)
+    x, z = s * 24.5, -1.5                                     # 1.6 x 1.6 m, 2.4 m high, in the middle of the armory.
+    k.col_box_c("Cover", (x, 1.2, z), (1.6, 2.4, 1.6))
+    if west:                                                  # Tool cabinet with drawers on all sides.
+        box("steel_dark", x, 1.2, z, (1.52, 2.4, 1.52), 0.04)
+        for i, (y, h) in enumerate(((0.3, 0.4), (0.74, 0.4), (1.18, 0.4), (1.82, 0.8))):
+            for d in (-0.77, 0.77):
+                box(mark, x + d, y, z, (0.05, h, 1.38))
+                box(mark, x, y, z + d, (1.38, h, 0.05))
+                box("roller", x + math.copysign(0.8, d), y + h / 2 - 0.1, z, (0.03, 0.04, 0.7), 0.0)
+                box("roller", x, y + h / 2 - 0.1, z + math.copysign(0.8, d), (0.7, 0.04, 0.03), 0.0)
+    else:                                                     # Inspection cabinet: lit window on two sides.
+        box(mark, x, 1.2, z, (1.54, 2.4, 1.54), 0.05)
+        for d in (-1, 1):
+            box("steel_dark", x, 1.6, z + d * 0.77, (1.24, 0.9, 0.05))
+            box("lamp", x, 1.6, z + d * 0.797, (1.0, 0.66, 0.01), 0.0)
+            box("steel_dark", x + d * 0.77, 1.2, z, (0.05, 2.0, 1.2))
+            for i in range(4):
+                box("roller", x + d * 0.8, 0.5 + i * 0.14, z, (0.02, 0.04, 0.9), 0.0)
+    for xa in (23.0, 24.8):                                   # Along the south wall of the locker room.
+        x, z = s * xa, 17.2
+        k.col_box_c("CoverLocker", (x, 1.25, z), (1.8, 2.5, 0.8))
+        if west:
+            box("steel_dark", x, 1.25, z + 0.02, (1.8, 2.5, 0.72), 0.03)
+            for i in (-1, 0, 1):
+                box(mark, x + i * 0.58, 1.27, z - 0.36, (0.54, 2.3, 0.06))
+                box("roller", x + i * 0.58 + 0.19, 1.2, z - 0.4, (0.04, 0.26, 0.03), 0.0)
+                for y in (1.95, 2.05, 2.15):
+                    box("steel_dark", x + i * 0.58, y, z - 0.395, (0.3, 0.03, 0.01), 0.0)
+        else:                                                 # Sample rack: canisters on shelves in front of a solid back.
+            box("steel_dark", x, 1.25, z + 0.16, (1.76, 2.46, 0.46))
+            for d in (-0.87, 0.87):
+                box(mark, x + d, 1.25, z, (0.06, 2.5, 0.8))
+            for j in range(5):
+                y = 0.06 + j * 0.6
+                box(mark, x, y, z, (1.72, 0.08, 0.8))
+                for i in range(5 if j < 4 else 0):
+                    k.cyl("Furniture", "roller" if (i + j) % 3 else "olive", (x + (i - 2) * 0.32, y + 0.04, z - 0.22),
+                          (x + (i - 2) * 0.32, y + 0.36, z - 0.22), 0.11, sides=12)
+    for z in (-22.0, -8.0):                                   # Control room upstairs.
+        x, y = s * 25.5, L.BASE_2F
+        k.col_box_c("CoverConsole", (x, y + 0.55, z), (3.0, 1.1, 1.0))
+        box("steel_dark", x, y + 0.55, z, (3.0, 1.1, 0.96), 0.05)
+        for i in (-1, 0, 1):
+            for d in (-0.49, 0.49):
+                box(mark, x + i * 0.96, y + 0.5, z + d, (0.86, 0.7, 0.03))
+        if west:                                              # Switch desk: one light strip, rows of large buttons.
+            box("lamp", x, y + 1.115, z - 0.3, (2.6, 0.03, 0.14), 0.0)
+            for i in range(8):
+                for d in (0.0, 0.26):
+                    box("olive" if (i + int(d * 10)) % 3 else mark, x + (i - 3.5) * 0.32, y + 1.11, z + d, (0.18, 0.06, 0.14), 0.01)
+        else:                                                 # Light table with drill cores laid out on it.
+            box("lamp", x, y + 1.115, z, (2.4, 0.03, 0.6), 0.0)
+            for i in range(4):
+                k.cyl("Furniture", "roller" if i % 2 else "olive", (x - 1.0 + 0.2 * (i % 2), y + 1.16, z - 0.21 + i * 0.14),
+                      (x + 0.6 + 0.2 * (i % 3), y + 1.16, z - 0.21 + i * 0.14), 0.035, sides=8)
 
 
 def wing_facade(k, s):
@@ -356,19 +437,36 @@ def tunnel(k):
     mapscene.hazard_stripes(k, "TunnelPaint", -4.0, 4.0, z0 + 0.2, z0 + 0.8, y + 0.01, along="x")
 
 
+def track_x(z):
+    """Centre |x| of a cart track at z: out of the service door under the dais, through both carts of its side, into the door
+    under the balcony."""
+    def ease(a, b):
+        t = min(1.0, max(0.0, (z - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    (north, _), (south, _) = L.CARTS[1], L.CARTS[3]
+    return 6.0 + (north - 6.0) * ease(-9.5, -2.5) + (south - north) * ease(5.0, 13.0)
+
+
 def carts(k):
-    """Ore carts in the courtyard: cover (2.4 m), heaped with ore."""
-    for x, z in L.CARTS:
-        k.vbox_c("Cart", "steel_dark", (x, 0.35, z), (1.8, 0.5, 3.0), 0.06)
-        k.vbox_c("Cart", "olive", (x, 1.35, z), (2.2, 1.5, 3.4), 0.1)
-        k.vbox_c("Cart", "recess", (x, 2.08, z), (1.9, 0.06, 3.1), 0.0)
-        for zz in (z - 1.1, z + 1.1):
-            for xx in (x - 0.95, x + 0.95):
-                k.vbox_c("CartWheel", "roller", (xx, 0.35, zz), (0.2, 0.6, 0.6), 0.1)
-        k.col_box_c("CoverCart", (x, 1.2, z), (2.2, 2.4, 3.4))
-        for i in range(4):
-            k.rock("CartOre", "ore", (x + RND.uniform(-0.5, 0.5), 2.25, z + RND.uniform(-1.0, 1.0)), RND.uniform(0.35, 0.55),
-                   seed=RND.randint(0, 99999), collide=False, subdiv=1, jag=0.35)
+    """Ore carts in the courtyard: cover (2.4 m), heaped with ore, on a track from door to door."""
+    for i, (x, z) in enumerate(L.CARTS):
+        mapscene.ore_cart(k, x, L.G, z, "olive", "steel_dark", "roller", "ore", seed=i + 1, rail=0.08)
+    z0, z1 = L.DAIS[3], L.BALCONY[2]
+    n = int((z1 - z0) / 0.5)
+    for s in (-1, 1):
+        for rail in (-0.6, 0.6):
+            for i in range(n):
+                pts = []
+                for z in (z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n):
+                    slope = (track_x(z + 0.05) - track_x(z - 0.05)) / 0.1
+                    x = track_x(z) + rail * math.hypot(1.0, slope)          # Constant gauge in the curves.
+                    pts += [(s * (x + d), y, z) for d in (-0.04, 0.04) for y in (L.G, L.G + 0.08)]
+                k.solid("Cart", "roller", pts)
+        z = z0 + 0.4
+        while z < z1 - 0.2:
+            yaw = -s * math.degrees(math.atan((track_x(z + 0.05) - track_x(z - 0.05)) / 0.1))
+            k.vbox_c("Cart", "steel_dark", (s * track_x(z), L.G + 0.02, z), (1.7, 0.04, 0.2), 0.0, yaw_deg=yaw)
+            z += 0.8
 
 
 # ---------------------------------------------------------------- Dais, catwalks, balcony
@@ -447,7 +545,7 @@ def balcony(k):
     for sx0, sx1, sz0, sz1 in L.BALCONY_STAIRS:
         k.stairs(f"BalconyStair{int(sx0)}", "stair", sx0, sx1, sz0, sz1, L.G, L.M, "south", edge_mat="guide", ramp=True)
     k.vbox_c("BalconyFace", "olive", (0.0, 2.6, z0 - 0.02), (9.0, 0.3, 0.04), 0.0)
-    for xd in (-3.0, 3.0):
+    for xd in (-3.5, 3.5):                            # The cart tracks end here.
         k.vbox_c("BalconyDoor", "recess", (xd, 1.25, z0 - 0.02), (2.0, 2.4, 0.06), 0.0)
 
 
@@ -497,8 +595,8 @@ def crusher(k):
     k.vbox_c("HopperLip", "lamp", (0.0, 13.75, zf + 0.04), (8.0, 0.12, 0.04), 0.0)
     for _ in range(26):
         x = RND.uniform(-11.0, 11.0)
-        k.rock("OrePile", "ore", (x, 16.4 + (11.0 - abs(x)) * 0.18 + RND.uniform(0, 0.8), RND.uniform(z0 + 1.0, zf - 1.5)),
-               RND.uniform(1.0, 1.9), seed=RND.randint(0, 99999), collide=False, subdiv=1, jag=0.35)
+        k.rock("OrePile", "ore", (x, 16.4 + (11.0 - abs(x)) * 0.12 + RND.uniform(0, 0.4), RND.uniform(z0 + 1.0, zf - 1.5)),
+               RND.uniform(1.0, 1.5), seed=RND.randint(0, 99999), collide=False, subdiv=1, jag=0.35)
     # Twin toothed rollers (axes along z). Round 3: the tooth tips stop 0.3 m short of the centre line, so
     # there is a nip for the ore to be crushed in (they used to mesh like gears).
     for i, (rx, ry) in enumerate(L.ROLLERS):
@@ -558,9 +656,9 @@ def machine_silhouette(k):
     k.cyl("FeedPulley", "roller", (-3.0, 24.0, zt + 3.6), (3.0, 24.0, zt + 3.6), 2.0, sides=24)
     k.vbox_c("FeedLamp", "lamp", (0.0, 26.0, zt + 4.02), (6.0, 0.15, 0.04), 0.0)
     # Inclined gallery from the tower down to the hopper top (box section with a lattice side).
-    a, b = (0.0, 23.0, zt + 4.0), (0.0, 18.5, zw + 1.6)
+    a, b = (0.0, 23.0, zt + 4.0), (0.0, 22.3, zw - 0.5)
     k.ramp("FeedGallery", "steel_dark", a, b, 4.0, thick=0.6, collide=False)
-    a2, b2 = (0.0, 26.0, zt + 4.0), (0.0, 21.5, zw + 1.6)
+    a2, b2 = (0.0, 26.0, zt + 4.0), (0.0, 25.3, zw - 0.5)
     k.ramp("FeedGallery", "steel", a2, b2, 4.4, thick=0.4, collide=False)
     n = 5
     for i in range(n + 1):
@@ -572,26 +670,35 @@ def machine_silhouette(k):
     # Support bent under the gallery.
     zb = (zt + zw) / 2
     for x in (-3.0, 3.0):
-        k.vbox_c("FeedBent", "steel_dark", (x, 10.25, zb), (0.7, 20.5, 0.7), 0.04)
-    k.vbox_c("FeedBent", "olive", (0.0, 20.6, zb), (7.0, 0.8, 0.8), 0.05)
-    # Inside the hall the window is mostly hidden by the hopper and the end rib, so the silhouette that reads
-    # is the feed head over the hopper: a chute through the window down over the ore and a gantry girder
-    # across the hopper with a trolley and hook. Everything stands above the lid (19 m) except the gantry legs,
-    # which stand on the hopper lip and collide.
-    zg = -23.5
-    k.ramp("FeedChute", "steel_dark", (0.0, 23.6, zw - 0.5), (0.0, 21.4, -22.0), 3.2, thick=0.5, collide=False)
+        k.vbox_c("FeedBent", "steel_dark", (x, 10.9, zb), (0.7, 21.8, 0.7), 0.04)
+    k.vbox_c("FeedBent", "olive", (0.0, 21.6, zb), (7.0, 0.8, 0.8), 0.05)
+    # Inside the hall: the chute comes through the window under the end rib of the roof and ends on the ore in the hopper, so
+    # the whole way of the ore is in view. Nobody gets up here (the Crusher player clip and the lid).
+    (ya, za), (yb, zb) = (21.2, zw - 0.6), (19.0, -20.2)
+    k.ramp("FeedChute", "steel_dark", (0.0, ya, za), (0.0, yb, zb), 4.8, thick=0.4, collide=False)
     for sx in (-1, 1):
-        k.ramp("FeedChute", "olive", (sx * 1.7, 24.3, zw - 0.5), (sx * 1.7, 22.1, -22.0), 0.2, thick=1.4, collide=False)
-    k.vbox_c("Gantry", "steel_dark", (0.0, 23.0, zg), (30.0, 1.2, 1.4), 0.08)
-    k.vbox_c("Gantry", "olive", (0.0, 22.35, zg + 0.71), (28.0, 0.1, 0.02), 0.0)
+        k.ramp("FeedChute", "olive", (sx * 2.5, ya + 0.9, za), (sx * 2.5, yb + 0.9, zb), 0.2, thick=1.3, collide=False)
+    for sx in (-1, 1):                                # Mouth: a lit frame, so that it reads from the courtyard.
+        k.vbox_c("FeedChute", "olive", (sx * 2.65, yb + 0.9, zb), (0.5, 3.4, 0.7), 0.04)
+    k.vbox_c("FeedChute", "olive", (0.0, yb + 2.35, zb), (5.8, 0.6, 0.9), 0.04)
+    k.vbox_c("FeedLamp", "lamp", (0.0, yb + 2.03, zb + 0.2), (4.4, 0.05, 0.3), 0.0)
+    k.vbox_c("FeedLamp", "lamp", (0.0, yb + 2.35, zb + 0.46), (4.4, 0.14, 0.03), 0.0)
+    for i in range(30):                               # Ore on the chute, then over its lip down the front of the heap.
+        t = i / 21.0
+        x = RND.uniform(-1.8, 1.8)
+        y = ya + (yb - ya) * min(t, 1.0) + 0.25 - max(0.0, t - 1.0) * 4.0
+        k.rock("OrePile", "ore", (x, y, za + (zb - za) * min(t, 1.0) + max(0.0, t - 1.0) * 2.2), RND.uniform(0.5, 0.8),
+               seed=RND.randint(0, 99999), collide=False, subdiv=1, jag=0.35)
+    # A gantry behind the heap carries the chute; its legs stand on the hopper lip and collide.
+    zg = -25.0
+    k.vbox_c("Gantry", "steel_dark", (0.0, 19.4, zg), (30.0, 1.0, 1.2), 0.08)
+    k.vbox_c("Gantry", "olive", (0.0, 19.0, zg + 0.61), (28.0, 0.1, 0.02), 0.0)
     for x in (-14.4, 14.4):
-        k.vbox_c("Gantry", "steel_dark", (x, 19.8, zg), (1.2, 6.4, 1.2), 0.06)
-        k.col_box_c("PillarGantry", (x, 19.8, zg), (1.2, 6.4, 1.2))
-        k.vbox_c("Gantry", "rust_red", (x, 22.1, zg), (1.5, 0.5, 1.5), 0.04)
-    k.vbox_c("GantryTrolley", "olive", (-6.0, 22.0, zg), (2.6, 1.4, 2.0), 0.08)
-    k.cyl("GantryCable", "steel_dark", (-6.0, 21.3, zg), (-6.0, 19.6, zg), 0.06, sides=6)
-    k.vbox_c("GantryHook", "rust_red", (-6.0, 19.3, zg), (0.8, 0.6, 0.5), 0.05)
-    k.vbox_c("GantryLamp", "lamp", (0.0, 22.38, zg), (10.0, 0.05, 0.3), 0.0)
+        k.vbox_c("Gantry", "steel_dark", (x, 18.2, zg), (1.2, 3.4, 1.2), 0.06)
+        k.col_box_c("PillarGantry", (x, 18.2, zg), (1.2, 3.4, 1.2))
+        k.vbox_c("Gantry", "rust_red", (x, 19.4, zg), (1.5, 0.5, 1.5), 0.04)
+    k.vbox_c("Gantry", "olive", (-9.0, 19.7, zg), (2.2, 1.4, 1.8), 0.08)
+    k.vbox_c("GantryLamp", "lamp", (0.0, 19.4, zg + 0.62), (20.0, 0.12, 0.04), 0.0)
 
 
 def exit_marks(k):

@@ -23,6 +23,8 @@ from mapkit import to_bl  # noqa: E402
 import mineshaft2 as L  # noqa: E402
 
 N = L.SIDES
+CART_R = 24.2                # Ring 3 carts and their track: 24.5 left only 2.3 m behind them.
+ORE_GATE = 112.5             # Closed freight gate in the facade where the cart track leaves the ring (degrees).
 
 
 def materials(k):
@@ -38,6 +40,7 @@ def materials(k):
     k.mat("drill_dark", "#3E3A35", metallic=0.5, roughness=0.5)
     k.mat("yoke", "#7E786D", metallic=0.35, roughness=0.6)
     k.mat("sodium", "#FFB45A", emission=1.5)                        # Amber sodium (theme #A8783A as light).
+    k.mat("rust_red", "#7D4A33", metallic=0.35, roughness=0.6)     # Ore carts.
     k.mat("recess", "#2A2724", metallic=0.2, roughness=0.8)
     k.mat("ore_vein", "#5C7470", metallic=0.35, roughness=0.45)     # Round 2c ore seam: muted green-gray, no glow.
     mapscene.room_mats(k, wall="#5A5650", trim="#3C3935", ceil="#46433E")
@@ -63,10 +66,11 @@ def half_deg(width, r):
 
 
 def ring_edges(k, r, y, opens):
-    """Light strip along a ring's inner edge, except where stairs arrive or other strips already lie."""
+    """Light strip along a ring's inner edge, except where stairs arrive or other strips already lie. It stands proud
+    of the riser edge, which has fewer sides and would cover it between the corners."""
     for lo, hi in open_arcs(opens):
         if hi - lo > 1:
-            mapscene.edge_ring(k, r, y, lo, hi, sides=N * 4)
+            mapscene.edge_ring(k, r - 0.05, y + 0.01, lo, hi, sides=N * 4)
 
 
 def bore_hatch(k):
@@ -116,15 +120,10 @@ def bore_hatch(k):
 
 
 def rings(k):
-    # Sump floor with concentric seams; the pad itself is drawn by maps/jump_pad.gd.
-    k.prism("Sump", "floor", 0, 0, L.SUMP_Y - 1.0, L.SUMP_Y, L.R_SUMP + 0.3, sides=N, bevel=0.0)
+    # The pad on the sump floor is drawn by maps/jump_pad.gd.
+    k.prism("Sump", "floor", 0, 0, L.SUMP_Y - 1.0, L.SUMP_Y - 0.06, L.R_SUMP + 0.3, sides=N, bevel=0.0)
+    k.ring_deck("SumpDeck", "floor", 0, 0, L.SUMP_Y - 0.06, L.SUMP_Y, 0.02, L.R_SUMP + 0.3, sides=N)
     k.col_prism("FloorSump", 0, 0, L.SUMP_Y - 1.0, L.SUMP_Y, L.R_SUMP + 0.3, sides=N)
-    for r in (6.6, 8.8):
-        k.ring("SumpSeam", "plat_side", 0, 0, L.SUMP_Y, L.SUMP_Y + 0.02, r - 0.08, r + 0.08, sides=N, bevel=0.0)
-    for i in range(12):
-        a = math.radians(i * 30.0)
-        k.vbox_c("SumpSeam", "plat_side", (math.cos(a) * 7.0, L.SUMP_Y + 0.01, math.sin(a) * 7.0),
-                 (3.6, 0.02, 0.14), 0.0, yaw_deg=i * 30.0)
     bore_hatch(k)
 
     # Three rings: solid from the sump floor up, so each ring's inner face is the riser below it.
@@ -153,17 +152,13 @@ def rings(k):
                 k.ring_collision("FloorUnder" + name, 0, 0, lo_y, L.SUMP_Y, pr0, pr1, sides=N * 4, a0=lo, a1=hi,
                                  exact_ends=True)
                 k.ring(name, "plat_side", 0, 0, roof, y - 0.1, pr0, pr1, sides=N * 4, a0=lo, a1=hi, bevel=0)
+                k.ring_ceiling("plat_side", 0, 0, roof, pr0, pr1, N * 4, lo, hi)
                 k.ring_collision("Floor" + name, 0, 0, roof, y, pr0, pr1, sides=N * 4, a0=lo, a1=hi, exact_ends=True)
         # Round 2c: Ring 1 is an open grating (dark pan), Rings 2 and 3 stay pale decks (see ring_identity).
-        k.ring(name + "Deck", "grate" if name == "Ring1" else "plat", 0, 0, y - 0.1, y, r0 + 0.04, r1 + 0.6, sides=N,
-               bevel=0.02)
-        # Deck seams every 15 degrees and a dark band at the inner edge.
-        for i in range(24):
-            a = i * 15.0
-            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-            rm = (r0 + r1) / 2
-            k.vbox_c(name + "Seam", "plat_side", (ca * rm, y + 0.005, sa * rm), (r1 - r0, 0.012, 0.08), 0.0,
-                     yaw_deg=a)
+        if name == "Ring1":
+            k.ring(name + "Deck", "grate", 0, 0, y - 0.1, y, r0 + 0.04, r1 + 0.6, sides=N, bevel=0.02)
+        else:
+            k.ring_deck(name + "Deck", "plat", 0, 0, y - 0.1, y, r0 + 0.04, r1 + 0.6, sides=N)
         k.ring(name + "Edge", "riser", 0, 0, y - 0.02, y + 0.01, r0, r0 + 0.35, sides=N, bevel=0.0)
         # Riser face: pilasters every 15 degrees, lamp boxes and recessed doors in between.
         lo = {"Ring1": L.SUMP_Y, "Ring2": L.G, "Ring3": L.M}[name]
@@ -198,7 +193,7 @@ def rings(k):
                                                                             (-5.0, 5.0)])
     for a0, a1 in ((82.0, 98.0), (L.PIPE_STEP[2], L.PIPE_STEP[3])):       # Wider strips at S1 and the pad landing.
         for r, y in ((L.RING2[0], L.M), (L.RING3[0], L.U)):
-            k.ring("Guide", "guide", 0, 0, y - 0.05, y + 0.01, r + 0.02, r + 0.14, sides=N * 4, a0=a0, a1=a1, bevel=0)
+            k.ring("Guide", "guide", 0, 0, y - 0.05, y + 0.022, r - 0.03, r + 0.14, sides=N * 4, a0=a0, a1=a1, bevel=0)
 
 
 def ring_identity(k):
@@ -217,16 +212,14 @@ def ring_identity(k):
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         k.vbox_c("Ring1Grate", "grate_frame", (ca * (r0 + r1) / 2, y + 0.01, sa * (r0 + r1) / 2), (r1 - r0, 0.03, 0.1), 0.0,
                  yaw_deg=a)
-    # Ring 2: kick plates under the rail (same openings as RailRing2), wide concentric seams.
+    # Ring 2: kick plates under the rail (same openings as RailRing2).
     opens = [(min(a0, a1), max(a0, a1)) for _, _, a0, a1 in L.STAIRS_R1] + [(82.0, 98.0)]
     for lo, hi in open_arcs(opens):
         if hi - lo > 2:
             k.ring("Ring2Parapet", "wall_frame", 0, 0, L.M, L.M + 0.55, L.RING2[0] + 0.05, L.RING2[0] + 0.22, sides=N * 2,
                    a0=lo, a1=hi, bevel=0.02)
-    for rr in (17.0, 19.0):
-        k.ring("Ring2Seam", "plat_side", 0, 0, L.M, L.M + 0.012, rr - 0.05, rr + 0.05, sides=N, bevel=0)
-    # Ring 3: cart track (two rails and sleepers) at the carts' radius.
-    rt = 24.5
+    # Ring 3: cart track (two rails and sleepers) under the carts.
+    rt = CART_R
     for rr in (rt - 0.6, rt + 0.6):
         k.ring("Ring3Track", "flange", 0, 0, L.U, L.U + 0.06, rr - 0.04, rr + 0.04, sides=N * 2, bevel=0)
     for i in range(120):
@@ -235,6 +228,7 @@ def ring_identity(k):
             continue
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         k.vbox_c("Ring3Track", "drill_dark", (ca * rt, L.U + 0.01, sa * rt), (1.7, 0.02, 0.22), 0.0, yaw_deg=a)
+    track_branch(k)
     # Overhead transport beam at r 23.5 hung from the canopy (cut like the canopy).
     rb, yb = 23.5, L.CANOPY[2]
     for lo, hi in open_arcs(L.CANOPY_CUTS):
@@ -253,22 +247,52 @@ def ring_identity(k):
                0.25, thick=0.25, collide=False)
 
 
-def ore_and_headframe(k):
-    """Round 2c: an ore seam slanting across the east rock (one side only), and on the opposite (west) rim two
-    vertical headframe towers that mark the shaft mouth. Visual only, outside the playable shell."""
+def track_branch(k):
+    """The way out of the ring for the carts: a turnout from the ring track through the ore gate."""
+    g = math.radians(ORE_GATE)
+    t0 = -4.8                                          # Tangential distance from the gate where the branch starts.
+    u0 = math.sqrt(CART_R ** 2 - t0 ** 2)
+    p0, p1, p2 = (u0, t0), (u0 + t0 * t0 / u0, 0.0), (L.R_WALL - 0.02, 0.0)      # Radial, tangential.
+
+    def at(t, off=0.0):
+        """Point of the branch (x, z), off metres to its side, and its heading in degrees."""
+        u, v = (sum(w * p[i] for w, p in zip(((1 - t) ** 2, 2 * t * (1 - t), t * t), (p0, p1, p2))) for i in (0, 1))
+        du, dv = (2 * (1 - t) * (p1[i] - p0[i]) + 2 * t * (p2[i] - p1[i]) for i in (0, 1))
+        n = math.hypot(du, dv)
+        u, v = u - dv / n * off, v + du / n * off
+        return (math.cos(g) * u - math.sin(g) * v, math.sin(g) * u + math.cos(g) * v,
+                ORE_GATE + math.degrees(math.atan2(dv, du)))
+    n = 16
+    for off in (-0.6, 0.6):
+        for i in range(n):
+            pts = [(x, y, z) for t in (i / n, (i + 1) / n) for d in (-0.04, 0.04)
+                   for x, z, _ in [at(t, off + d)] for y in (L.U, L.U + 0.06)]
+            k.solid("Ring3Track", "flange", pts)
+    for t in (0.5, 0.6, 0.7, 0.8, 0.9):                # Clear of the sleepers of the ring.
+        x, z, yaw = at(t)
+        k.vbox_c("Ring3Track", "drill_dark", (x, L.U + 0.012, z), (0.22, 0.024, 1.7), 0.0, yaw_deg=yaw)
+
+
+def ore_gate(k):
+    """Two closed leaves with ribs and a striped sill, in the portal frame of the facade. Within 0.2 m of the wall: visual only."""
+    ca, sa = math.cos(math.radians(ORE_GATE)), math.sin(math.radians(ORE_GATE))
+
+    def box(mat, out, y, along, size, bevel=0.02):
+        r = L.R_WALL - out
+        k.vbox_c("WallDoor", mat, (ca * r - sa * along, L.U + y, sa * r + ca * along), size, bevel, yaw_deg=ORE_GATE)
+    for s in (-1, 1):
+        box("wall_frame", 0.06, 1.62, s * 0.64, (0.1, 3.1, 1.24))
+        for y in (0.75, 1.6, 2.45):
+            box("drill_dark", 0.12, y, s * 0.64, (0.06, 0.16, 1.2))
+        for along in (0.09, 1.19):
+            box("drill_dark", 0.12, 1.62, s * along, (0.06, 3.06, 0.12))
+    for i in range(10):
+        box("hazard" if i % 2 else "hazard_dark", 0.125, 0.25, -1.125 + i * 0.25, (0.07, 0.26, 0.25), 0.0)
+
+
+def headframe(k):
+    """Two vertical headframe towers on the west rim mark the shaft mouth. Visual only, outside the playable shell."""
     R = L.R_WALL
-    import random
-    rnd = random.Random(23)
-    a = -70.0
-    while a < 70.0:
-        y = 12.5 + (a + 70.0) / 140.0 * 10.0                 # Rises north-east -> south-east; stays above the
-                                                             # maintenance tunnel ceiling (10 m) behind the NE wall.
-        for dy in (-0.8, 0.4):                           # Proud of the rock shell (R + 1.2) but outside Ring 3.
-            rr = R + 1.1 + rnd.uniform(0.0, 0.4) + max(0.0, y + dy - 10.6) * 0.12
-            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-            k.rock("OreVein", "ore_vein", (ca * rr, y + dy, sa * rr), rnd.uniform(1.6, 2.3), seed=int(a * 13 + dy * 5),
-                   collide=False, squash=(1.0, 0.55, 1.0), jag=0.4)
-        a += rnd.uniform(2.2, 3.0)
     for a in (165.0, 195.0):
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         tx, tz = -sa, ca
@@ -325,6 +349,58 @@ def stairs(k):
 
 # ---------------------------------------------------------------- Outer wall, rock, annex
 
+def cliff(k, R):
+    """East rock face above 10.6 m: one faceted sheet with ledges, a broken rim and the ore seam in the same surface.
+    It stays within 0.35 m of the wall collision until the lid, where nobody gets any more."""
+    import random
+    rnd = random.Random(23)
+    cols, y0, lid = 72, 10.6, L.CLIP_Y
+    heights = [y0, 11.6, 12.8, 14.0, 15.2, 16.4, 17.6, 18.8, 20.0, 21.2, 22.4, 23.6, 25.0]
+    waves = [(rnd.uniform(0.05, 0.16), rnd.uniform(0.3, 0.9), rnd.uniform(0.0, 6.3)) for _ in range(5)]
+    grid, seam, step = [], [], 0.0
+    for i in range(cols + 1):
+        end = i in (0, cols)
+        a = -90.0 + 180.0 * (i + (0.0 if end else rnd.uniform(-0.3, 0.3))) / cols
+        if i % 5 == 0:
+            step = rnd.uniform(-0.8, 0.8)                # The rim breaks off in blocks, not in a saw-tooth.
+        rim = 25.6 + 1.1 * math.sin(a * 0.11 + 1.0) + step + rnd.uniform(-0.2, 0.2)
+        col, ore = [], []
+        for j, h in enumerate(heights):
+            y = h if j == 0 else h + rnd.uniform(-0.35, 0.35) if h < lid else rim
+            bulge = sum(math.sin(a * f + y * g + p) for f, g, p in waves) / len(waves)
+            d = 0.12 + 0.35 * bulge + rnd.uniform(-0.16, 0.16)           # Toward the shaft.
+            d = max(-0.1, min(0.35, d)) * min(1.0, j / 2.0)
+            if h > lid:
+                d = rnd.uniform(-0.9, 0.5)
+            col.append((a, R - d, y))
+            ore.append(abs(y - (13.0 + (a + 90.0) / 180.0 * 8.5 + 0.7 * math.sin(a * 0.19))))
+        # Behind the rim: a top 2-3 m deep, then straight down, so that the sheet is a solid rock for the sun.
+        col += [(a, R + 1.4, rim + rnd.uniform(0.0, 0.3)), (a, R + 3.0, rim - 0.8), (a, R + 3.0, y0)]
+        grid.append(col)
+        seam.append(ore)
+    parts = {"rock": bmesh.new(), "ore_vein": bmesh.new()}
+
+    def face(mat, points):
+        bm = parts[mat]
+        bm.faces.new([bm.verts.new(to_bl(math.cos(math.radians(a)) * r, y, math.sin(math.radians(a)) * r))
+                      for a, r, y in points])
+    rows = len(grid[0])
+    for i in range(cols):
+        for j in range(rows):
+            n = (j + 1) % rows
+            quad = [(i, j), (i + 1, j), (i + 1, n), (i, n)]              # Faces the shaft.
+            if (i + j) % 2:
+                quad = quad[1:] + quad[:1]
+            for tri in ((quad[0], quad[1], quad[2]), (quad[0], quad[2], quad[3])):
+                width = 0.95 + 0.3 * math.sin(i * 0.45)             # Thick and thin stretches.
+                in_seam = all(q < len(heights) for _, q in tri) and sum(seam[p][q] for p, q in tri) / 3 < width
+                face("ore_vein" if in_seam else "rock", [grid[p][q] for p, q in tri])
+    face("rock", grid[0])
+    face("rock", grid[-1][::-1])
+    for mat, group in (("rock", "WallE"), ("ore_vein", "OreVein")):
+        k._append(group, mat, parts[mat])
+
+
 def outer_wall(k):
     R = L.R_WALL
     an = math.degrees(math.asin(L.ANNEX[3] / R))     # Half-angle of the annex opening.
@@ -360,7 +436,9 @@ def outer_wall(k):
         if i % 2 == 1:
             b = a + 7.5                                 # Portal frames (concept: lit doorways in the facade).
             cb, sb = math.cos(math.radians(b)), math.sin(math.radians(b))
-            if b not in L.MAINT_DOORS:                 # Real doors (round 2) stay open.
+            if b == ORE_GATE:
+                ore_gate(k)
+            elif b not in L.MAINT_DOORS:               # Real doors (round 2) stay open.
                 k.vbox_c("WallDoor", "recess", (cb * (R - 0.02), L.U + 1.6, sb * (R - 0.02)), (0.06, 3.2, 2.6), 0.0,
                          yaw_deg=b)
             for s in (-1, 1):
@@ -389,28 +467,18 @@ def outer_wall(k):
     # The maintenance tunnel sits behind this arc, so the tall rock used to start at 10.6 m and left
     # the shell collider bare from the ring deck up to it.
     k.ring("WallE", "rock", 0, 0, L.U - 0.05, 10.65, R, R + 1.15, sides=N * 2, a0=-90, a1=-14, bevel=0)
-    k.ring("WallE", "rock", 0, 0, 10.6, L.CLIP_Y + 2, R, R + 2.2, sides=N, a0=-90, a1=-14, bevel=0)
-    k.ring("WallE", "rock", 0, 0, L.U - 0.2, L.CLIP_Y + 2, R, R + 2.2, sides=N, a0=-14, a1=90, bevel=0)
+    k.ring("WallE", "rock", 0, 0, L.U - 0.2, 10.65, R, R + 1.15, sides=N * 2, a0=-14, a1=90, bevel=0)
+    cliff(k, R)
     import random
     rnd = random.Random(7)
     a = -98.0
-    while a < 98.0:
-        for y in (7.5, 11.0, 14.5, 18.0, 21.5, 25.0):
-            if -95.0 < a < -10.0 and y < 12.0:          # Maintenance tunnel behind the north-east wall.
-                continue
-            r = R + 2.6 + rnd.uniform(-0.3, 1.4) + (y - 8) * 0.18
-            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+    while a < 98.0:                                 # Boulders behind the rim; the cliff hides everything lower.
+        for y in (21.5, 25.0):
             size = rnd.uniform(3.0, 4.6)
-            mat = "rock" if rnd.random() < 0.7 else "rock_lit"
-            cy = y + rnd.uniform(-1, 1)
-            if y < 12.0:
-                if a <= -95.0:                          # The first boulders filled the end of that tunnel too.
-                    continue
-                r = max(r, R + 0.2 + size * 1.2)        # Boulders do not collide: keep them off Ring 3.
-            if a < -10.0:                               # Tips came down through the tunnel ceiling (10 m).
-                cy = max(cy, 10.6 + size * 1.5 * 1.25)
-            k.rock("Rock", mat, (ca * r, cy, sa * r),
-                   size, seed=int(a * 10 + y), collide=False, squash=(0.8, 1.5, 1.0), jag=0.34)
+            r = R + 2.2 + size + rnd.uniform(0.0, 1.5)
+            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+            k.rock("Rock", "rock" if rnd.random() < 0.7 else "rock_lit", (ca * r, y + rnd.uniform(-1, 1), sa * r),
+                   size, seed=int(a * 10 + y), collide=False, squash=(0.8, 1.3, 1.0), jag=0.34)
         a += rnd.uniform(6.0, 9.0)
     # Rock rim above the west facade.
     a = 90.0
@@ -434,7 +502,7 @@ def annex(k):
     x0, x1, z0, z1 = L.ANNEX
     top = 14.0
     k.block("FloorAnnex", "plat_side", x0, x1, L.SUMP_Y, L.U, z0, z1, bevel=0.0)
-    k.tiles("AnnexDeck", "plat", x0, -L.R_WALL + 0.5, z0, z1, L.U + 0.02, cell=2.0, thick=0.018, bevel=0.0)
+    k.plates("AnnexDeck", "plat", x0, -L.R_WALL + 0.5, z0, z1, L.U + 0.02, thick=0.018, bevel=0.0)
     # Cover the seam seen from the annex side of the north door, including the tunnel floor just outside.
     k.vbox("AnnexThreshold", "plat", -34.5, -27.2, L.U - 0.5, L.U, z0 - 1.2, z0 + 0.8, bevel=0.0)
     k.block("WallAnnex", "wall_frame", x0 - 1, x0, L.U - 0.3, top + 1, z0 - 1, z1 + 1)
@@ -455,7 +523,7 @@ def annex(k):
     dx0, dx1 = L.ANNEX_DECK_X
     k.block("PlatAnnexDeck", "plat_side", x0, dx1, L.U, L.BALCONY_Y - 0.08, z0, z1)
     k.col_box("PlatAnnexDeckTop", x0, dx1, L.BALCONY_Y - 0.08, L.BALCONY_Y, z0, z1)
-    k.tiles("AnnexHiDeck", "plat", x0, dx1, z0, z1, L.BALCONY_Y)
+    k.plates("AnnexHiDeck", "plat", x0, dx1, z0, z1, L.BALCONY_Y)
     for za, zb in L.ANNEX_STAIR_Z:
         k.stairs_c("AnnexStair", "stair", (-L.R_WALL, (za + zb) / 2), 180.0, zb - za, -L.R_WALL - dx1,
                    L.U, L.BALCONY_Y, edge_mat="guide", ramp=True)
@@ -467,7 +535,7 @@ def annex(k):
     # Balcony: thin deck with a truss underside, open edges with light strips.
     xe = -L.BALCONY_END_R
     k.block("PlatBalcony", "plat", dx1, xe, L.BALCONY_Y - 0.35, L.BALCONY_Y, -bw, bw, bevel=0.04)
-    k.tiles("BalconyDeck", "plat", -L.R_WALL, xe, -bw, bw, L.BALCONY_Y + 0.02, cell=2.0)
+    k.plates("BalconyDeck", "plat", -L.R_WALL, xe, -bw, bw, L.BALCONY_Y + 0.02)
     for s in (-1, 1):
         k.vbox("BalconyTruss", "drill_dark", dx1, xe, L.BALCONY_Y - 1.1, L.BALCONY_Y - 0.35, s * bw - 0.15 * s - 0.15,
                s * bw - 0.15 * s + 0.15, 0.04)
@@ -560,8 +628,7 @@ def interiors(k):
     a0, a1 = L.MAINT_A
     k.ring("FloorMaint", "plat_side", 0, 0, L.U - 0.46, L.U - 0.06, m0 - 0.12, m1 + 0.08, sides=N * 2, a0=a0,
            a1=a1, bevel=0.0)
-    k.ring("MaintDeck", "plat", 0, 0, L.U - 0.06, L.U + 0.02, m0 - 0.12, m1 + 0.08, sides=N * 2, a0=a0, a1=a1,
-           bevel=0)
+    k.ring_deck("MaintDeck", "plat", 0, 0, L.U - 0.06, L.U + 0.02, m0 - 0.12, m1 + 0.08, sides=N * 2, a0=a0, a1=a1)
     k.ring_collision("FloorMaint", 0, 0, L.U - 0.4, L.U, m0, m1, sides=N * 2, a0=a0, a1=a1, exact_ends=True)
     # ring_room cuts `degrees(width / r)`. The shell door is a radial plane at asin(1.3 / R),
     # which is wider. Match that plane and add a little, so the tunnel jamb stays behind the shell.
@@ -574,14 +641,42 @@ def interiors(k):
                             a0, a1):
         k.ring_collision("WallMaint", 0, 0, L.U, L.U + 4.0, L.R_WALL, m0 - 0.25, sides=N * 2, a0=lo, a1=hi,
                          exact_ends=True)
+    # Equipment on the outer wall, which has no doors. Within 0.2 m of the wall, the pipe above head height: visual only.
+    def on_wall(group, mat, a, y, out, size, bevel=0.02):
+        r = m1 - out
+        k.vbox_c(group, mat, (math.cos(math.radians(a)) * r, L.U + y, math.sin(math.radians(a)) * r), size, bevel, yaw_deg=a)
+    run = [(x, L.U + 3.45, z) for x, z in k.arc(0, 0, m1 - 0.2, a0 + 1.5, a1 - 0.5, 3.75)]
+    ends = [(x * (m1 + 0.2) / (m1 - 0.2), y, z * (m1 + 0.2) / (m1 - 0.2)) for x, y, z in (run[0], run[-1])]    # Into the wall.
+    k.pipe("MaintPipe", "copper", [ends[0], *run, ends[1]], 0.14, flange_mat="flange", flange_every=4.4)
+    for i in range(14):
+        a = 198.25 + i * 7.5
+        on_wall("RoomTrim", "room_trim", a, 2.0, 0.08, (0.16, 4.0, 0.5))
+        if i == 13:
+            break
+        b = a + 3.75
+        on_wall("RoomTrim", "wall_frame", b, 0.72, 0.03, (0.1, 0.9, 3.5))                     # Kick plate.
+        if i % 2 == 0:
+            on_wall("RoomLamp", "lamp", b, 2.4, 0.04, (0.08, 0.14, 2.2), 0.0)
+        elif i % 4 == 1:                                                                   # Switch cabinet.
+            on_wall("RoomTrim", "wall_frame", b, 2.05, 0.09, (0.2, 1.5, 1.9), 0.04)
+            on_wall("RoomTrim", "room_trim", b, 2.05, 0.195, (0.02, 1.4, 0.04), 0.0)
+            on_wall("RoomTrim", "sodium", b, 2.6, 0.195, (0.02, 0.08, 1.3), 0.0)
+            on_wall("RoomTrim", "wall_frame", b, 3.1, 0.08, (0.12, 0.7, 0.16))
+        else:                                                                              # Tool board: hoses and a rust-red hydrant box.
+            on_wall("RoomTrim", "rust_red", b - 1.0, 1.95, 0.09, (0.18, 1.1, 1.0), 0.03)
+            on_wall("RoomTrim", "room_trim", b - 1.0, 1.95, 0.185, (0.02, 0.9, 0.8), 0.0)
+            for o in (0.55, 0.95, 1.35):
+                on_wall("RoomTrim", "wall_frame", b + o, 2.3, 0.07, (0.14, 2.2, 0.14), 0.04)
     sa0, sa1 = L.MAINT_STAIR_A
     k.arc_stairs("MaintStair", "stair", 0, 0, m0, m1, sa0, sa1, y0, L.U, edge_mat="guide")
     # The 6 m door reaches past MAINT_END, and that end wall then stands in the tunnel (0.2 m SNAG).
     # Stop the radial wall just outside the door edge, on the tunnel wall's outer face.
     door_edge = L.OUT_TUNNEL + math.degrees(6.0 / m0) / 2.0
     well_end = door_edge + math.degrees(0.25 / m0)
-    k.ring("FloorMaintLanding", "floor", 0, 0, y0 - 0.46, y0 + 0.02, m0 - 0.12, m1 + 0.12, sides=N * 4,
+    k.ring("FloorMaintLanding", "floor", 0, 0, y0 - 0.46, y0 - 0.04, m0 - 0.12, m1 + 0.12, sides=N * 4,
            a0=sa0, a1=well_end, bevel=0)
+    k.ring_deck("MaintLandingDeck", "floor", 0, 0, y0 - 0.04, y0 + 0.02, m0 - 0.12, m1 + 0.12, sides=N * 4,
+                a0=sa0, a1=well_end)
     k.ring_collision("FloorMaintLanding", 0, 0, y0 - 0.4, y0, m0, m1, sides=N * 4, a0=sa0, a1=well_end,
                      exact_ends=True)
     mapscene.ring_room(k, "MaintWell", m0, m1, a1, well_end, y0, L.U + 4.0 - y0, walls=("in", "out", "a1"),
@@ -598,25 +693,24 @@ def interiors(k):
                                 (max(lo, 270.0), hi, "rock")):
             if m_hi - m_lo > 0.5:
                 k.ring("Canopy", mat, 0, 0, cy, cy + 0.45, c0, c1 + 0.5, sides=N * 2, a0=m_lo, a1=m_hi, bevel=0.0)
+                if mat == "wall_frame":
+                    k.ring_ceiling(mat, 0, 0, cy, c0, c1 + 0.5, N * 2, m_lo, m_hi)
         k.ring_collision("WallCanopy", 0, 0, cy, cy + 0.45, c0, c1 + 0.5, sides=N * 2, a0=lo, a1=hi)
         k.ring("Canopy", "sodium", 0, 0, cy - 0.04, cy, c0 + 0.3, c0 + 0.42, sides=N * 2, a0=lo, a1=hi, bevel=0)
     for i in range(24):
         a = i * 15.0 + 7.5
         if any(lo - 2 < a % 360 < hi + 2 or lo - 2 < a % 360 - 360 < hi + 2 for lo, hi in L.CANOPY_CUTS):
             continue
+        if 90.0 < a < 270.0 and i % 2 == 1:
+            continue                                     # Doors in the facade.
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k.ramp("CanopyBracket", "wall_frame", (ca * (c1 - 0.1), cy - 1.6, sa * (c1 - 0.1)), (ca * (c0 + 0.4), cy, sa * (c0 + 0.4)),
+        k.vbox_c("CanopyBracket", "wall_frame", (ca * (c1 - 0.04), cy - 1.7, sa * (c1 - 0.04)), (0.16, 0.8, 0.6), 0.03, yaw_deg=a)
+        k.ramp("CanopyBracket", "wall_frame", (ca * (c1 + 0.1), cy - 1.6, sa * (c1 + 0.1)), (ca * (c0 + 0.4), cy, sa * (c0 + 0.4)),
                0.3, thick=0.3, collide=False)
     for a in L.CARTS:
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        c = (ca * 24.2, L.U, sa * 24.2)          # 0.3 m further in: the rim passage was 2.3–2.4 m.
-        k.vbox_c("Cart", "drill_dark", (c[0], L.U + 0.35, c[2]), (1.8, 0.5, 3.0), 0.0, yaw_deg=a)
-        k.vbox_c("Cart", "yoke", (c[0], L.U + 1.2, c[2]), (2.2, 2.4, 3.4), 0.0, yaw_deg=a)
-        k.vbox_c("Cart", "recess", (c[0], L.U + 2.21, c[2]), (1.9, 0.04, 3.1), 0.0, yaw_deg=a)
-        k.col_box_c("CoverCart", (c[0], L.U + 1.2, c[2]), (2.2, 2.4, 3.4), yaw_deg=a)
-        for j in range(4):
-            k.rock("CartOre", "rock_lit", (c[0] + (j - 1.5) * 0.4 * -sa, L.U + 2.35, c[2] + (j - 1.5) * 0.4 * ca), 0.5,
-                   seed=int(a) + j, collide=False)
+        mapscene.ore_cart(k, ca * CART_R, L.U, sa * CART_R, "rust_red", "drill_dark", "flange", "rock_lit",
+                          yaw_deg=a, seed=int(a))
 
 
 # ---------------------------------------------------------------- Drill, crown, bridge
@@ -649,19 +743,44 @@ def helix(k, group, mat, edge_mat, y_top, y_bot, r_top, r_bot, fin, turns, thick
         k._append(group, m, bm)
 
 
+def cast_claw(k, yaw, r, y0, y1, w, d):
+    """One segment of a clamping yoke as a steel casting: a core 0.07 m behind a frame of corner posts, flanges
+    and ribs, with bolts on the flanges. The frame fills the collider's box; beveled outer corners would show as seams.
+    r: distance of the center from the drill; w: width along the crown's edge; d: depth."""
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    h, inset = y1 - y0, 0.07
+
+    def part(mat, out, y, side, size):
+        """out: from the center away from the drill; side: along the crown's edge."""
+        k.vbox_c("Yoke", mat, (ca * (r + out) - sa * side, y, sa * (r + out) + ca * side), size, 0.0, yaw_deg=yaw)
+    part("yoke", 0.0, (y0 + y1) / 2, 0.0, (d - 2 * inset, h - 0.1, w - 2 * inset))
+    post, flange = 0.26, 0.24
+    for i in (-1, 1):
+        for j in (-1, 1):
+            part("yoke", i * (d - post) / 2, (y0 + y1) / 2, j * (w - post) / 2, (post, h - 2 * flange, post))
+    levels = [y0 + flange / 2, y1 - flange / 2]
+    if h > 4.0:                                      # Two more flanges divide the tall claw.
+        levels += [y0 + h * 0.36, y0 + h * 0.68]
+    for yy in levels:
+        part("yoke", 0.0, yy, 0.0, (d, flange, w))
+    for i in (-1, 1):                                # A rib down the middle of each face.
+        part("yoke", i * (d / 2 - inset), (y0 + y1) / 2, 0.0, (2 * inset - 0.03, h - 2 * flange, 0.2))
+        part("yoke", 0.0, (y0 + y1) / 2, i * (w / 2 - inset), (0.2, h - 2 * flange, 2 * inset - 0.03))
+    for yy in levels:
+        for i in (-1, 1):
+            for off in (-0.36, -0.12, 0.12, 0.36):
+                part("flange", off * d, yy, i * (w / 2 + 0.012), (0.1, 0.1, 0.03))
+                part("flange", i * (d / 2 + 0.012), yy, off * w, (0.03, 0.1, 0.1))
+
+
 def drill(k):
     c0, c1 = L.CROWN_R
     y = L.CROWN
     # Crown deck, skirt and collision.
-    k.ring("Crown", "plat", 0, 0, y - 0.45, y, c0, c1, sides=N, bevel=0.0)
+    k.ring_deck("CrownDeck", "plat", 0, 0, y - 0.45, y, c0, c1, sides=N)
     # Skirt reaches the collision's outer radius. It used to stop 0.25 m short and left a seam at y = 7.7.
     k.ring("Crown", "yoke", 0, 0, y - 1.3, y - 0.45, c0, c1, sides=N, bevel=0.0)
     k.ring_collision("PlatCrown", 0, 0, y - 1.3, y, c0, c1, sides=24)
-    for i in range(16):
-        a = i * 22.5
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k.vbox_c("CrownSeam", "plat_side", (ca * (c0 + c1) / 2, y + 0.005, sa * (c0 + c1) / 2), (c1 - c0, 0.012, 0.07),
-                 0.0, yaw_deg=a)
     k.ring("CrownEdge", "hazard", 0, 0, y - 0.02, y + 0.012, c1 - 0.5, c1 - 0.1, sides=N, bevel=0)
     for lo, hi in ((10.0, 150.0), (210.0, 350.0)):       # Open edge; the S2 landing (west) has its own strip.
         mapscene.edge_ring(k, c1 - 0.1, y, lo, hi, sides=N * 4)
@@ -693,13 +812,13 @@ def drill(k):
         # The crown deck between a ram and this yoke was 2.1 m. The upper claw sits further out.
         segs = ((c1 + 0.85, y - 4.6, y + 2.2, 2.2, 2.0), (c1 - 0.2, y - 7.4, y - 4.4, 2.0, 1.6),
                 (c1 - 1.1, y - 9.4, y - 7.2, 1.4, 1.2))
-        for (r, y0, y1, w, d) in segs:
-            # Same box as the collider. A 0.22 m bevel left the corners as seams.
-            k.vbox_c("Yoke", "yoke", (ca * r, (y0 + y1) / 2, sa * r), (d, y1 - y0, w), 0.0, yaw_deg=a)
-        k.vbox_c("Yoke", "hazard", (ca * (c1 + 1.42), y - 1.0, sa * (c1 + 1.42)), (0.06, 2.4, 1.6), 0, yaw_deg=a)
-        k.vbox_c("Yoke", "drill_dark", (ca * (c1 + 1.45), y + 0.9, sa * (c1 + 1.45)), (0.1, 1.2, 2.0), 0.02, yaw_deg=a)
-        k.vbox_c("Yoke", "drill_dark", (ca * (c1 - 0.62), y - 6.0, sa * (c1 - 0.62)), (0.1, 2.0, 1.7), 0.02, yaw_deg=a)
-        k.vbox_c("Yoke", "sodium", (ca * (c1 - 0.62), y - 5.6, sa * (c1 - 0.62)), (0.12, 0.1, 1.2), 0.0, yaw_deg=a)
+        for seg in segs:
+            cast_claw(k, a, *seg)
+        for upper, lower in zip(segs, segs[1:]):             # A pin through every joint, its heads outside the plates.
+            r, yy, w = (upper[0] + lower[0]) / 2, (upper[1] + lower[2]) / 2, upper[3] / 2 + 0.12
+            k.cyl("Yoke", "flange", (ca * r + sa * w, yy, sa * r - ca * w), (ca * r - sa * w, yy, sa * r + ca * w), 0.42, sides=12)
+        r = segs[0][0] + segs[0][4] / 2 - 0.05
+        k.vbox_c("Yoke", "hazard", (ca * r, y - 1.0, sa * r), (0.06, 2.0, 1.4), 0, yaw_deg=a)
         for (r, y0, y1, w, d) in segs:
             k.col_box_c("PillarYoke", (ca * r, (y0 + y1) / 2, sa * r), (d, y1 - y0, w), yaw_deg=a)
     # Screw: tapered core plus a 3-turn flight with a yellow lip; at most SCREW_TOP_R wide, so it fits the bore
@@ -747,7 +866,7 @@ def build(k):
     ring_identity(k)                                 # Round 2c: replaces the Ring 3 grating sectors.
     stairs(k)
     outer_wall(k)
-    ore_and_headframe(k)
+    headframe(k)
     annex(k)
     interiors(k)
     drill(k)
