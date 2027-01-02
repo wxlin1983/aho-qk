@@ -1,9 +1,9 @@
 # 功能測試與驗收
 
-完整功能測試使用單一入口，所有指令都從專案根目錄執行。先確認沒有其他 Godot、地圖烘焙或測試正在執行。首次取得專案、拉下新資產或清除 `.godot/` 後，用隔離的玩家目錄匯入：
+完整功能測試使用單一入口，所有指令都從專案根目錄執行。先確認沒有其他 Godot、地圖烘焙或測試正在執行。首次取得專案、拉下新資產、切換或合併分支、清除 `.godot/` 後，用隔離的玩家目錄匯入：
 
 ```bash
-bash tests/with_test_data.sh godot --headless --import
+bash tests/with_test_data.sh bash tools/import_project.sh
 ```
 
 確認沒有其他 Godot、地圖烘焙或測試正在執行，再跑完整測試：
@@ -21,6 +21,7 @@ bash tests/run_all.sh
 - 同時檢查退出碼、`ALL PASS`、`FAILURES`／`FAILED` 與 `SCRIPT ERROR`／引擎 `ERROR`；不能只看最後一行。完整入口會自動做這些檢查。
 - `Full output` 是這次執行的完整輸出目錄，`Test data` 是隔離後的設定與遊戲日誌。多人測試另保留各伺服器、客戶端的原始輸出；失敗時一起看。
 - 單獨跑測試時把完整輸出保存後再讀，不要用 `timeout ... | tail` 截掉前面的錯誤。
+- 很多地圖測試一起失敗，又有 `Resource file not found` 或 `Failed loading resource`，通常是匯入快取和目前的分支不一致：確認分支和 commit，重新匯入，再把整批重跑。
 - 測試鎖是全機共用；看到 `Another aho-qk test suite is running.` 就等現有測試結束，不要停止別人的程序。`net_test.sh` 固定使用 UDP 27990、27950，期間不要開遊戲或跑其他使用相同埠的工具。
 - 如果 `user://` 寫入或本機 socket 被執行環境擋住，記為環境阻塞，不能算通過或遊戲失敗。插值測試對 CPU 負載敏感，異常時先排除競爭負載，再單獨重跑。
 - 純文件改動檢查內容、連結與 diff 即可；程式或資產交付前跑完整測試，有畫面的改動還要實際看過截圖。
