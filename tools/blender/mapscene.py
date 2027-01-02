@@ -279,6 +279,7 @@ def ring_room(k, name, r0, r1, a0, a1, y, h, doors_in=(), doors_out=(), doors_a0
         radial_wall(a1, doors_a1)
     if ceil:
         k.ring("Ceil", "room_ceil", cx, cz, top, top + 0.4, r0 - t, r1 + t, sides=sides, a0=a0, a1=a1, bevel=0)
+        k.ring_ceiling("room_ceil", cx, cz, top, r0 - t, r1 + t, sides, a0, a1)
         k.ring_collision(f"WallCeil{name}", cx, cz, top, top + 0.4, r0 - t, r1 + t, sides=sides, a0=a0, a1=a1)
         a = a0 + 3.0
         while a < a1 - 2.0:
@@ -928,6 +929,55 @@ def edge_ring(k, r, y, a0=0.0, a1=360.0, cx=0.0, cz=0.0, sides=192):
     k.ring("Guide", "guide", cx, cz, y - 0.04, y + 0.012, r, r + 0.1, sides=sides, a0=a0, a1=a1, bevel=0)
 
 
+def ore_cart(k, x, y, z, paint, frame, metal, ore, yaw_deg=0.0, seed=0, rail=0.06):
+    """Ore cart on a 1.2 m track with rails of that height on the floor y, rolling along its local z axis: cover of 2.2 x 2.4 x 3.4 m.
+    paint, frame, metal and ore are materials of the map."""
+    import random
+    rnd = random.Random(seed)
+    ca, sa = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+
+    def at(lx, h, lz):
+        return (x + lx * ca - lz * sa, y + rail + h, z + lx * sa + lz * ca)
+
+    def box(mat, lx, h, lz, size, bevel=0.03):
+        k.vbox_c("Cart", mat, at(lx, h, lz), size, bevel, yaw_deg=yaw_deg)
+
+    def side(lx, h):
+        """Half width and half length of the tub at height h: it widens toward the top."""
+        t = (h - 0.78) / 1.5
+        return lx * (0.78 + 0.28 * t), 1.25 + 0.4 * t
+    for s in (-1, 1):
+        box(frame, s * 0.45, 0.62, 0.0, (0.18, 0.26, 3.1))
+        box(frame, 0.0, 0.62, s * 1.5, (1.5, 0.3, 0.16))                           # Buffer beam and coupling.
+        k.cyl("Cart", metal, at(0.0, 0.62, s * 1.55), at(0.0, 0.62, s * 1.7), 0.14, sides=12)
+        k.cyl("Cart", metal, at(-0.72, 0.38, s * 0.95), at(0.72, 0.38, s * 0.95), 0.07, sides=8)
+        for w in (-1, 1):                                                          # Wheel, and its flange inside the rail.
+            k.cyl("Cart", metal, at(w * 0.54, 0.38, s * 0.95), at(w * 0.7, 0.38, s * 0.95), 0.32, sides=20)
+            k.cyl("Cart", metal, at(w * 0.5, 0.38, s * 0.95), at(w * 0.54, 0.38, s * 0.95), 0.37, sides=20)
+            k.cyl("Cart", frame, at(w * 0.7, 0.38, s * 0.95), at(w * 0.74, 0.38, s * 0.95), 0.12, sides=12)
+    tub = []
+    for h in (0.78, 2.28):
+        hx, hz = side(1, h)
+        tub += [at(sx * hx, h, sz * hz) for sx in (-1, 1) for sz in (-1, 1)]
+    k.solid("Cart", paint, tub)
+    hx, hz = side(1, 2.28)
+    for s in (-1, 1):                                                              # Rim, and ribs that follow the slope.
+        box(frame, s * (hx - 0.02), 2.31, 0.0, (0.12, 0.18, 2 * hz + 0.08))
+        box(frame, 0.0, 2.31, s * (hz - 0.02), (2 * hx, 0.18, 0.12))
+        for lz in (-0.95, 0.0, 0.95):
+            k.solid("Cart", frame, [at(side(s, h)[0] + s * o, h, lz + d) for h in (0.78, 2.26) for o in (-0.03, 0.06)
+                                    for d in (-0.06, 0.06)])
+        for lx in (-0.45, 0.45):
+            k.solid("Cart", frame, [at(lx + d, h, s * (side(1, h)[1] + o)) for h in (0.78, 2.26) for o in (-0.03, 0.05)
+                                    for d in (-0.06, 0.06)])
+    for i in range(3):                                                             # Ore heaped above the rim.
+        for j in range(5):
+            high = 1.0 - 0.45 * abs(i - 1) - 0.2 * abs(j - 2)
+            k.rock("CartOre", ore, at((i - 1) * 0.58 + rnd.uniform(-0.08, 0.08), 2.2 + 0.22 * high, (j - 2) * 0.62),
+                   rnd.uniform(0.36, 0.46), seed=seed * 31 + i * 5 + j, collide=False, subdiv=1, jag=0.3)
+    k.col_box_c("CoverCart", (x, y + 1.2, z), (2.2, 2.4, 3.4), yaw_deg=yaw_deg)
+
+
 def budget_problems(map_id, stats):
     """Return why this build is over its triangle or mesh budget (empty when within)."""
     out = []
@@ -960,7 +1010,7 @@ def run(map_id, layout, build, views, scene, cutaway=(), plan=(0.0, 0.0, 80.0)):
     loose = check_pipes(map_id, k, pipes)
     if check:
         return
-    cutaway = tuple(cutaway) + ("Ceil",)
+    cutaway = tuple(cutaway) + ("Ceil", "RingCeil")
     stats = k.finish()
     print(f"BUILD {map_id} objects={stats['objects']} triangles={stats['triangles']} colliders={stats['colliders']}")
     problems = budget_problems(map_id, stats)

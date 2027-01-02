@@ -49,7 +49,10 @@ const MAPS := {
 		"bays": [Vector3(13, 15, 13), Vector3(-13, 15, 13), Vector3(-13, 15, -13), Vector3(13, 15, -13)],
 		# Maintenance band, between the bridges.
 		"fills": [Vector3(13.9, -1.0, 8.0), Vector3(0.0, -1.0, 16.0), Vector3(-13.9, -1.0, 8.0),
-				Vector3(-13.9, -1.0, -8.0), Vector3(-0.0, -1.0, -16.0), Vector3(13.9, -1.0, -8.0)],
+				Vector3(-13.9, -1.0, -8.0), Vector3(-0.0, -1.0, -16.0), Vector3(13.9, -1.0, -8.0),
+				# Ring corridor.
+				Vector3(32.8, 6.0, 8.8), Vector3(24.0, 6.0, 24.0), Vector3(8.8, 6.0, 32.8), Vector3(-8.8, 6.0, 32.8), Vector3(-24.0, 6.0, 24.0), Vector3(-32.8, 6.0, 8.8),
+				Vector3(-32.8, 6.0, -8.8), Vector3(-24.0, 6.0, -24.0), Vector3(-8.8, 6.0, -32.8), Vector3(8.8, 6.0, -32.8), Vector3(24.0, 6.0, -24.0), Vector3(32.8, 6.0, -8.8)],
 	},
 	"hydro2": {
 		"lamp_color": Color(0.95, 1.0, 0.92), "lamps": {"tube": [WHITE, 1.3], "grow": [Color(0.95, 0.5, 0.78), 0.5]},

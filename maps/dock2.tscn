@@ -70,18 +70,18 @@ storms = 4
 [node name="Decor" type="CSGCombiner3D" parent="."]
 
 [node name="StripeSign1" type="CSGBox3D" parent="Decor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, 8.557, -17.83)
-size = Vector3(6.46, 0.35, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, 9.139, -17.83)
+size = Vector3(4.42, 0.35, 0.05)
 
 [node name="StripeSign2" type="CSGBox3D" parent="Decor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 8.557, -17.83)
-size = Vector3(6.46, 0.35, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 9.139, -17.83)
+size = Vector3(4.42, 0.35, 0.05)
 
 [node name="Signs" type="Node3D" parent="."]
 
 [node name="Sign1A" type="Label3D" parent="Signs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, 10.4, -17.8)
-pixel_size = 0.0148
+pixel_size = 0.0102
 shaded = true
 alpha_cut = 1
 modulate = Color(0.85, 0.84, 0.8, 1)
@@ -91,8 +91,8 @@ font_size = 128
 outline_size = 0
 
 [node name="Sign1B" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, 9.222, -17.8)
-pixel_size = 0.0059
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, 9.594, -17.8)
+pixel_size = 0.0041
 shaded = true
 alpha_cut = 1
 modulate = Color(0.85, 0.84, 0.8, 1)
@@ -103,7 +103,7 @@ outline_size = 0
 
 [node name="Sign2A" type="Label3D" parent="Signs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 10.4, -17.8)
-pixel_size = 0.0148
+pixel_size = 0.0102
 shaded = true
 alpha_cut = 1
 modulate = Color(0.85, 0.84, 0.8, 1)
@@ -113,8 +113,8 @@ font_size = 128
 outline_size = 0
 
 [node name="Sign2B" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 9.222, -17.8)
-pixel_size = 0.0059
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 9.594, -17.8)
+pixel_size = 0.0041
 shaded = true
 alpha_cut = 1
 modulate = Color(0.85, 0.84, 0.8, 1)

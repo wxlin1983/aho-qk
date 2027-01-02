@@ -35,9 +35,9 @@ const PLATE_SETS := {"floor": "deckplate", "deck": "deckplate", "plat": "deckpla
 		"enamel": "hull", "enamel_dark": "hull", "room_wall": "wallplate", "room_ceil": "wallplate", "stair": "hull",
 		"riser": "hull", "rust_red": "hull", "steel_blue": "hull", "tower": "hull", "tower_base": "hull"}
 const PLATE_GROUPS := {"Crane": "hull", "Loader": "hull", "Console": "hull", "Portico": "hull", "Furniture": "hull",
-		"ColRing": "hull", "DeckSeam": "hull", "BandSeam": "hull", "BankEnd": "hull", "BankRidge": "hull",
+		"ColRing": "hull", "BankEnd": "hull", "BankRidge": "hull",
 		"BaseCornice": "hull", "Buoy": "hull", "Cabinet": "hull", "Cart": "hull", "Hoist": "hull", "HoodPost": "hull",
-		"RiserDoor": "hull", "Shutter": "hull",
+		"RiserDoor": "hull", "Shutter": "hull", "RingCeil": "wallplate",
 		"Tender": "hull", "WallBankBase": "hull", "WallDoor": "hull", "WallEnd": "hull"}
 ## Maps with large plates and polished girders.
 const STEEL_MAPS := ["foundry2", "mineshaft2", "dock2", "reactor2", "hydro2", "radiator2", "tower2", "crusher2",
@@ -57,22 +57,64 @@ const GIRDER_TINT := 0.35                  # Share of the color that the build s
 const OPEN_MAPS := ["radiator2", "mooring"]
 const OPEN_GIRDER_METALLIC := 0.5
 const OPEN_GIRDER_TINT := 0.75
+## Painted steel of those maps. The textures multiply the roughness by about 0.86: lamps leave a sheen, no mirror
+## image. What people walk on is duller: the sun must not glare from it.
+const PAINT_ROUGHNESS := {"deckplate": 0.62, "hull": 0.58, "bulkhead": 0.4, "wallplate": 0.4}
+const PAINT_METALLIC := 0.42
+const PAINT_GAIN := 1.25                   # Metal scatters less light; this keeps the brightness of the palette.
+const OPEN_PAINT_METALLIC := 0.2
+const OPEN_PAINT_GAIN := 1.0
+## Warm grays look like concrete, so they move toward the gray of steel. Stronger and other hues are the identity
+## of a map.
+const WARM_GRAY_SATURATION := 0.2
+const STEEL_GRAY := Color(0.96, 1.0, 1.06)  # Linear, luminance 1; more blue turns pale decks lavender.
+const STEEL_GRAY_SHARE := 0.75
+const METAL_PARTS := 0.3                   # Below this: ceramic, crates and planters, which keep their color.
+const COPPER := Color(0.8, 0.54, 0.4)      # The reflectance of copper: the build color looks like brick.
+const COPPER_METALLIC := 0.95
+const OPEN_COPPER_METALLIC := 0.6
+## Large rock faces of those maps: mesh group -> meters that one cliff texture covers. Smaller rocks keep ROCK's texture.
+const CLIFFS := {"Asteroid": 36.0, "Rock": 9.0, "WallE": 9.0, "Crust": 9.0, "Canopy": 9.0}
+const CLIFF_EVEN := 0.7                    # How far "rock" and "rock_lit" move together: two-tone facets look like paper.
+const ROCK_MEAN := Color("#4B443D")
+## Crates are painted steel containers; the sand color of the build scripts looks like wood.
+const CRATE := Color("#5C6352")
+const CRATE_FRAME := Color("#50555A")
+const WATER := preload("res://maps/water.gdshader")
 ## Readability markings (guide strips, signs, hazard stripes, lane paint) and plants stay flat.
 const FLAT := ["sign_paint", "hazard", "hazard_dark", "paint_white", "paint_yellow", "paint_num", "orange_line",
 		"leaf", "leaf_dark", "leaf_light", "stem", "stalk", "fruit"]
 
 
+var steel_map := false                         # This map is in STEEL_MAPS.
+var open_map := false                          # This map is in OPEN_MAPS.
+
+
 func _post_import(scene: Node) -> Object:
 	var done := {}
 	var beams := {}                            # Material -> its structural-steel copy.
-	var steel: bool = get_source_file().get_file().get_basename() in STEEL_MAPS
-	var open: bool = get_source_file().get_file().get_basename() in OPEN_MAPS
-	var copies := {}                           # [material, texture set] -> copy for girders and large plates.
+	steel_map = get_source_file().get_file().get_basename() in STEEL_MAPS
+	open_map = get_source_file().get_file().get_basename() in OPEN_MAPS
+	var copies := {}                           # [material, texture set, has UVs] -> copy for girders and large plates.
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(i) as StandardMaterial3D
-			if steel and mat:
+			if steel_map and mat:
 				var group := String(mi.name).trim_suffix("_" + mat.resource_name)
+				if mat.resource_name in ["rock", "rock_lit"] and group in CLIFFS:
+					var face := [mat, group]
+					if not copies.has(face):
+						copies[face] = _cliff(mat, done.has(mat), CLIFFS[group])
+					mi.mesh.surface_set_material(i, copies[face])
+					continue
+				if mat.resource_name == "water":
+					if not copies.has(mat):
+						copies[mat] = ShaderMaterial.new()
+						copies[mat].resource_name = "water"
+						copies[mat].shader = WATER
+						copies[mat].set_shader_parameter("ripples", _texture("ripples_n"))
+					mi.mesh.surface_set_material(i, copies[mat])
+					continue
 				var set_name: String = PLATE_GROUPS.get(group, PLATE_SETS.get(mat.resource_name, "")) \
 						if mat.resource_name in PLATE_SETS else ""
 				if mat.resource_name in GIRDER_MATERIALS or (set_name and group in GIRDER_GROUPS) \
@@ -80,9 +122,15 @@ func _post_import(scene: Node) -> Object:
 					set_name = "girder"
 				if set_name:
 					var key := [mat, set_name]
+					var bent: bool = set_name in ["deckplate", "wallplate"] \
+							and bool(mi.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV)
+					key.append(bent)
 					if not copies.has(key):
-						copies[key] = _girder(mat, done.has(mat), open) if set_name == "girder" \
+						copies[key] = _girder(mat, done.has(mat)) if set_name == "girder" \
 								else _plate(mat, set_name, done.has(mat))
+						if bent:                   # Curved floor or ceiling: ring_deck() of tools/blender/mapkit.py.
+							copies[key].uv1_triplanar = false
+							copies[key].uv1_scale = Vector3.ONE
 					mi.mesh.surface_set_material(i, copies[key])
 					continue
 			if mat and mat.resource_name in BEAM_MATERIALS \
@@ -108,42 +156,82 @@ func _dress(mat: StandardMaterial3D) -> void:
 		set_name = "panel"
 	elif mat.resource_name in ROCK:
 		set_name = "rock"
+	if steel_map and set_name == "grain":
+		set_name = "copper" if mat.resource_name == "copper" else "hull"
+	if steel_map and mat.resource_name in ["crate", "crate_frame"]:
+		mat.albedo_color = CRATE if mat.resource_name == "crate" else CRATE_FRAME
+		mat.metallic = PAINT_METALLIC if not open_map else OPEN_PAINT_METALLIC
+		mat.roughness = PAINT_ROUGHNESS.hull
+	if set_name == "copper":
+		mat.albedo_color = COPPER
+		mat.metallic = OPEN_COPPER_METALLIC if open_map else COPPER_METALLIC
 	var c := mat.albedo_color.srgb_to_linear()
+	if set_name == "hull" and mat.metallic >= METAL_PARTS:
+		c = _steel_gray(c, mat.albedo_color)
 	mat.albedo_color = Color(c.r / ALBEDO_MEAN, c.g / ALBEDO_MEAN, c.b / ALBEDO_MEAN).linear_to_srgb()
 	_set_textures(mat, set_name)
 
 
 ## dressed: mat already went through _dress, so its color is already divided by ALBEDO_MEAN.
 func _beam(mat: StandardMaterial3D, dressed: bool) -> StandardMaterial3D:
-	var steel := mat.duplicate() as StandardMaterial3D
+	var bare := mat.duplicate() as StandardMaterial3D
 	if not dressed:
-		_dress(steel)
-	steel.resource_name = mat.resource_name + "_beam"
-	steel.metallic = BEAM_METALLIC
-	steel.roughness = 1.0                      # beam_r holds the final roughness.
-	_set_textures(steel, "beam")
-	return steel
+		_dress(bare)
+	bare.resource_name = mat.resource_name + "_beam"
+	bare.metallic = BEAM_METALLIC
+	bare.roughness = 1.0                      # beam_r holds the final roughness.
+	_set_textures(bare, "beam")
+	return bare
 
 
 ## Copy of a material with one of the large-plate textures; dressed as in _beam.
 func _plate(mat: StandardMaterial3D, set_name: String, dressed: bool) -> StandardMaterial3D:
-	var steel := mat.duplicate() as StandardMaterial3D
+	var plate := mat.duplicate() as StandardMaterial3D
 	if not dressed:
-		_dress(steel)
-	steel.resource_name = "%s_%s" % [mat.resource_name, set_name]
-	_set_textures(steel, set_name)
-	return steel
+		_dress(plate)
+	plate.resource_name = "%s_%s" % [mat.resource_name, set_name]
+	if set_name != "girder":
+		plate.roughness = PAINT_ROUGHNESS[set_name]
+		plate.metallic = OPEN_PAINT_METALLIC if open_map else PAINT_METALLIC
+		var c := plate.albedo_color.srgb_to_linear()
+		if not mat.resource_name.begins_with("room_"):
+			c = _steel_gray(c, mat.albedo_color)
+		var gain := OPEN_PAINT_GAIN if open_map else PAINT_GAIN
+		plate.albedo_color = Color(c.r * gain, c.g * gain, c.b * gain).linear_to_srgb()
+	_set_textures(plate, set_name)
+	return plate
 
 
-func _girder(mat: StandardMaterial3D, dressed: bool, open: bool) -> StandardMaterial3D:
+## Move a linear color toward steel if the painted color is a warm gray: red over green over blue, and little of it.
+func _steel_gray(linear: Color, paint: Color) -> Color:
+	if paint.s >= WARM_GRAY_SATURATION or paint.r < paint.g or paint.g < paint.b:
+		return linear
+	var y := linear.get_luminance()
+	return linear.lerp(Color(y * STEEL_GRAY.r, y * STEEL_GRAY.g, y * STEEL_GRAY.b), STEEL_GRAY_SHARE)
+
+
+func _cliff(mat: StandardMaterial3D, dressed: bool, meters: float) -> StandardMaterial3D:
+	var rock := mat.duplicate() as StandardMaterial3D
+	if not dressed:
+		_dress(rock)
+	rock.resource_name = mat.resource_name + "_cliff"
+	var mean := ROCK_MEAN.srgb_to_linear()
+	mean = Color(mean.r / ALBEDO_MEAN, mean.g / ALBEDO_MEAN, mean.b / ALBEDO_MEAN)
+	rock.albedo_color = rock.albedo_color.srgb_to_linear().lerp(mean, CLIFF_EVEN).linear_to_srgb()
+	_set_textures(rock, "cliff")
+	rock.uv1_scale = Vector3.ONE / meters
+	return rock
+
+
+func _girder(mat: StandardMaterial3D, dressed: bool) -> StandardMaterial3D:
 	var steel := _plate(mat, "girder", dressed)
 	var tint := mat.albedo_color.srgb_to_linear()      # Still divided by ALBEDO_MEAN here only if dressed.
 	if not dressed:
 		tint = Color(tint.r / ALBEDO_MEAN, tint.g / ALBEDO_MEAN, tint.b / ALBEDO_MEAN)
 	var bright := GIRDER_COLOR.srgb_to_linear()
 	steel.albedo_color = Color(bright.r / ALBEDO_MEAN, bright.g / ALBEDO_MEAN, bright.b / ALBEDO_MEAN) \
-			.lerp(tint, OPEN_GIRDER_TINT if open else GIRDER_TINT).linear_to_srgb()
-	steel.metallic = OPEN_GIRDER_METALLIC if open else GIRDER_METALLIC
+			.lerp(tint, OPEN_GIRDER_TINT if open_map else GIRDER_TINT).linear_to_srgb()
+	steel.metallic = OPEN_GIRDER_METALLIC if open_map else GIRDER_METALLIC
 	steel.roughness = 1.0                      # girder_r holds the final roughness.
 	return steel
 

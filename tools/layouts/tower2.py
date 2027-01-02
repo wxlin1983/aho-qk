@@ -99,7 +99,8 @@ ITEMS = [
     ("health_large", -16.3, F3, -7.6),         # 3F room C.
     ("health", 12.0, F1, 15.0), ("health", -14.6, F1, 12.2), ("health", 9.4, F2, 17.7), ("health", 8.8, F3, -18.0),
     ("health", 0.0, F4, -16.0),
-    ("health_small", 6.0, F1, 3.0), ("health_small", -6.0, F1, 3.0), ("health_small", 0.0, F1, -7.0),
+    # Between the struts of the 2F (30, 150 and 270 degrees): players cannot stand under those.
+    ("health_small", 5.0, F1, 5.0), ("health_small", -5.0, F1, 5.0), ("health_small", 2.5, F1, -7.0),
     ("armor_shard", 19.5, F2, -6.0), ("armor_shard", 19.5, F3, 6.0), ("armor_shard", 19.5, F4, -6.0),
     ("ammo_rl", -11.0, F2, 6.0), ("ammo_rl", -14.6, F3, 12.2), ("ammo_rg", 3.5, F4, -15.5), ("ammo_rg", -18.0, F1, -3.0),
     ("ammo_lg", 14.5, F3, 13.0), ("ammo_sg", 8.5, F1, 0.0), ("ammo_gl", -8.5, F1, 0.0), ("ammo_pg", 14.5, F2, -14.0),

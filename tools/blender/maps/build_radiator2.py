@@ -138,12 +138,12 @@ def ground(k):
         for za, zb in zip([L.BANK_Z[0]] + [h[3] for h in sorted(holes, key=lambda h: h[2]) if h[0] < x1 and h[1] > x0],
                           [h[2] for h in sorted(holes, key=lambda h: h[2]) if h[0] < x1 and h[1] > x0] + [L.BANK_Z[1]]):
             if zb - za > 0.5:
-                k.tiles("LaneDeck", "deck", x0, x1, max(za, L.BANK_Z[0]), min(zb, L.BANK_Z[1]), L.G + 0.02,
-                        cell=2.0, thick=0.018, bevel=0.0)
+                k.plates("LaneDeck", "deck", x0, x1, max(za, L.BANK_Z[0]), min(zb, L.BANK_Z[1]), L.G + 0.02,
+                         thick=0.018, bevel=0.0)
         for x in (x0 + 0.4, x1 - 0.4):              # Orange guide lines along each lane.
             k.vbox("LaneLine", "orange_line", x - 0.06, x + 0.06, L.G, L.G + 0.012, -HZ + 1, HZ - 1, 0)
     for z0, z1 in ((-HZ, L.BANK_Z[0]), (L.BANK_Z[1], HZ)):
-        k.tiles("PlazaDeck", "deck", -HX, HX, z0, z1, L.G + 0.02, cell=2.0, thick=0.018, bevel=0.0)
+        k.plates("PlazaDeck", "deck", -HX, HX, z0, z1, L.G + 0.02, thick=0.018, bevel=0.0)
     # Stairs, light strips and hazard lips around every opening.
     for i, (x0, x1, z0, z1, dirn) in enumerate(L.TRENCH_STAIRS + L.STAIRWELLS):
         k.stairs(f"UnderStair{i}", "stair", x0, x1, z0, z1, L.UNDER_Y, L.G, dirn, edge_mat="guide", ramp=True)
@@ -195,7 +195,7 @@ def underground(k):
             if tz0 < z0 and tz1 > z0:
                 doors["n"].append(((tx0 + tx1) / 2, span))
         mapscene.room(k, f"Tunnel{i}", x0, x1, z0, z1, y, h, walls="nsew", ceil=False, doors=doors, light=0)
-        k.tiles("TunnelDeck", "deck", x0, x1, z0, z1, y + 0.02, cell=2.0)
+        k.plates("TunnelDeck", "deck", x0, x1, z0, z1, y + 0.02)
         zc = (z0 + z1) / 2
         for x in (-12.0, 12.0):
             mapscene.light(k, "TunnelLamp", "POINT", (x, y + h - 0.5, zc), 260.0, warm, 0.3)
@@ -209,7 +209,7 @@ def underground(k):
     # Walls stop at the back of the deck notches (see _emit_deck). A wall run out to the trench lip
     # put a vertical end on the ramp bottom (1.5 m gap).
     mapscene.room(k, "Duct", d[0], d[1], -9.4, 9.4, y, h, walls="ew", ceil=False, light=500.0, light_color=warm)
-    k.tiles("DuctDeck", "deck", d[0], d[1], d[2], d[3], y + 0.02, cell=1.5)
+    k.plates("DuctDeck", "deck", d[0], d[1], d[2], d[3], y + 0.02)
     k.pipe("DuctPipe", "copper", [(d[0] - 0.1, y + 0.35, -9.1), (d[0] + 0.3, y + 0.35, -9.1),
                                   (d[0] + 0.3, y + 0.35, 9.1), (d[0] - 0.1, y + 0.35, 9.1)], 0.25)
 
@@ -418,13 +418,15 @@ def catwalks(k):
             mapscene.edge_line(k, x0, x1, z0 + 0.06, z0 + 0.06, L.U)
             mapscene.edge_line(k, max(x0, -stair_in), min(x1, stair_in), z1 - 0.06, z1 - 0.06, L.U)
             for x in range(int(math.ceil(x0)) + 1, int(x1), 3):
-                k.vbox_c("CatLamp", "guide", (x, L.U - 0.46, (z0 + z1) / 2), (0.9, 0.04, 0.12), 0.0)
+                leaf = i == 1 and min(abs(x - g) for g in L.CATWALK_GAP_X) < 3.6     # Below the stowed bridge leaf.
+                k.vbox_c("CatLamp", "guide", (x, L.U - (0.73 if leaf else 0.46), (z0 + z1) / 2), (0.9, 0.04, 0.12), 0.0)
             # Truss girders under both edges.
             for z in (z0 + 0.15, z1 - 0.15):
                 k.vbox("CatTruss", "slate_dark", x0, x1, L.U - 1.0, L.U - 0.45, z - 0.12, z + 0.12, 0.03)
         if i == 1:
             for x in L.CATWALK_GAP_X:
                 k.vbox("Guide", "guide", x - 0.06, x + 0.06, L.U - 0.1, L.U + 0.01, z0, z1, 0)
+            bridge_leaves(k, z0, z1)
         # Pylons on the bank ridges (concept: A-frame supports with a junction box).
         for bx0, bx1 in L.BANKS:
             xm = (bx0 + bx1) / 2
@@ -445,6 +447,33 @@ def catwalks(k):
                  edge_mat="guide")
 
 
+def bridge_leaves(k, z0, z1):
+    """Why the south catwalk has a gap: a sliding bridge, open. Each half is stowed under the deck with its nose showing; closed,
+    the two halves meet on the pylon in the middle. Visual only, no foothold: the nose sticks out 0.25 m."""
+    g0, g1 = L.CATWALK_GAP_X
+    zm = (z0 + z1) / 2
+    ya, yb = L.U - 0.7, L.U - 0.47                     # Between the truss girders; the pylon ends at ya.
+    for x, s in ((g0, 1), (g1, -1)):                   # s: toward the gap.
+        def box(mat, xa, xb, y0, y1, za, zb, bevel=0.02):
+            k.vbox("CatTruss", mat, *sorted((x + s * xa, x + s * xb)), y0, y1, za, zb, bevel)
+        box("plat", -3.2, 0.22, ya, yb, z0 + 0.32, z1 - 0.32)                              # Stowed leaf.
+        for i in range(8):                                                                 # Its striped nose.
+            w = (z1 - z0 - 0.64) / 8
+            box("hazard" if i % 2 else "hazard_dark", 0.22, 0.25, ya, yb, z0 + 0.32 + i * w, z0 + 0.32 + (i + 1) * w, 0.0)
+        for zz in (zm - 0.8, zm + 0.8):                                                    # Rams that push it out.
+            k.cyl("CatTruss", "slate_dark", (x - s * 3.4, ya - 0.14, zz), (x - s * 1.4, ya - 0.14, zz), 0.12, sides=12)
+            k.cyl("CatTruss", "fin", (x - s * 1.4, ya - 0.14, zz), (x - s * 0.1, ya - 0.14, zz), 0.06, sides=10)
+            box("slate_dark", -0.2, 0.0, ya - 0.26, ya, zz - 0.14, zz + 0.14)
+        for zz in (z0 - 0.06, z1 + 0.06):                                                  # Drive housings on the girders.
+            box("slate_dark", -2.0, -0.7, L.U - 0.95, L.U - 0.2, zz - 0.1, zz + 0.1, 0.03)
+        box("slate_dark", -0.75, -0.08, L.U, L.U + 0.03, z0 + 0.14, z1 - 0.14, 0.0)        # End plate with two latch sockets.
+        for zz in (zm - 0.9, zm + 0.9):
+            box("fin", -0.55, -0.15, L.U + 0.02, L.U + 0.036, zz - 0.14, zz + 0.14, 0.0)
+    xm = (g0 + g1) / 2                                 # Bearing plates on the pylon, one per leaf.
+    for s in (-1, 1):
+        k.vbox("CatTruss", "fin", *sorted((xm + s * 0.1, xm + s * 0.7)), ya, ya + 0.03, z0 + 0.3, z1 - 0.3, 0.0)
+
+
 def corners(k):
     for i, (x0, x1, z0, z1) in enumerate(L.CORNERS):
         k.block("PlatCorner", "slate_dark", x0, x1, L.G, L.M, z0, z1, bevel=0.0)
@@ -462,7 +491,7 @@ def lane_identity(k):
     x0, x1, z0, z1 = L.PUMP_DECK
     x0 = bank_x(x0, L.M + 0.1)                       # Joins the fin bank, no trench between them.
     k.block("PlatPumpDeck", "slate_dark", x0, x1, L.G, L.M, z0, z1, bevel=0.0)
-    k.tiles("PumpDeckTiles", "deck", x0, x1, z0, z1, L.M + 0.02, cell=2.0, thick=0.018, bevel=0.0)
+    k.plates("PumpDeckTiles", "deck", x0, x1, z0, z1, L.M + 0.02, thick=0.018, bevel=0.0)
     sx0, sx1, sz0, sz1, dirn = L.PUMP_STAIR
     k.stairs("PumpStair", "stair", sx0, sx1, sz0, sz1, L.G, L.M, dirn, edge_mat="guide", ramp=True)
     mapscene.edge_line(k, x1 - 0.06, x1 - 0.06, z0, z1, L.M)

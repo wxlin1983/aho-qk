@@ -64,6 +64,7 @@ class Kit:
     def __init__(self, map_id):
         self.map_id = map_id
         self.batches = {}            # (group, material name) -> ([verts], [faces]).
+        self.uvs = {}                # The same key -> [(u, v) of every face corner], only for ring_deck().
         self.mats = {}
         self.cols = []               # (name, center Vector (Blender), size Vector, yaw rad).
         self.hulls = []              # (name, [Vector (Blender)]): convex collision from points.
@@ -89,8 +90,15 @@ class Kit:
     # ------------------------------------------------------------ Low-level accumulation
 
     def _append(self, group, mat, bm, xform=None):
+        """A UV layer in bm replaces the world-space projection of the textures (tools/map_import.gd). All parts of a
+        batch must agree on having one."""
         if xform is not None:
             bmesh.ops.transform(bm, matrix=xform, verts=bm.verts)
+        layer = bm.loops.layers.uv.active
+        if layer:
+            self.uvs.setdefault((group, mat), []).extend(tuple(q[layer].uv) for f in bm.faces for q in f.loops)
+        elif (group, mat) in self.uvs:
+            raise ValueError(f"{group}_{mat} mixes parts with and without UVs")
         verts, faces = self.batches.setdefault((group, mat), ([], []))
         base = len(verts)
         verts.extend(v.co.copy() for v in bm.verts)
@@ -193,6 +201,79 @@ class Kit:
                 a, b = x0 + i * dx + gap, x0 + (i + 1) * dx - gap
                 c, d = z0 + j * dz + gap, z0 + (j + 1) * dz - gap
                 self.vbox(group, mat, a, b, y - thick, y, c, d, bevel)
+
+    def plates(self, group, mat, x0, x1, z0, z1, y, thick=0.08, gap=0.03, bevel=0.025):
+        """Staggered 4 x 2 m deck plates at height y. The joints lie exactly on the seams of the deckplate texture
+        (tools/make_textures.py), so that the floor shows one pattern. A strip under 0.5 m joins its neighbor."""
+        def cuts(a, b, step, offset):
+            k = math.ceil((a + 0.5 - offset) / step)
+            inner = []
+            while offset + k * step <= b - 0.5:
+                inner.append(offset + k * step)
+                k += 1
+            return [a, *inner, b]
+        rows = cuts(z0, z1, 2.0, 0.0)
+        for c, d in zip(rows, rows[1:]):
+            odd = math.floor((c + d) / 4.0) % 2
+            columns = cuts(x0, x1, 4.0, 2.0 * odd)
+            for a, b in zip(columns, columns[1:]):
+                self.vbox(group, mat, a + gap, b - gap, y - thick, y, c + gap, d - gap, bevel)
+
+    def ring_deck(self, group, mat, cx, cz, y0, y1, r_in, r_out, sides=8, a0=0.0, a1=360.0, under=False):
+        """Deck on a ring() slab, without an underside. Its UVs bend the deckplate texture along the ring: rows of
+        about 2 m, each with as many plates of about 4 m as fit around the circle. under: a ceiling below a slab
+        instead, open at the top, for the wallplate texture, whose plates stand upright (see ring_ceiling)."""
+        full = abs(a1 - a0) >= 360.0
+        n = sides if full else max(1, round(sides * abs(a1 - a0) / 360.0))
+        off = 180.0 / sides if full else 0.0
+        k = 1.0 / math.cos(math.pi / sides) if full else 1.0
+        span = (a1 - a0) / n
+        split = max(1, math.ceil(math.radians(abs(span)) * r_out / 2.0))
+        spokes = []                                 # (unit x, unit z on the polygon edge, angle in turns).
+        for i in range(n):
+            p, q = (math.radians(a0 + off + span * (i + e)) for e in (0, 1))
+            for j in range(split):
+                t = j / split
+                x, z = (f(p) * (1 - t) * k + f(q) * t * k for f in (math.cos, math.sin))
+                spokes.append((x, z, (a0 + off + span * (i + t)) / 360.0))
+        end = math.radians(a0 + off + (a1 - a0))
+        spokes.append((math.cos(end) * k, math.sin(end) * k, (a0 + off + (a1 - a0)) / 360.0))
+        rows = max(1, round((r_out - r_in) / 2.0))
+        bm = bmesh.new()
+        layer = bm.loops.layers.uv.new("UVMap")
+
+        def quad(points, up):
+            """points: (spoke, radius, height, u, v)."""
+            vs = [bm.verts.new(to_bl(cx + s[0] * rr, y, cz + s[1] * rr)) for s, rr, y, _, _ in points]
+            face = bm.faces.new(vs)
+            for loop, p in zip(face.loops, points):
+                loop[layer].uv = (p[4], p[3]) if under else p[3:]
+            face.normal_update()
+            if face.normal.dot(up) < 0:
+                face.normal_flip()
+        for j in range(rows):
+            ra, rb = (r_in + (r_out - r_in) * (j + e) / rows for e in (0, 1))
+            around = max(3, round(math.pi * (ra + rb) / 4.0))
+            va, vb = j / 2.0, (j + 1) / 2.0         # Two rows per texture; the second one is the staggered row.
+            for s, t in zip(spokes, spokes[1:]):
+                us, ut = s[2] * around, t[2] * around
+                y = y0 if under else y1
+                quad([(s, ra, y, us, va), (t, ra, y, ut, va), (t, rb, y, ut, vb), (s, rb, y, us, vb)],
+                     Vector((0, 0, -1 if under else 1)))
+                for edge, rr, v, side in ((j == 0, ra, va, -1), (j == rows - 1, rb, vb, 1)):
+                    if edge:
+                        quad([(s, rr, y0, us, v), (t, rr, y0, ut, v), (t, rr, y1, ut, v + .02), (s, rr, y1, us, v + .02)],
+                             to_bl(s[0] * side, 0, s[1] * side))
+            if not full:
+                for s, sign in ((spokes[0], -1), (spokes[-1], 1)):
+                    u = s[2] * around
+                    quad([(s, ra, y0, u, va), (s, rb, y0, u, vb), (s, rb, y1, u + .02, vb), (s, ra, y1, u + .02, va)],
+                         to_bl(-s[1] * sign, 0, s[0] * sign) * (1 if a1 > a0 else -1))
+        self._append(group, mat, bm)
+
+    def ring_ceiling(self, mat, cx, cz, y, r_in, r_out, sides=8, a0=0.0, a1=360.0):
+        """Panels that follow the curve on the underside (height y) of a ring() slab. They hang 12 mm below it."""
+        self.ring_deck("RingCeil", mat, cx, cz, y - 0.012, y, r_in, r_out, sides, a0, a1, under=True)
 
     def prism(self, group, mat, cx, cz, y0, y1, r, sides=8, bevel=0.08, r_top=None, rot_deg=None):
         """Vertical prism (octagon by default, flat faces aligned to axes) or frustum."""
@@ -401,27 +482,26 @@ class Kit:
                                     sides=max(1, round(seg * 360.0 / (hi - lo))), a0=lo, a1=hi,
                                     exact_ends=exact_ends)
 
-    def ramp(self, name, mat, a, b, width, thick=0.4, collide=True, bevel=0.04):
+    def ramp(self, name, mat, a, b, width, thick=0.4, collide=True, bevel=0.04, skin=0.0):
         """Sloped deck whose top surface runs along the centre line from Godot point a to b (x, y, z);
-        width is horizontal and perpendicular to a->b. Collision is the exact convex hull."""
+        width is horizontal and perpendicular to a->b. Collision is the exact convex hull. skin: how far only the
+        drawn sides stand proud, so that they do not flicker where they share a plane with another part."""
         ax, ay, az = a
         bx, by, bz = b
         dx, dz = bx - ax, bz - az
         ln = math.hypot(dx, dz)
-        px, pz = -dz / ln * width / 2, dx / ln * width / 2      # Horizontal half-width vector.
-        corners = []
-        for (x, y, z) in (a, b):
-            for s in (-1, 1):
-                for t in (0.0, -thick):
-                    corners.append(to_bl(x + s * px, y + t, z + s * pz))
+
+        def box(half):
+            px, pz = -dz / ln * half, dx / ln * half            # Horizontal half-width vector.
+            return [to_bl(x + s * px, y + t, z + s * pz) for x, y, z in (a, b) for s in (-1, 1) for t in (0.0, -thick)]
         bm = bmesh.new()
-        for c in corners:
+        for c in box(width / 2 + skin):
             bm.verts.new(c)
         bmesh.ops.convex_hull(bm, input=bm.verts)
         self._bevel(bm, bevel)
         self._append(name, mat, bm)
         if collide:
-            self.hulls.append((self._unique(name if name[:4] in ("Ramp", "Plat") else "Ramp" + name), corners))
+            self.hulls.append((self._unique(name if name[:4] in ("Ramp", "Plat") else "Ramp" + name), box(width / 2)))
 
     @staticmethod
     def arc(cx, cz, r, a0, a1, step=7.5, y=None):
@@ -661,6 +741,12 @@ class Kit:
         for (group, mat), (verts, faces) in self.batches.items():
             me = bpy.data.meshes.new(f"{group}_{mat}")
             me.from_pydata([tuple(v) for v in verts], [], faces)
+            if (group, mat) in self.uvs:
+                layer = me.uv_layers.new(name="UVMap")
+                if len(layer.data) != len(self.uvs[group, mat]):
+                    raise ValueError(f"{group}_{mat} mixes parts with and without UVs")
+                for corner, uv in zip(layer.data, self.uvs[group, mat]):
+                    corner.uv = uv
             me.validate()
             me.materials.append(self.mats[mat])
             for p in me.polygons:

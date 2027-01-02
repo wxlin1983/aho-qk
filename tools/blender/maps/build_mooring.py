@@ -25,9 +25,9 @@ def materials(k):
     """Art direction of the brief: olive-gray hulls, dark barge deck, sand decks, pale ramps; chalk white is for the
     long boom alone."""
     k.mat("deck", "#4B4D48", metallic=0.25, roughness=0.75)
-    k.mat("plat", "#A39A86", metallic=0.1, roughness=0.75)
+    k.mat("plat", "#77705F", metallic=0.1, roughness=0.75)
     k.mat("wall_frame", "#5E6353", metallic=0.25, roughness=0.7)     # Hulls.
-    k.mat("stair", "#CFC6B0", metallic=0.05, roughness=0.8)
+    k.mat("stair", "#8C8470", metallic=0.05, roughness=0.8)
     k.mat("boom", "#C8C5BA", metallic=0.1, roughness=0.7)
     k.mat("joint", "#33363A", metallic=0.4, roughness=0.6)
     k.mat("crate", "#6E6A57", metallic=0.2, roughness=0.75)

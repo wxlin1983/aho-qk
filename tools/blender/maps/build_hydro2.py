@@ -69,14 +69,14 @@ def terraces(k):
             for a, b, c, d in ((x0, cx0, z0, z1), (cx1, x1, z0, rz0), (rx1, x1, rz0, z1)):
                 k.block("FloorT1", "plat_side", a, b, -1.5, top - 0.08, c, d, bevel=0.03)
                 k.col_box("FloorT1Top", a, b, top - 0.08, top, c, d)
-                k.tiles("T1Deck", "deck", a, b, c, d, top, cell=2.0)
+                k.plates("T1Deck", "deck", a, b, c, d, top)
             k.stairs("ChannelRamp", "stair", rx0, rx1, rz0, rz1, cy, top, "east", edge_mat="guide", ramp=True)
             continue
         cuts = [c[1:] for c in L.CUTS if c[0] == i]
         if not cuts:
             k.block(f"FloorT{i}", "plat_side", x0, x1, -1.5, top - 0.08, z0, z1, bevel=0.03)
             k.col_box(f"FloorT{i}Top", x0, x1, top - 0.08, top, z0, z1)
-            k.tiles(f"Deck{i}", "deck", x0, x1, z0, z1, top, cell=2.0)
+            k.plates(f"Deck{i}", "deck", x0, x1, z0, z1, top)
             continue
         # Grid split around the cuts (rooms or a hatch below the deck).
         xs = sorted({x0, x1} | {v for c in cuts for v in c[0:2]})
@@ -88,13 +88,13 @@ def terraces(k):
                 if cut is None:
                     k.block(f"FloorT{i}", "plat_side", xa, xb, -1.5, top - 0.08, za, zb, bevel=0.0)
                     k.col_box(f"FloorT{i}Top", xa, xb, top - 0.08, top, za, zb)
-                    k.tiles(f"Deck{i}", "deck", xa, xb, za, zb, top, cell=2.0)
+                    k.plates(f"Deck{i}", "deck", xa, xb, za, zb, top)
                     continue
                 k.block(f"FloorCut{i}", "wall_panel", xa, xb, -1.5, cut[4], za, zb, bevel=0.0)
                 if cut[5] is not None:
                     k.block(f"FloorT{i}", "plat_side", xa, xb, cut[5], top - 0.08, za, zb, bevel=0.0)
                     k.col_box(f"FloorT{i}Top", xa, xb, top - 0.08, top, za, zb)
-                    k.tiles(f"Deck{i}", "deck", xa, xb, za, zb, top, cell=2.0)
+                    k.plates(f"Deck{i}", "deck", xa, xb, za, zb, top)
     # Channel: floor, water surface, the T2 waterfall and grated footbridge.
     k.block("FloorChannel", "wall_panel", cx0, cx1, -1.5, cy, cz0, cz1, bevel=0.0)
     k.vbox("Water", "water", cx0 + 0.02, cx1 - 0.02, cy, -0.7, cz0, cz1, 0.0)
@@ -161,7 +161,7 @@ def stairs(k):
         ends = [((x, low + 0.45, z0), (x, high + 0.45, z1)) for x in (x0 + 0.2, x1 - 0.2)] if dirn in ("north", "south") \
             else [((x0, low + 0.45, z), (x1, high + 0.45, z)) for z in (z0 + 0.2, z1 - 0.2)]
         for p, q in ends:
-            k.ramp("Parapet", "bed", p, q, 0.4, thick=1.2)
+            k.ramp("Parapet", "bed", p, q, 0.4, thick=1.2, skin=0.015)
 
 
 def terrace_edges(k):
@@ -275,7 +275,8 @@ def vines(k):
                    RND.uniform(0.13, 0.22), seed=RND.randint(0, 99999), collide=False, squash=(1.0, 0.8, 0.5), subdiv=1)
     for z in range(-26, 27, 3):
         if RND.random() < 0.6:
-            strand(-H + 0.35, L.WEST_WALL_H - 0.6, z + RND.uniform(-1, 1), RND.uniform(2.0, 5.5))
+            at, length = z + RND.uniform(-1, 1), RND.uniform(2.0, 5.5)
+            strand(-H + 0.35, L.WEST_WALL_H - 0.6, at, min(length, 3.0) if 6.0 < at < 15.0 else length)   # Above the sign.
     for x0, x1, z0, z1, top in L.TERRACES[1:]:
         if top == L.T2 and z0 == -20.0:
             continue
@@ -390,7 +391,8 @@ def walls(k):
             bmesh.ops.delete(bm, geom=list(loose), context="VERTS")
             k._append("Window", "glass", bm)
             k.hulls.append((k._unique("Clip"), pts))
-    k.vbox("Roof", "roof", -H, -8.0, L.ROOF_Y + 0.3, L.ROOF_Y + 0.6, -H, H, 0)
+    # Laps over the curved part: edge to edge, the sun shone through the seam onto the west wall.
+    k.vbox("Roof", "roof", -H, -7.0, L.ROOF_Y + 0.3, L.ROOF_Y + 0.6, -H, H, 0)
     # Sill along the window foot (per terrace) with a faint grow-light strip.
     for x0, x1, z0, z1, top in L.TERRACES:
         if x1 == H:
@@ -452,11 +454,11 @@ def interiors(k):
                 # stayed (round-3 map_stats).
                 k.block("RoomWall", "room_wall", cx0, cx1, lo_, hi_ + 0.4, z1 - 0.45, z1 + 0.45, bevel=0.0)
         if ya == yb:
-            k.tiles("CorrDeck", "deck", cx0, cx1, z0, z1, ya + 0.02, cell=2.0)
+            k.plates("CorrDeck", "deck", cx0, cx1, z0, z1, ya + 0.02)
     # Seedling room behind the north wall (window onto the hall), at T4.
     x0, x1, z0, z1 = L.NORTH_ROOM
     k.block("FloorNorth", "wall_panel", x0, x1, -1.5, L.T4, z0, z1, bevel=0.0)
-    k.tiles("NorthDeck", "deck", x0, x1, z0, z1, L.T4 + 0.02, cell=2.0)
+    k.plates("NorthDeck", "deck", x0, x1, z0, z1, L.T4 + 0.02)
     mapscene.room(k, "North", x0, x1, z0, z1, L.T4, 4.5, walls="nwe", light=1600.0, light_color=(0.9, 1.0, 0.88))
     for x in L.RACKS_X:                                # Seedling racks against the wall (cover, 2.4 m): three planted shelves.
         y = L.T4
@@ -480,7 +482,7 @@ def interiors(k):
                   light_color=(0.85, 1.0, 0.9), doors={"s": [((tx0 + tx1) / 2, tx1 - tx0)], "e": [((bz0 + bz1) / 2, bz1 - bz0)]})
     sx0, sx1, sz0, sz1 = L.SUMP
     for a, b, c, d in ((px0, sx0, pz0, pz1), (sx1, px1, pz0, pz1), (sx0, sx1, pz0, sz0)):
-        k.tiles("PumpDeck", "deck", a, b, c, d, L.PUMP_Y + 0.02, cell=2.0)
+        k.plates("PumpDeck", "deck", a, b, c, d, L.PUMP_Y + 0.02)
     # Sump: water under a grating, level with the floor. Dark cover strips lead from it to the pumps.
     k.vbox("BridgeGrate", "grate", sx0, sx1, L.PUMP_Y - 0.05, L.PUMP_Y + 0.004, sz0, sz1, 0.0)
     k.vbox("TunnelWater", "water", sx0, sx1, L.PUMP_Y, L.PUMP_Y + 0.012, sz0, sz1, 0.0)
@@ -591,8 +593,8 @@ def build(k):
 
 
 def scene(k):
-    k.text("05 H2", (-H + 0.12, 8.2, 26.0), 90.0, 2.2, "sign_paint")
-    k.text("HYDROPONICS", (-H + 0.12, 6.9, 26.0), 90.0, 0.95, "sign_paint")
+    k.text("05 H2", (-H + 0.12, 9.4, 10.5), 90.0, 1.2, "sign_paint")
+    k.text("HYDROPONICS", (-H + 0.12, 8.6, 10.5), 90.0, 0.48, "sign_paint")
     mapscene.sun(k, (-0.75, -0.42, 0.35), energy=4.0, color=(1.0, 0.9, 0.85))
     white = (1.0, 0.98, 0.94)
     rib_z = [-24.5, -17.5, -10.5, -3.5, 3.5, 10.5, 17.5, 24.5]

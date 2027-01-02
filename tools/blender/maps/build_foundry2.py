@@ -67,8 +67,8 @@ def floors(k):
     k.col_box("FloorPit", px0, cx1, L.PIT_Y - 1, L.PIT_Y, pz0, H)
     k.vbox("Pit", "floor", px0, px1, L.PIT_Y - 1, L.PIT_Y - 0.08, pz0, pz1, 0)
     k.vbox("Pit", "floor", cx0, cx1, L.PIT_Y - 1, L.PIT_Y - 0.08, cz0, cz1, 0)
-    k.tiles("PitDeck", "deck", px0, px1, pz0, pz1, L.PIT_Y)
-    k.tiles("PitDeck", "deck", cx0, cx1, cz0, cz1, L.PIT_Y)
+    k.plates("PitDeck", "deck", px0, px1, pz0, pz1, L.PIT_Y)
+    k.plates("PitDeck", "deck", cx0, cx1, cz0, cz1, L.PIT_Y)
     # Ground regions at 0 m: solid blocks whose sides are the pit walls.
     regions = [
         ("FloorN", -H, H, -H, pz0),
@@ -79,13 +79,13 @@ def floors(k):
     for name, x0, x1, z0, z1 in regions:
         k.block(name, "wall_frame", x0, x1, L.PIT_Y - 0.3, L.G - 0.08, z0, z1, bevel=0.04)   # Foot hides the bevel gap.
         k.col_box(name + "Top", x0, x1, L.G - 0.08, L.G, z0, z1)
-    k.tiles("Deck", "deck", -H, H, -H, pz0, L.G)
-    k.tiles("Deck", "deck", -H, px0, pz0, pz1, L.G)
+    k.plates("Deck", "deck", -H, H, -H, pz0, L.G)
+    k.plates("Deck", "deck", -H, px0, pz0, pz1, L.G)
     # South floor: deck plates except a grating band along the pit edge (concept foreground).
-    k.tiles("Deck", "deck", -H, cx0, pz1 + 6, H, L.G)
-    k.tiles("Deck", "deck", -H, -8, pz1, pz1 + 6, L.G)
+    k.plates("Deck", "deck", -H, cx0, pz1 + 6, H, L.G)
+    k.plates("Deck", "deck", -H, -8, pz1, pz1 + 6, L.G)
     grate(k, -8, cx0, pz1, pz1 + 6, L.G)
-    k.tiles("Deck", "deck", cx1, H, cz0, H, L.G)
+    k.plates("Deck", "deck", cx1, H, cz0, H, L.G)
     # Pit wall detail: vertical ribs every 4 m, proud of the wall by 0.1 m (none behind the stair).
     for x in range(-10, 12, 4):
         k.vbox("PitRib", "rib", x - 0.4, x + 0.4, L.PIT_Y, L.G - 0.1, pz0 - 0.1, pz0 + 0.1, 0.04)
@@ -260,7 +260,7 @@ def wall_doors(k, name, along, a0, a1, b0, b1, top, doors, high=()):
 def corridor_floor(k, x0, x1, z0, z1):
     k.block("FloorMaint", "floor", x0, x1, -0.5, L.G - 0.06, z0, z1, bevel=0.0)
     k.col_box("FloorMaintTop", x0, x1, L.G - 0.06, L.G, z0, z1)
-    k.tiles("MaintDeck", "deck", x0, x1, z0, z1, L.G, cell=2.0)
+    k.plates("MaintDeck", "deck", x0, x1, z0, z1, L.G)
 
 
 def interiors(k):
@@ -316,7 +316,7 @@ def interiors(k):
     k.stairs("MaintStairS", "stair", e0, e1, ts, zs, L.G, L.M, "north", edge_mat="guide")
     k.block("PlatMaintLanding", "plat_side", e0, e1, L.G, L.M - 0.08, tn, ts, bevel=0.0)
     k.col_box("PlatMaintLandingTop", e0, e1, L.M - 0.08, L.M, tn, ts)
-    k.tiles("MaintDeck", "deck", e0, e1, tn, ts, L.M)
+    k.plates("MaintDeck", "deck", e0, e1, tn, ts, L.M)
     mapscene.room(k, "MaintRise", e0, e1, zn, zs, L.G, L.MAINT_RISE_H, walls="e", light=None)
     for za, zb in ((zn - 0.4, zn), (zs, zs + 0.4)):   # Headers where the ceiling steps up.
         k.block("WallMaintRise", "room_wall", e0, e1 + 0.2, L.MAINT_H + 0.2, L.MAINT_RISE_H + 0.1, za, zb, bevel=0.0)
@@ -353,11 +353,11 @@ def interiors(k):
     m0, m1 = L.MOLTEN[2], L.MOLTEN[3]
     k.block("FloorCasting", "floor", x0, x1, -1.6, L.G - 0.06, z0, m0, bevel=0.0)
     k.col_box("FloorCastingTop", x0, x1, L.G - 0.06, L.G, z0, m0)
-    k.tiles("CastingDeck", "deck", x0, x1, z0, m0, L.G, cell=2.0)
+    k.plates("CastingDeck", "deck", x0, x1, z0, m0, L.G)
     hx0, hx1 = L.MOLTEN[:2]
     k.block("FloorCasting", "floor", x0, hx0, -1.6, L.G - 0.06, m0, m1, bevel=0.0)
     k.col_box("FloorCastingTop", x0, hx0, L.G - 0.06, L.G, m0, m1)
-    k.tiles("CastingDeck", "deck", x0, hx0, m0, m1, L.G, cell=2.0)
+    k.plates("CastingDeck", "deck", x0, hx0, m0, m1, L.G)
     k.block("FloorMolten", "tower", hx0, hx1, -1.7, -1.5, m0, m1, bevel=0.0)
     k.vbox("Molten", "molten", hx0, hx1, -1.5, -0.8, m0, m1, 0.0)
     for xa, xb, za, zb in ((hx0 - 0.4, hx0, m0, m1), (hx1, hx1 + 0.4, m0, m1), (hx0 - 0.4, hx1 + 0.4, m1, m1 + 0.4)):
@@ -671,7 +671,7 @@ def balcony(k):
     bz0, bz1 = L.BALCONY_Z
     k.block("PlatBalcony", "plat_side", -H, H, L.U - 0.6, L.U - 0.08, bz0, bz1)
     k.col_box("PlatBalconyTop", -H, H, L.U - 0.08, L.U, bz0, bz1)
-    k.tiles("BalconyDeck", "plat", -H, H, bz0, bz1, L.U)
+    k.plates("BalconyDeck", "plat", -H, H, bz0, bz1, L.U)
     for x in (-20.0, -8.0, 8.0, 20.0):           # Pillars in the corridor's line (cover + structure).
         k.block("Pillar", "wall_frame", x - 0.6, x + 0.6, L.G, L.U - 0.6, bz1 - 1.2, bz1, bevel=0.08)
         k.vbox("PillarCap", "rib", x - 0.8, x + 0.8, L.U - 1.2, L.U - 0.6, bz1 - 1.4, bz1 + 0.2, 0.06)
@@ -699,7 +699,7 @@ def west(k):
     lx0, lx1, lz0, lz1 = L.WEST_LANDING
     k.block("PlatWestLanding", "plat_side", lx0, lx1, L.G, L.M - 0.08, lz0, lz1)
     k.col_box("PlatWestLandingTop", lx0, lx1, L.M - 0.08, L.M, lz0, lz1)
-    k.tiles("LandingDeck", "plat", lx0, lx1, lz0, lz1, L.M)
+    k.plates("LandingDeck", "plat", lx0, lx1, lz0, lz1, L.M)
     s2x0, s2x1, s2z0, s2z1 = L.WEST_STAIR2
     k.stairs("WestStair2", "stair", s2x0, s2x1, s2z0, s2z1, L.M, L.U, "north", edge_mat="guide")
     stair_base(k, s2x0, s2x1, s2z0, s2z1, front=0.5)
@@ -710,7 +710,7 @@ def west(k):
     gx0, gx1, gz0, gz1 = L.WEST_GALLERY
     k.block("PlatWestGallery", "plat_side", gx0, gx1, L.U - 0.6, L.U - 0.08, gz0, gz1)
     k.col_box("PlatWestGalleryTop", gx0, gx1, L.U - 0.08, L.U, gz0, gz1)
-    k.tiles("GalleryDeck", "plat", gx0, gx1, gz0, gz1, L.U)
+    k.plates("GalleryDeck", "plat", gx0, gx1, gz0, gz1, L.U)
     for z in (-18.0, -10.0):
         k.vbox("GalleryBrace", "tower", gx0, gx1 - 1.0, 2.5, L.U - 0.6, z - 0.3, z + 0.3, 0.05)
     mapscene.edge_line(k, gx1 - 0.06, gx1 - 0.06, L.BALCONY_Z[1], gz1, L.U)
@@ -733,7 +733,7 @@ def east(k):
     x0, x1, z0, z1 = L.EAST_MID
     k.block("PlatEastMid", "plat_side", x0, x1, L.G, L.M - 0.08, z0, z1)
     k.col_box("PlatEastMidTop", x0, x1, L.M - 0.08, L.M, z0, z1)
-    k.tiles("EastDeck", "plat", x0, x1, z0, z1, L.M)
+    k.plates("EastDeck", "plat", x0, x1, z0, z1, L.M)
     sx0, sx1, sz0, sz1 = L.EAST_STAIR
     k.stairs("EastStair", "stair", sx0, sx1, sz0, sz1, L.G, L.M, "north", edge_mat="guide")
     t0, t1, u0, u1 = L.EAST_STAIR2

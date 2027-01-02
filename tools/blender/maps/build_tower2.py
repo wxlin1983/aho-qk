@@ -71,16 +71,11 @@ def shaft_half(r):
 
 def floors(k):
     # 1F: full disc with painted arcs (concept: yellow arc markings on the ground floor).
-    k.prism("Floor1", "floor", 0, 0, -1.0, L.F1, R + 0.5, sides=N, bevel=0)
+    k.prism("Floor1", "floor", 0, 0, -1.0, L.F1 - 0.06, R + 0.5, sides=N, bevel=0)
+    k.ring_deck("Deck1", "floor", 0, 0, L.F1 - 0.06, L.F1, L.COLUMN_R - 0.5, R + 0.5, sides=N)
     k.col_prism("FloorF1", 0, 0, -1.0, L.F1, R + 0.5, sides=N)
-    for r in (8.0, 14.0, 18.5):
-        k.ring("FloorPaint", "plat_side", 0, 0, L.F1, L.F1 + 0.01, r - 0.06, r + 0.06, sides=N, bevel=0)
     for a0 in (100.0, 210.0, 320.0):
         k.ring("FloorPaint", "hazard", 0, 0, L.F1, L.F1 + 0.012, 15.0, 15.5, sides=N * 2, a0=a0, a1=a0 + 40, bevel=0)
-    for i in range(24):
-        a = i * 15.0
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k.vbox_c("FloorPaint", "plat_side", (ca * 13.0, L.F1 + 0.006, sa * 13.0), (18.0, 0.012, 0.07), 0.0, yaw_deg=a)
     for f in (L.F2, L.F3, L.F4):
         r_in = L.ATRIUM_R[f]
         notch = [(a0, a1) for a0, a1, _, top in L.SPIRAL if top == f]
@@ -90,18 +85,13 @@ def floors(k):
         for r0, r1, cuts in bands:
             for lo, hi in arcs_minus(0.0, 360.0, cuts):
                 k.ring(f"Floor{int(f)}", "plat_side", 0, 0, f - L.SLAB, f - 0.06, r0, r1, sides=N, a0=lo, a1=hi, bevel=0.03)
-                k.ring(f"Deck{int(f)}", "plat", 0, 0, f - 0.06, f, r0 + (0.03 if r0 == r_in else 0), r1, sides=N, a0=lo,
-                       a1=hi, bevel=0.0)
+                k.ring_ceiling("plat_side", 0, 0, f - L.SLAB, r0, r1, N, lo, hi)
+                k.ring_deck(f"Deck{int(f)}", "plat", 0, 0, f - 0.06, f, r0 + (0.03 if r0 == r_in else 0), r1, sides=N,
+                            a0=lo, a1=hi)
                 k.ring_collision(f"Floor{int(f)}", 0, 0, f - L.SLAB, f, r0, r1, sides=N, a0=lo, a1=hi, exact_ends=True)
-        # Balcony fascia with a light strip (concept), deck seams in the corridor.
+        # Balcony fascia with a light strip (concept).
         k.ring("Fascia", "enamel", 0, 0, f - 1.0, f - L.SLAB + 0.02, r_in, r_in + 0.4, sides=N)
         k.ring("FasciaLamp", "lamp", 0, 0, f - 0.85, f - 0.75, r_in - 0.01, r_in + 0.02, sides=N, bevel=0)
-        r_out = R if f == L.F4 else L.ROOM_R - 0.4
-        for i in range(24):
-            a = i * 15.0
-            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-            k.vbox_c("DeckSeam", "plat_side", (ca * (r_in + r_out) / 2, f + 0.004, sa * (r_in + r_out) / 2),
-                     (r_out - r_in, 0.01, 0.06), 0.0, yaw_deg=a)
         mapscene.edge_ring(k, r_in + 0.02, f, sides=N * 4)       # The atrium and shaft edges are open.
         s = 1 if f in (L.F2, L.F4) else -1
         mapscene.edge_line(k, L.SHAFT_X - 0.06, L.SHAFT_X - 0.06, *sorted((-s * 3.9, s * 7.6)), f)

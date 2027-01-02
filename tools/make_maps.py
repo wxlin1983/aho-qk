@@ -73,7 +73,7 @@ MAPS = {
         lights=[("SumpS", (0.0, -1.5, 7.5), 2.0, 11.0), ("SumpN", (0.0, -1.5, -7.5), 2.0, 11.0)]),
     "dock2": dict(
         root="Dock2", sign=("03", "D4", "貨運碼頭", "CARGO DOCK"),
-        signs=[((-32.0, 10.4, -17.8), 0.0, 1.9), ((32.0, 10.4, -17.8), 0.0, 1.9)],
+        signs=[((-32.0, 10.4, -17.8), 0.0, 1.3), ((32.0, 10.4, -17.8), 0.0, 1.3)],
         theme=(0.62, 0.69, 0.75),
         planet=dict(at=(232, 14), size=64, face=(-12.1, -2), roll=-10.8, storm=0.45,
                     marks=6, mark=(1, -33), step=10, mark_size=0.8, lightning=4),
@@ -87,7 +87,7 @@ MAPS = {
         lights=[(f"Core{i}", polar(8.0, a, 4.0), 2.2, 13.0) for i, a in enumerate((90.0, 210.0, 330.0))]),
     "hydro2": dict(
         root="Hydro2", sign=("05", "H2", "水耕農場", "HYDROPONICS"),
-        signs=[((-27.8, 9.4, 22.0), 90.0, 2.0)],
+        signs=[((-27.8, 9.4, 10.5), 90.0, 1.2)],          # Between the copper mains.
         theme=(0.6, 0.29, 0.47),
         planet=dict(at=(129, 13), size=34, face=(-23.6, 0), roll=-1.4, storm=0.05),
         sun=(-0.75, -0.42, 0.35), ambient=(0.5, 0.5, 0.47), fog=(0.46, 0.44, 0.42),
